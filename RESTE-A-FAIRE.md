@@ -5,7 +5,7 @@
 - Vérifier dans la doc officielle : quotas Apps Script (compte gmail.com), runtime V8, GmailApp, ContentService, API La Poste Suivi v2, webhooks Discord, clasp (dernière version).
 
 ## Lots
-1. Parseur Amazon + Sheet + Discord minimal + compteur « mails non reconnus » (alerte Discord au-delà d'un seuil).
+1. Parseur Amazon + Sheet + Discord minimal + compteur « mails non reconnus » (alerte Discord au-delà d'un seuil). Texte brut des mails non reconnus gardé dans un onglet dédié de la Sheet (décision du 15/12/2026), pour rejouer un parseur corrigé ; jamais copié tel quel dans les fixtures publiques.
 2. Import des 60 jours (la corbeille se vide à 30 jours : mails plus anciens manquants, attendu).
 3. Parseurs transporteurs et marchands (Chronopost, Pickup, Mondial Relay, Paack, FedEx, Fnac, AliExpress, eBay, générique), dans l'ordre des volumes réels vus à l'import.
 4. API La Poste Suivi v2 + fréquence adaptative (6 h / 3 h / 1 h / 20 min / jamais).
@@ -19,4 +19,4 @@
 - eBay : aucun mail réel disponible.
 
 ## Hors v1
-Regroupement par relais, bouton partager, suivi des retours et remboursements Amazon, événement Google Agenda.
+Regroupement par relais, bouton partager, suivi des retours et remboursements Amazon, événement Google Agenda, « Coller un mail » dans la PWA pour un cas non reconnu.

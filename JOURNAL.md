@@ -9,3 +9,7 @@ Décisions d'Antoni : alerte « commande bloquée » à 5 jours ; copier-coller 
 Plan révisé après discussion : import des 60 jours avancé juste après le lot 1 ; compteur de « mails non reconnus » avec alerte Discord dès le lot 1 ; PWA repoussée en dernier (v1 utilisable avec Sheet + Discord).
 
 Lot 0 : scripts d'essai écrits, **pas encore exécutés**.
+
+### Mails non reconnus — 15/12/2026
+
+Recherche d'idées sur des projets open source (extraits de recherche seulement, dépôts non lus) : pas de remise en cause de l'architecture. Décision d'Antoni : garder le texte brut des mails non reconnus, et seulement ceux-là, dans la Sheet privée.
