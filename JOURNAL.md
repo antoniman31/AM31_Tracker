@@ -139,3 +139,20 @@ Limites : un seul mail réel de ce type ; une livraison avec photo ou en point r
 - **Retrait en point relais repoussé** : Antoni n'a pas de point de collecte près de chez lui et n'en utilise presque jamais ; les parseurs et fonctions de retrait attendent un vrai mail (l'alerte « non reconnu » le signalera). Le cahier des charges mentionne pourtant des mails Pickup, Mondial Relay et retrait Amazon « relevés en décembre 2026 » : la fréquence réelle n'a pas été précisée.
 - Recherche d'une base publique de mails Amazon FR : rien de fiable trouvé (signalements d'arnaque et pages de suivi seulement, extraits lus sans les pages).
 - Prochaine reprise : Antoni retrouve des mails « Tentative de livraison », « Livraison prévue pour aujourd'hui », « Article annulé », « Commande annulée » ; suite possible du lot 1 sans nouveau mail (formatage Discord, ou modèle de la Sheet), au choix d'Antoni.
+
+### Lot 1 : parseur Amazon, annulations, tentative et livraison du jour (mails lus dans la boîte) — 15/12/2026
+
+Antoni a autorisé la lecture de sa boîte via le connecteur Gmail. Quatre mails retrouvés et lus (seuls ceux-là), réécrits en fixtures anonymisées : `annule_article.txt` (2026), `commande_annulee.txt` (2024), `tentative.txt` (2023), `livraison_aujourdhui.txt` (2025).
+
+Ce qu'ils ont appris :
+- **annulation 2026** : objet « Article annulé avec succès : … », mais le corps annonce l'annulation de **toute la commande** ; texte converti depuis du HTML (puces `* `, prix en `EUR`, n° de commande sur la ligne suivante) ;
+- **annulation 2024** : « Votre commande a été annulée », texte brut à lignes de `=====`, `Commande n°404-…` **sans espace**, titre suivi d'un lien ASIN entre parenthèses, « Vendu par … Raison de l'annulation » collés ;
+- **tentative de livraison** (2023, La Poste) : le lien de suivi du texte contient `orderingShipmentId` et `packageId` : **l'identifiant du colis existe dans le texte brut** de certains mails (champ `expeditionId`, null sinon) ; il pourrait un jour distinguer les colis d'une commande, sans changer la décision « une ligne par commande, statut par article » ;
+- **livraison prévue pour aujourd'hui** (jan. 2025) : apostrophe typographique `’` dans l'objet ; aucun mail de ce type en 2026 dans la boîte : le format actuel n'est pas connu ;
+- expéditeur `modification-commande@amazon.fr` vu dans la boîte (mail « Article annulé », 2023, corps non lu) : ajouté à la liste autorisée ;
+- aucune tentative de livraison ni livraison du jour en 2026 dans la boîte (les deux fixtures sont de 2023 et 2025) : formats peut-être périmés.
+
+- `apps-script/parsers/amazon.js` : types `annule`, `tentative`, `livraison_aujourdhui` ; n° de commande sous trois formes ; liens, puces, prix en EUR, séparateurs de pied de page ignorés ; table `STATUT_PAR_TYPE_`.
+- 7 tests ajoutés, vus échouer (7 échecs) ; l'ancien garde-fou « Livraison prévue pour aujourd'hui n'est pas reconnu » est remplacé par « n'est jamais pris pour une livraison effectuée » (le type est maintenant connu) ; 49 tests verts sous Node 22. Contrôle manuel : aucune donnée réelle dans le dépôt.
+
+**Risque ouvert, important** : les fixtures viennent soit d'un copier-coller de l'écran (mails de 2026 collés par Antoni), soit du texte converti par le connecteur Gmail. `GmailApp.getPlainBody()` dans Apps Script peut produire un texte différent pour les mails HTML. Rien n'a été testé avec la vraie sortie d'Apps Script : à faire en lançant un petit script qui journalise `getPlainBody()` d'un vrai mail (avec les données personnelles remplacées) et en le comparant aux fixtures.

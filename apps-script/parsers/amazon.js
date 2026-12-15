@@ -1,6 +1,6 @@
 // Parseur des mails Amazon.fr. Fonction pure : entrée { from, subject, jourReception, body },
 // sortie un objet décrivant le mail. Aucun appel Apps Script.
-// Lot 1 : « Commandé », « Expédié », « Mise à jour de la date » et « Livraison » gérés ; les autres types arrivent avec leurs mails réels.
+// Lot 1 : Commandé, Expédié, Mise à jour de la date, Livraison, Annulation, Tentative, Livraison du jour ; les autres types arrivent avec leurs mails réels.
 
 // En Node on importe ; dans Apps Script, ajouterJours est une fonction globale de dates.js.
 var datesAmazon_ = (typeof module !== 'undefined') ? require('../dates.js')
@@ -8,7 +8,8 @@ var datesAmazon_ = (typeof module !== 'undefined') ? require('../dates.js')
       nomJourSemaine: nomJourSemaine, jourMoisAnneeVersISO: jourMoisAnneeVersISO };
 
 // Anti-usurpation : domaine exact amazon.fr ET adresse listée (§5.2).
-var AMAZON_ADRESSES_ = ['confirmation-commande', 'order-update', 'shipment-tracking', 'no-reply'];
+// « modification-commande » vue dans la boîte d'Antoni (mail « Article annulé », 2023), absente du cahier des charges.
+var AMAZON_ADRESSES_ = ['confirmation-commande', 'order-update', 'shipment-tracking', 'no-reply', 'modification-commande'];
 
 function adresseExpediteurAmazonValide_(from) {
   var m = /<([^<>]+)>\s*$/.exec(from) || [null, from.trim()];
@@ -16,10 +17,12 @@ function adresseExpediteurAmazonValide_(from) {
   return parts.length === 2 && parts[1] === 'amazon.fr' && AMAZON_ADRESSES_.indexOf(parts[0]) !== -1;
 }
 
-// Début de la liste d'articles : « Consulter ou modifier… » (Commandé), « Suivez le colis » (Expédié).
+// Début de la liste d'articles, selon le type et l'époque du mail : « Consulter ou modifier… » (Commandé),
+// « Suivez le colis » (Expédié), « Afficher des détails de commande » (annulation 2026),
+// « Détails de la commande » (annulation 2024), « Suivre votre livraison/colis : » (textes bruts).
 function debutArticles_(lignes) {
   for (var i = 0; i < lignes.length; i++) {
-    if (/^(Consulter ou modifier cette commande|Suivez le colis)/.test(lignes[i])) return i;
+    if (/^(Consulter ou modifier cette commande|Suivez le colis|Afficher des détails de commande|Détails de la commande|Suivre votre (livraison|colis)\s*:)/.test(lignes[i])) return i;
   }
   return -1;
 }
@@ -30,14 +33,16 @@ function articles_(lignes, debut) {
   // Fin : le total, le bloc de suggestions (« Articles enregistrés… », « Offres liées… ») ou le pied
   // de page : « Mise à jour de la date » n'a ni total ni suggestions.
   for (i = debut + 1; i < lignes.length; i++) {
-    if (/^Total\b/.test(lignes[i]) || /^(Articles enregistrés|Offres liées|info icon|Retourner ou remplacer|Comment s'est déroulée|Amazon\.fr est le nom commercial|Politique de confidentialité)/.test(lignes[i])) { fin = i; break; }
+    if (/^Total\b/.test(lignes[i]) || /^(Articles enregistrés|Offres liées|info icon|Retourner ou remplacer|Comment s'est déroulée|Amazon\.fr est le nom commercial|Politique de confidentialité|Si vous avez besoin|Veuillez noter que)/.test(lignes[i]) || /^(={5,}|-{20,})$/.test(lignes[i])) { fin = i; break; }
   }
   var articles = [];
   for (i = debut + 1; i < fin; i++) {
-    var l = lignes[i];
+    var l = lignes[i].replace(/^\*\s+/, ''); // puce « * » des textes convertis depuis du HTML
     if (!l) continue;
     if (/^(Vendu par|État\s*:|Quantité\s*:)/.test(l)) continue;
-    if (/^[\d.,]+\s?€$/.test(l)) continue; // prix : ni titre ni séparateur
+    if (/^\(?https?:\/\//i.test(l)) continue; // liens (suivi, ASIN)
+    if (/^(Commande n°|Passée le)/i.test(l)) continue;
+    if (/^[\d.,]+\s?(€|EUR)$/.test(l)) continue; // prix : ni titre ni séparateur
     // Le titre apparaît parfois deux fois (complet, puis tronqué par « ... ») : le doublon est ignoré.
     var dernier = articles.length ? articles[articles.length - 1] : null;
     if (dernier && /(\.\.\.|…)$/.test(l) && dernier.indexOf(l.replace(/\s*(\.\.\.|…)$/, '')) === 0) continue;
@@ -72,6 +77,10 @@ function livraison_(lignesAvant, jourReception) {
   return { prevue: prevue, brute: texte };
 }
 
+// Statut déduit du type de mail (jamais de la frise). null : l'état ne change pas.
+var STATUT_PAR_TYPE_ = { commande: 'commande', expedie: 'expedie', date_modifiee: null, livre: 'livre',
+  annule: 'annule', tentative: 'tentative_echouee', livraison_aujourdhui: 'en_livraison' };
+
 function parseAmazon(mail) {
   if (!adresseExpediteurAmazonValide_(mail.from)) return { type: 'ignore', raison: 'expediteur' };
   var sujet = mail.subject.normalize('NFC');
@@ -79,6 +88,10 @@ function parseAmazon(mail) {
   if (/^Exp[ée]di[ée]s?\s*:/i.test(sujet)) return parseSuivi_(mail, 'expedie');
   // Vu sur un vrai mail : « Livraison : ». « Livré : » vient du cahier des charges, jamais vu en vrai.
   if (/^(Livraison|Livré)s?\s*:/i.test(sujet)) return parseSuivi_(mail, 'livre');
+  if (/^(Votre commande a été annulée|Article annulé)/i.test(sujet)) return parseSuivi_(mail, 'annule');
+  if (/^(Tentative de livraison|Échec de la tentative de livraison)/i.test(sujet)) return parseSuivi_(mail, 'tentative');
+  // Apostrophe droite ou typographique selon les mails.
+  if (/^Livraison prévue pour aujourd['’]hui/i.test(sujet)) return parseSuivi_(mail, 'livraison_aujourdhui');
   if (/^Mise à jour de la date de livraison estimée/i.test(sujet)) return parseSuivi_(mail, 'date_modifiee');
   return { type: 'non_reconnu', raison: 'objet' };
 }
@@ -87,7 +100,7 @@ function parseAmazon(mail) {
 // Le statut vient de l'objet, jamais de la frise (présente dans tous les mails).
 function parseSuivi_(mail, type) {
   // Les caractères de direction (U+202A à U+202E, U+200E/F) peuvent précéder le numéro.
-  var num = /N°\s*de commande[\s\u200e\u200f\u202a-\u202e]*(\d{3}-\d{7}-\d{7})/.exec(mail.body)
+  var num = /(?:N°\s*de commande|Commande\s*n°)[\s\u200e\u200f\u202a-\u202e]*(\d{3}-\d{7}-\d{7})/i.exec(mail.body)
     || /n°\s*(\d{3}-\d{7}-\d{7})/.exec(mail.subject); // repli : l'objet de « Mise à jour de la date » le contient
   // Pas de numéro : on ne devine pas, le mail compte comme non reconnu.
   if (!num) return { type: 'non_reconnu', raison: 'numero_commande_absent' };
@@ -99,12 +112,14 @@ function parseSuivi_(mail, type) {
   return {
     type: type,
     // Une mise à jour de date ne change pas l'état : statut null, l'appelant ne notifie pas de statut.
-    statut: type === 'date_modifiee' ? null : type,
+    statut: STATUT_PAR_TYPE_[type],
     numeroCommande: num[1],
     articles: articles_(lignes, debut),
-    livraisonPrevue: liv.prevue,
+    livraisonPrevue: type === 'livraison_aujourdhui' ? mail.jourReception : liv.prevue,
     livraisonBrute: liv.brute,
-    livreLe: livreLe
+    livreLe: livreLe,
+    // Identifiant du colis, présent dans les liens de suivi de certains mails (textes bruts).
+    expeditionId: (/orderingShipmentId=(\d+)/.exec(mail.body) || [null, null])[1]
   };
 }
 

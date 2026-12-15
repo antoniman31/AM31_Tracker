@@ -185,12 +185,69 @@ test('objet « Livré : » (forme du cahier des charges, non vue sur un mail ré
   assert.strictEqual(parseAmazon(m).type, 'livre');
 });
 
-test('garde-fou : « Livraison prévue pour aujourd\'hui » n\'est pas un mail de livraison', () => {
+test('garde-fou : « Livraison prévue pour aujourd\'hui » n\'est jamais pris pour une livraison effectuée', () => {
   const m = charger('livre.txt');
   m.subject = 'Livraison prévue pour aujourd\'hui : « Article exemple D... »';
-  assert.strictEqual(parseAmazon(m).type, 'non_reconnu');
+  const r = parseAmazon(m);
+  assert.notStrictEqual(r.type, 'livre');
+  assert.strictEqual(r.statut, 'en_livraison');
 });
 
 test('un mail non livré n\'a pas de jour de livraison', () => {
   assert.strictEqual(parseAmazon(charger('expedie.txt')).livreLe, null);
+});
+
+// --- Mails réels n° 7 à 10 (lus dans la boîte d'Antoni) : annulations, tentative, livraison du jour ---
+
+test('annulation (format 2026, texte converti) : type, statut, n° de commande sur la ligne suivante, article', () => {
+  const r = parseAmazon(charger('annule_article.txt'));
+  assert.strictEqual(r.type, 'annule');
+  assert.strictEqual(r.statut, 'annule');
+  assert.strictEqual(r.numeroCommande, '345-6789012-3456789');
+  assert.deepStrictEqual(r.articles, ['Article exemple B : édition collector (Console X)']);
+});
+
+test('annulation (format 2026) : ni quantité, ni prix en EUR, ni lien dans les articles', () => {
+  const r = parseAmazon(charger('annule_article.txt'));
+  assert.ok(r.articles.every((a) => !/Quantité|EUR|https?:/.test(a)));
+});
+
+test('annulation (format 2024) : « Commande n°… » sans espace, un seul article, sans lien ni « Vendu par »', () => {
+  const r = parseAmazon(charger('commande_annulee.txt'));
+  assert.strictEqual(r.type, 'annule');
+  assert.strictEqual(r.numeroCommande, '567-8901234-5678901');
+  assert.strictEqual(r.articles.length, 1);
+  assert.ok(r.articles[0].startsWith('Article exemple I'));
+  assert.ok(r.articles.every((a) => !/Vendu par|Raison|https?:/.test(a)));
+});
+
+test('tentative de livraison : statut tentative_echouee, article, identifiant de colis du lien', () => {
+  const r = parseAmazon(charger('tentative.txt'));
+  assert.strictEqual(r.type, 'tentative');
+  assert.strictEqual(r.statut, 'tentative_echouee');
+  assert.strictEqual(r.numeroCommande, '678-9012345-6789012');
+  assert.strictEqual(r.expeditionId, '11111111111111');
+  assert.strictEqual(r.articles.length, 1);
+  assert.ok(r.articles[0].startsWith('Article exemple J'));
+});
+
+test('« Livraison prévue pour aujourd\'hui » (apostrophe typographique) : en livraison, date = jour du mail', () => {
+  const r = parseAmazon(charger('livraison_aujourdhui.txt'));
+  assert.strictEqual(r.type, 'livraison_aujourdhui');
+  assert.strictEqual(r.statut, 'en_livraison');
+  assert.strictEqual(r.numeroCommande, '789-0123456-7890123');
+  assert.strictEqual(r.livraisonPrevue, '2025-01-04');
+  assert.strictEqual(r.expeditionId, '22222222222222');
+  assert.strictEqual(r.articles.length, 1);
+  assert.ok(r.articles[0].startsWith('Article exemple K'));
+});
+
+test('l\'adresse modification-commande@amazon.fr (vue dans la boîte) est acceptée', () => {
+  const m = charger('annule_article.txt');
+  m.from = 'Amazon.fr <modification-commande@amazon.fr>';
+  assert.strictEqual(parseAmazon(m).type, 'annule');
+});
+
+test('un mail sans lien d\'expédition n\'a pas d\'identifiant de colis', () => {
+  assert.strictEqual(parseAmazon(charger('expedie.txt')).expeditionId, null);
 });
