@@ -17,3 +17,15 @@ Recherche d'idées sur des projets open source (extraits de recherche seulement,
 ### Idées issues de projets open source — 15/12/2026
 
 Lecture de cinq READMEs (code, licences et dates de dernier commit non vérifiés ; idées seulement). Retenu par Antoni : rejeu automatique des mails non reconnus, statuts linéaires, date limite officielle ou estimée, alerte urgente sur livraison ratée, table de transporteurs en données dès le lot 3. Écarté : compter seulement les colis du jour (piège observé ailleurs).
+
+### Lot 0 (a) — web app en GET depuis GitHub Pages — 15/12/2026
+
+Mesuré par Antoni sur Galaxy S26 Ultra (Chrome Beta), depuis `antoniman31.github.io`, une mesure par bouton.
+
+| Essai | Statut | Redirigé | Hôte final | Corps | Durée |
+|---|---|---|---|---|---|
+| GET avec jeton | 200 | oui | script.googleusercontent.com | ok: true + heure en +01:00 | 1306 ms |
+| GET sans jeton | 200 | oui | script.googleusercontent.com | ok: false, erreur: refus | 1062 ms |
+| POST text/plain avec jeton (dans l'URL) | 200 | oui | script.googleusercontent.com | ok: true, longueur: 5 | 1103 ms |
+
+Aucune erreur CORS. Le refus passe par le corps JSON, pas par un statut HTTP. Non testé : PC, session Google déconnectée, heure d'été, jeton dans le corps du POST. Décision d'Antoni : tester le jeton dans le corps d'un POST `text/plain` avant de le retenir.
