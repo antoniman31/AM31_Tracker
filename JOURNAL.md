@@ -29,3 +29,16 @@ Mesuré par Antoni sur Galaxy S26 Ultra (Chrome Beta), depuis `antoniman31.githu
 | POST text/plain avec jeton (dans l'URL) | 200 | oui | script.googleusercontent.com | ok: true, longueur: 5 | 1103 ms |
 
 Aucune erreur CORS. Le refus passe par le corps JSON, pas par un statut HTTP. Non testé : PC, session Google déconnectée, heure d'été, jeton dans le corps du POST. Décision d'Antoni : tester le jeton dans le corps d'un POST `text/plain` avant de le retenir.
+
+### Lot 0 (a bis) — jeton dans le corps d'un POST — 15/12/2026
+
+Mesuré par Antoni sur S26 (Chrome Beta), une mesure par bouton, après redéploiement d'une nouvelle version (un premier essai avait atteint l'ancien code : la réponse n'avait pas le champ `source`).
+
+| Essai | Statut | Corps | Durée |
+|---|---|---|---|
+| POST jeton dans le corps (URL sans jeton) | 200 | ok: true, source: corps | 973 ms |
+| POST corps sans jeton (URL sans jeton) | 200 | ok: false, erreur: refus | 1042 ms |
+
+Aucune erreur CORS. Décision : le jeton voyage dans le corps d'un POST `text/plain`, jamais dans l'URL ; la PWA utilise POST pour toutes ses requêtes. Non testé : PC, session Google déconnectée, corps volumineux.
+
+Piège noté : après une modification du code, la web app sert l'ancienne version tant qu'on n'a pas fait Déployer > Gérer les déploiements > Nouvelle version.
