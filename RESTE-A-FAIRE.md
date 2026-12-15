@@ -1,7 +1,9 @@
 # Reste à faire
 
 ## Prochain pas
-- Lot 0 : essai (a) fait sur S26 (voir JOURNAL). Reste (b) corbeille et (c) temps d'un passage (`lot0/PROTOCOLE.md`) ; Antoni renvoie les chiffres. Rien d'autre avant.
+- Lot 0 terminé (voir JOURNAL). Retirer `lot0/` et `docs/lot0/` avant ou pendant le lot 1, et désactiver Pages s'il n'est plus utile, ou le garder pour la PWA.
+- Lot 1 : demander à Antoni des mails Amazon anonymisés (un ou deux par type d'objet de §5.2). Pousser le code Apps Script par copier-coller (décision du 15/12/2026) ; prévoir un script de contrôle de dérive entre le dépôt et l'éditeur.
+- Vérifier si `in:anywhere` couvre le spam (non vérifié : la requête `in:trash in:spam` est presque toujours vide) ; décider d'ajouter `in:spam` si besoin.
 - Tester un corps POST plus gros (liste de colis, ajout multi-champs), sur PC et avec une session Google déconnectée.
 - Doc officielle, lue le 15/12/2026 : quotas gmail.com confirmés (déclencheurs 90 min/jour, exécution 6 min, URL Fetch 20 000/jour, lecture/écriture d'e-mails 20 000/jour) ; `webapp.access` accepte `ANYONE_ANONYMOUS` ; V8 sans `fetch`, `URL`, `crypto`, modules ES, champs privés `#x` ni champs statiques de classe. clasp : Node ≥ 22 (pas 20), dernière version et avis de traversée de chemin non trouvés, client OAuth par défaut désactivé le 01/03/2027 (projet Google Cloud perso nécessaire, autorisation « Testing » qui expire en 7 jours : argument pour le copier-coller). **À revérifier** : API La Poste Suivi v2 (page illisible : URL, quotas, nombre de n° par appel, gratuité), limites de débit Discord, syntaxe complète de `GmailApp.search`.
 

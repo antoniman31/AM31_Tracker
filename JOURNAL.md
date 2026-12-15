@@ -42,3 +42,23 @@ Mesuré par Antoni sur S26 (Chrome Beta), une mesure par bouton, après redéplo
 Aucune erreur CORS. Décision : le jeton voyage dans le corps d'un POST `text/plain`, jamais dans l'URL ; la PWA utilise POST pour toutes ses requêtes. Non testé : PC, session Google déconnectée, corps volumineux.
 
 Piège noté : après une modification du code, la web app sert l'ancienne version tant qu'on n'a pas fait Déployer > Gérer les déploiements > Nouvelle version.
+
+### Lot 0 (b) et (c) — corbeille et temps d'un passage — 15/12/2026
+
+Mesuré par Antoni dans l'éditeur Apps Script, compte gmail.com, une exécution par essai (trois pour le passage vide).
+
+**(b) Corbeille** (fils, plafond de 500 non atteint) :
+
+| Recherche | Fils | Durée |
+|---|---|---|
+| `in:trash newer_than:30d`, tous expéditeurs | 448 | 394 ms |
+| `in:trash`, expéditeurs connus | 35 | 104 ms |
+| `in:anywhere`, expéditeurs connus, 30 jours | 40 | 96 ms |
+| Sans corbeille, expéditeurs connus, 30 jours | 5 | 88 ms |
+| `in:trash in:spam`, expéditeurs connus | 0 | 54 ms |
+
+`GmailApp.search` voit la corbeille. Sans elle, 35 fils sur 40 seraient manqués (87,5 %, calcul sur ces mesures). Le spam n'est pas vérifié : la dernière requête est un ET, presque toujours vide.
+
+**(c) Temps d'un passage** : 60 jours, 44 fils, 49 messages, 190 718 octets ; recherche 160 ms, lecture 8 224 ms (168 ms par message), lecture complète ; environ 9 s en tout. Passage vide (recherche sur 1 h) : 92, 98 et 271 ms, 0 fil, exécution sous 1 s. Ordre de grandeur de la recherche seule : 144 passages × 271 ms ≈ 39 s par jour, contre 5 400 s de quota (estimation, hors lecture de la Sheet et appels La Poste, à mesurer au lot 1).
+
+Décision d'Antoni : copier-coller dans l'éditeur Apps Script pour le lot 1, plutôt que clasp (autorisation « Testing » expirant au bout de 7 jours, Node ≥ 22, nouvelle dépendance). À réévaluer quand les fichiers seront nombreux.
