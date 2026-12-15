@@ -9,4 +9,37 @@ function ajouterJours(jourISO, n) {
   return d.toISOString().slice(0, 10);
 }
 
-if (typeof module !== 'undefined') module.exports = { ajouterJours: ajouterJours };
+var JOURS_SEMAINE_ = ['dimanche', 'lundi', 'mardi', 'mercredi', 'jeudi', 'vendredi', 'samedi'];
+var MOIS_FR_ = { 'janvier': 1, 'février': 2, 'fevrier': 2, 'mars': 3, 'avril': 4, 'mai': 5, 'juin': 6,
+  'juillet': 7, 'août': 8, 'aout': 8, 'septembre': 9, 'octobre': 10, 'novembre': 11, 'décembre': 12, 'decembre': 12 };
+
+// Prochain jour de la semaine donné, strictement après jourISO.
+// Hypothèse (à confirmer sur un mail réel) : si le mail est reçu le jour même, c'est la semaine suivante.
+function prochainJourSemaine(jourISO, nomJour) {
+  var cible = JOURS_SEMAINE_.indexOf(nomJour.toLowerCase());
+  if (cible === -1) throw new Error('jour de semaine inconnu : ' + nomJour);
+  var m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(jourISO);
+  if (!m) throw new Error('jour invalide : ' + jourISO);
+  var courant = new Date(Date.UTC(+m[1], +m[2] - 1, +m[3])).getUTCDay();
+  var ecart = (cible - courant + 7) % 7;
+  return ajouterJours(jourISO, ecart === 0 ? 7 : ecart);
+}
+
+// « 5 novembre » sans année : l'année du jour de réception, ou la suivante si la date serait passée.
+// Retourne null si le jour n'existe pas dans le mois ou si le mois est inconnu.
+function jourMoisVersISO(jourReception, jour, nomMois) {
+  var mois = MOIS_FR_[nomMois.toLowerCase()];
+  if (!mois) return null;
+  var annee = +jourReception.slice(0, 4);
+  for (var i = 0; i < 2; i++, annee++) {
+    var d = new Date(Date.UTC(annee, mois - 1, +jour));
+    if (d.getUTCMonth() !== mois - 1) return null; // ex. 31 novembre
+    var iso = d.toISOString().slice(0, 10);
+    if (iso >= jourReception) return iso;
+  }
+  return null;
+}
+
+if (typeof module !== 'undefined') {
+  module.exports = { ajouterJours: ajouterJours, prochainJourSemaine: prochainJourSemaine, jourMoisVersISO: jourMoisVersISO };
+}

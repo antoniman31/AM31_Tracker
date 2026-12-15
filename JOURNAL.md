@@ -83,3 +83,20 @@ Pièges relevés dans ce mail : la frise Commandé / Expédié / En cours de liv
 - 8 tests (dont 7 pour le parseur), vus échouer (module absent) puis passer ; 22 tests au total, tous verts sous Node 22.
 
 Limites : un seul mail réel, un seul article. Les mails à plusieurs articles et les autres objets (expédié, livré, retrait, annulation…) ne sont pas testés. La conversion « jour de réception en heure de Paris » vit dans Gmail.js (pas encore écrit) : les changements d'heure restent à tester là. Rien n'a tourné sur Apps Script.
+
+### Lot 1 : parseur Amazon, types « Commandé » (3 formes) et « Expédié » — 15/12/2026
+
+Trois mails réels supplémentaires d'Antoni (un « Commandé » avec date absolue, un « Commandés » à 5 articles, un « Expédié »), collés dans la conversation puis réécrits en fixtures anonymisées (`commande_date_absolue.txt`, `commande_multi.txt`, `expedie.txt`) avec des numéros de commande factices, cohérents entre le « Commandés » et l'« Expédié » du même ordre.
+
+Ce que ces mails ont appris :
+- trois formes de date de livraison : « demain », « 5 novembre » (sans année), « le mercredi » ; une forme inconnue ne produit pas de date, le texte brut est gardé (`livraisonBrute`) ;
+- **expédition partielle** : l'« Expédié » ne liste que 1 article sur les 5 de la commande ; une commande peut donc avoir plusieurs colis, et rien dans le texte ne distingue les colis (l'identifiant d'expédition est dans les liens, non vus) ;
+- la liste d'articles commence à « Consulter ou modifier cette commande » (Commandé) ou « Suivez le colis » (Expédié), et le bloc de suggestions s'appelle « Articles enregistrés… » ou « Offres liées… » ;
+- objets : guillemets « » (Commandé) ou droits `"` (Expédié) ; adresse d'expéditeur sans nom d'affichage dans l'Expédié ;
+- le total d'un « Expédié » est celui du colis, pas de la commande.
+
+- `apps-script/dates.js` : `prochainJourSemaine` et `jourMoisVersISO` en plus de `ajouterJours`, tous purs (sans fuseau).
+- `apps-script/parsers/amazon.js` : « Commandé » et « Expédié » partagent la même analyse ; le statut vient de l'objet, jamais de la frise.
+- 9 tests ajoutés, vus échouer (8 échecs) puis passer ; 31 tests au total, verts sous Node 22. Contrôle manuel : aucune donnée réelle n'est dans le dépôt.
+
+Hypothèses non confirmées : « Arrive le mercredi » reçu un mercredi est lu comme le mercredi suivant (+7 j) ; « Arrive le mercredi » désigne bien une date unique. Limites : un seul mail réel par forme ; rien n'a tourné sur Apps Script.

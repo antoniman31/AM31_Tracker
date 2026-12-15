@@ -4,7 +4,7 @@ const assert = require('node:assert');
 const fs = require('node:fs');
 const path = require('node:path');
 const { parseAmazon } = require('../apps-script/parsers/amazon.js');
-const { ajouterJours } = require('../apps-script/dates.js');
+const { ajouterJours, prochainJourSemaine } = require('../apps-script/dates.js');
 
 // Une fixture = 3 lignes d'en-tête (De, Objet, Jour en heure de Paris), une ligne vide, le corps.
 function charger(nom) {
@@ -61,4 +61,66 @@ test('ajouterJours : fin de mois, fin d\'année, année bissextile', () => {
   assert.strictEqual(ajouterJours('2026-12-31', 1), '2027-01-01');
   assert.strictEqual(ajouterJours('2028-02-28', 1), '2028-02-29');
   assert.strictEqual(ajouterJours('2026-03-28', 2), '2026-03-30');
+});
+
+// --- Mails réels n° 2 à 4 : date absolue, commande à 5 articles, expédition partielle ---
+
+test('« Commandé » avec date absolue sans année : « 5 novembre » → année du mail', () => {
+  const r = parseAmazon(charger('commande_date_absolue.txt'));
+  assert.strictEqual(r.type, 'commande');
+  assert.strictEqual(r.numeroCommande, '345-6789012-3456789');
+  assert.deepStrictEqual(r.articles, ['Article exemple B : édition collector']);
+  assert.strictEqual(r.livraisonPrevue, '2026-11-05');
+});
+
+test('date absolue déjà passée dans l\'année : on passe à l\'année suivante', () => {
+  const m = charger('commande_date_absolue.txt');
+  m.jourReception = '2026-12-20';
+  m.body = m.body.replace('Livraison prévue 5 novembre', 'Livraison prévue 5 janvier');
+  assert.strictEqual(parseAmazon(m).livraisonPrevue, '2027-01-05');
+});
+
+test('« Commandés » à 5 articles : tous les articles, dans l\'ordre, sans les suggestions', () => {
+  const r = parseAmazon(charger('commande_multi.txt'));
+  assert.strictEqual(r.type, 'commande');
+  assert.strictEqual(r.numeroCommande, '234-5678901-2345678');
+  assert.strictEqual(r.articles.length, 5);
+  assert.ok(r.articles[0].startsWith('Article exemple C'));
+  assert.ok(r.articles[3].startsWith('Article exemple F'));
+  assert.ok(r.articles.every((a) => !a.startsWith('Article suggéré')));
+});
+
+test('« Arrive le mercredi » reçu un samedi : le mercredi suivant', () => {
+  assert.strictEqual(parseAmazon(charger('commande_multi.txt')).livraisonPrevue, '2026-12-16');
+});
+
+test('prochainJourSemaine : mercredi suivant un samedi, et même jour = semaine suivante', () => {
+  assert.strictEqual(prochainJourSemaine('2026-12-12', 'mercredi'), '2026-12-16');
+  assert.strictEqual(prochainJourSemaine('2026-12-16', 'mercredi'), '2026-12-23');
+  assert.strictEqual(prochainJourSemaine('2026-12-29', 'vendredi'), '2027-01-01');
+});
+
+test('« Expédié » (guillemets droits dans l\'objet) : type, statut, n° de commande', () => {
+  const r = parseAmazon(charger('expedie.txt'));
+  assert.strictEqual(r.type, 'expedie');
+  assert.strictEqual(r.statut, 'expedie');
+  assert.strictEqual(r.numeroCommande, '234-5678901-2345678');
+});
+
+test('« Expédié » partiel : seul l\'article expédié est listé, pas les « Offres liées »', () => {
+  const r = parseAmazon(charger('expedie.txt'));
+  assert.strictEqual(r.articles.length, 1);
+  assert.ok(r.articles[0].startsWith('Article exemple F'));
+});
+
+test('« Expédié » : « Livraison prévue demain » relatif au jour du mail', () => {
+  assert.strictEqual(parseAmazon(charger('expedie.txt')).livraisonPrevue, '2026-12-16');
+});
+
+test('forme de date inconnue : pas de date devinée, le texte brut est gardé', () => {
+  const m = charger('expedie.txt');
+  m.body = m.body.replace('Livraison prévue demain', 'Livraison prévue entre jeudi et samedi');
+  const r = parseAmazon(m);
+  assert.strictEqual(r.livraisonPrevue, null);
+  assert.strictEqual(r.livraisonBrute, 'entre jeudi et samedi');
 });
