@@ -132,3 +132,10 @@ Ce que ce mail a appris :
 - 6 tests ajoutés (dont 1 garde-fou : « Livraison prévue pour aujourd'hui » n'est pas une livraison, déjà vert avant le code) ; 5 échecs avant le code, 42 tests verts après, sous Node 22. Contrôle manuel : aucune donnée réelle dans le dépôt.
 
 Limites : un seul mail réel de ce type ; une livraison avec photo ou en point relais n'a pas été vue ; rien n'a tourné sur Apps Script.
+
+### Décisions de cadrage du lot 1 — 15/12/2026
+
+- **Modèle de données** : une ligne par commande Amazon, statut par article (choix d'Antoni parmi : une ligne par commande, par colis, par article). Raison : plusieurs colis par commande observés, sans identifiant de colis dans les mails.
+- **Retrait en point relais repoussé** : Antoni n'a pas de point de collecte près de chez lui et n'en utilise presque jamais ; les parseurs et fonctions de retrait attendent un vrai mail (l'alerte « non reconnu » le signalera). Le cahier des charges mentionne pourtant des mails Pickup, Mondial Relay et retrait Amazon « relevés en décembre 2026 » : la fréquence réelle n'a pas été précisée.
+- Recherche d'une base publique de mails Amazon FR : rien de fiable trouvé (signalements d'arnaque et pages de suivi seulement, extraits lus sans les pages).
+- Prochaine reprise : Antoni retrouve des mails « Tentative de livraison », « Livraison prévue pour aujourd'hui », « Article annulé », « Commande annulée » ; suite possible du lot 1 sans nouveau mail (formatage Discord, ou modèle de la Sheet), au choix d'Antoni.
