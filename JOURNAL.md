@@ -71,3 +71,15 @@ Sans mails Amazon réels pour l'instant, démarrage par ce qui n'en dépend pas,
 - `node --test test/` ne marche pas avec Node 22 ; la commande correcte est `node --test`.
 
 Pas encore fait : fixtures et parseur Amazon (en attente des mails anonymisés), Sheet, Discord, passage. Rien n'a tourné sur Apps Script ni sur le S26 pour le lot 1.
+
+### Lot 1 : parseur Amazon, type « Commandé » — 15/12/2026
+
+Premier mail réel d'Antoni (« Commandé : … », reçu le 30/11/2026), collé dans la conversation puis réécrit en fixture anonymisée (`test/fixtures/amazon/commande.txt`) : nom, ville, adresse mail, n° de commande et articles remplacés par des valeurs factices ; le caractère invisible U+202B devant le n° de commande est conservé exprès.
+
+Pièges relevés dans ce mail : la frise Commandé / Expédié / En cours de livraison / Livré figure dans tous les mails (on ne s'en sert pas pour le statut) ; « Articles enregistrés et offres similaires » sont des suggestions, pas des articles commandés ; le titre d'article apparaît en version complète puis tronquée ; les prix ont un format irrégulier (`1898€` et `18.98€`), non parsés ; « Livraison prévue demain » est relatif au jour de réception, calculé en heure de Paris par l'appelant.
+
+- `apps-script/parsers/amazon.js` : type « commande » (n° de commande, articles, livraison prévue) ; expéditeur vérifié au domaine exact `amazon.fr` et à la liste d'adresses ; objet inconnu ou n° absent : « non reconnu » ; jamais de statut deviné.
+- `apps-script/dates.js` : `ajouterJours` sur des dates AAAA-MM-JJ, sans fuseau.
+- 8 tests (dont 7 pour le parseur), vus échouer (module absent) puis passer ; 22 tests au total, tous verts sous Node 22.
+
+Limites : un seul mail réel, un seul article. Les mails à plusieurs articles et les autres objets (expédié, livré, retrait, annulation…) ne sont pas testés. La conversion « jour de réception en heure de Paris » vit dans Gmail.js (pas encore écrit) : les changements d'heure restent à tester là. Rien n'a tourné sur Apps Script.
