@@ -14,11 +14,18 @@ function doGet(e) {
 }
 
 // Pour tester un POST text/plain (évite en principe le preflight CORS).
+// Le jeton est cherché d'abord dans le corps (JSON {"t": "..."}), puis dans l'URL :
+// la réponse dit d'où il vient, pour vérifier que le corps est bien lu.
 function doPost(e) {
   var attendu = PropertiesService.getScriptProperties().getProperty('TOKEN_LOT0');
-  var recu = e && e.parameter ? e.parameter.t : '';
+  var texte = (e && e.postData && e.postData.contents) || '';
+  var corps = {};
+  try { corps = JSON.parse(texte) || {}; } catch (err) { corps = {}; } // corps non JSON : traité comme sans jeton
+  var depuisCorps = typeof corps.t === 'string' ? corps.t : '';
+  var depuisUrl = e && e.parameter && e.parameter.t ? e.parameter.t : '';
+  var recu = depuisCorps || depuisUrl;
   if (!attendu || recu !== attendu) return jsonOut_({ ok: false, erreur: 'refus' });
-  return jsonOut_({ ok: true, methode: 'POST', longueur: (e.postData && e.postData.contents || '').length });
+  return jsonOut_({ ok: true, methode: 'POST', source: depuisCorps ? 'corps' : 'url', longueur: texte.length });
 }
 
 // À lancer une fois à la main : crée un jeton aléatoire, l'écrit dans les propriétés.

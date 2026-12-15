@@ -20,6 +20,17 @@ Fuseau : le manifeste `appsscript.json` fixe `Europe/Paris`.
 | GET sans jeton | | | | |
 | POST text/plain avec jeton | | | | |
 
+### (a bis) Jeton dans le corps d'un POST
+1. Dans l'éditeur Apps Script, remplace le code de `a_webapp.js` par la nouvelle version du dépôt (le `doPost` change). Déployer > Gérer les déploiements > crayon > Version : « Nouvelle version » > Déployer. L'URL `/exec` reste la même.
+2. Sur la page, presser les deux nouveaux boutons et remplir :
+
+| Essai | Statut | Corps | Erreur CORS ? |
+|---|---|---|---|
+| POST jeton dans le corps (URL sans jeton) | | | |
+| POST corps sans jeton | | | |
+
+Attendu : le premier répond `ok: true` avec `source: corps` ; le second répond `ok: false`. Si le premier est refusé, `doPost` ne lit pas le corps comme prévu : note-le tel quel.
+
 Mesurer aussi la durée (S26 et PC) et si une déconnexion Google change quelque chose.
 
 ## (b) La corbeille

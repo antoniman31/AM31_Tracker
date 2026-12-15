@@ -20,6 +20,8 @@
 <button id="b1">GET avec jeton</button>
 <button id="b2">GET sans jeton</button>
 <button id="b3">POST text/plain avec jeton</button>
+<button id="b4">POST jeton dans le corps (URL sans jeton)</button>
+<button id="b5">POST corps sans jeton (URL sans jeton)</button>
 <pre id="sortie" aria-live="polite">—</pre>
 <script>
 const $ = (id) => document.getElementById(id);
@@ -42,6 +44,10 @@ $('b1').onclick = () => essai('GET avec jeton', `${$('url').value}?t=${encodeURI
 $('b2').onclick = () => essai('GET sans jeton', $('url').value, { redirect: 'follow' });
 $('b3').onclick = () => essai('POST text/plain', `${$('url').value}?t=${encodeURIComponent($('jeton').value)}`,
   { method: 'POST', headers: { 'Content-Type': 'text/plain' }, body: 'essai', redirect: 'follow' });
+$('b4').onclick = () => essai('POST jeton dans le corps', $('url').value,
+  { method: 'POST', headers: { 'Content-Type': 'text/plain' }, body: JSON.stringify({ t: $('jeton').value }), redirect: 'follow' });
+$('b5').onclick = () => essai('POST corps sans jeton', $('url').value,
+  { method: 'POST', headers: { 'Content-Type': 'text/plain' }, body: JSON.stringify({ action: 'lire' }), redirect: 'follow' });
 </script>
 </body>
 </html>
