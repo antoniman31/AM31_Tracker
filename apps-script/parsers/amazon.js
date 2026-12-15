@@ -1,6 +1,6 @@
 // Parseur des mails Amazon.fr. Fonction pure : entrée { from, subject, jourReception, body },
 // sortie un objet décrivant le mail. Aucun appel Apps Script.
-// Lot 1 : « Commandé », « Expédié » et « Mise à jour de la date » gérés ; les autres types arrivent avec leurs mails réels.
+// Lot 1 : « Commandé », « Expédié », « Mise à jour de la date » et « Livraison » gérés ; les autres types arrivent avec leurs mails réels.
 
 // En Node on importe ; dans Apps Script, ajouterJours est une fonction globale de dates.js.
 var datesAmazon_ = (typeof module !== 'undefined') ? require('../dates.js')
@@ -30,17 +30,18 @@ function articles_(lignes, debut) {
   // Fin : le total, le bloc de suggestions (« Articles enregistrés… », « Offres liées… ») ou le pied
   // de page : « Mise à jour de la date » n'a ni total ni suggestions.
   for (i = debut + 1; i < lignes.length; i++) {
-    if (/^Total\b/.test(lignes[i]) || /^(Articles enregistrés|Offres liées|Amazon\.fr est le nom commercial|Politique de confidentialité)/.test(lignes[i])) { fin = i; break; }
+    if (/^Total\b/.test(lignes[i]) || /^(Articles enregistrés|Offres liées|info icon|Retourner ou remplacer|Comment s'est déroulée|Amazon\.fr est le nom commercial|Politique de confidentialité)/.test(lignes[i])) { fin = i; break; }
   }
-  var articles = [], attenduTitre = true;
+  var articles = [];
   for (i = debut + 1; i < fin; i++) {
     var l = lignes[i];
     if (!l) continue;
     if (/^(Vendu par|État\s*:|Quantité\s*:)/.test(l)) continue;
-    // Une ligne de prix clôt un article : la suivante est le titre du suivant.
-    if (/^[\d.,]+\s?€$/.test(l)) { attenduTitre = true; continue; }
-    // Le titre apparaît deux fois (complet, puis tronqué) : seul le premier est gardé.
-    if (attenduTitre) { articles.push(l); attenduTitre = false; }
+    if (/^[\d.,]+\s?€$/.test(l)) continue; // prix : ni titre ni séparateur
+    // Le titre apparaît parfois deux fois (complet, puis tronqué par « ... ») : le doublon est ignoré.
+    var dernier = articles.length ? articles[articles.length - 1] : null;
+    if (dernier && /(\.\.\.|…)$/.test(l) && dernier.indexOf(l.replace(/\s*(\.\.\.|…)$/, '')) === 0) continue;
+    articles.push(l);
   }
   return articles;
 }
@@ -76,6 +77,8 @@ function parseAmazon(mail) {
   var sujet = mail.subject.normalize('NFC');
   if (/^Command[ée]s?\s*:/i.test(sujet)) return parseSuivi_(mail, 'commande');
   if (/^Exp[ée]di[ée]s?\s*:/i.test(sujet)) return parseSuivi_(mail, 'expedie');
+  // Vu sur un vrai mail : « Livraison : ». « Livré : » vient du cahier des charges, jamais vu en vrai.
+  if (/^(Livraison|Livré)s?\s*:/i.test(sujet)) return parseSuivi_(mail, 'livre');
   if (/^Mise à jour de la date de livraison estimée/i.test(sujet)) return parseSuivi_(mail, 'date_modifiee');
   return { type: 'non_reconnu', raison: 'objet' };
 }
@@ -91,6 +94,8 @@ function parseSuivi_(mail, type) {
   var lignes = mail.body.split(/\r?\n/).map(function (l) { return l.trim(); });
   var debut = debutArticles_(lignes);
   var liv = livraison_(debut === -1 ? lignes : lignes.slice(0, debut), mail.jourReception);
+  // « Livré aujourd'hui » : le colis est arrivé le jour du mail (en heure de Paris, fournie par l'appelant).
+  var livreLe = (type === 'livre' && /^Livré\s+aujourd['’]hui$/im.test(mail.body)) ? mail.jourReception : null;
   return {
     type: type,
     // Une mise à jour de date ne change pas l'état : statut null, l'appelant ne notifie pas de statut.
@@ -98,7 +103,8 @@ function parseSuivi_(mail, type) {
     numeroCommande: num[1],
     articles: articles_(lignes, debut),
     livraisonPrevue: liv.prevue,
-    livraisonBrute: liv.brute
+    livraisonBrute: liv.brute,
+    livreLe: livreLe
   };
 }
 

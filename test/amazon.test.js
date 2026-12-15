@@ -156,3 +156,41 @@ test('le n° de commande est repris dans l\'objet si le corps ne l\'a pas', () =
   m.body = m.body.replace(/N° de commande.*\n/, '');
   assert.strictEqual(parseAmazon(m).numeroCommande, '456-7890123-4567890');
 });
+
+// --- Mail réel n° 6 : livraison (objet « Livraison : », pas « Livré : ») ---
+
+test('« Livraison : » : type livré, statut livre, n° de commande, jour de livraison', () => {
+  const r = parseAmazon(charger('livre.txt'));
+  assert.strictEqual(r.type, 'livre');
+  assert.strictEqual(r.statut, 'livre');
+  assert.strictEqual(r.numeroCommande, '234-5678901-2345678');
+  assert.strictEqual(r.livreLe, '2026-12-15'); // « Livré aujourd'hui » = jour du mail, en heure de Paris
+});
+
+test('livraison : les deux articles sont lus (titres consécutifs, sans prix ni doublon tronqué)', () => {
+  const r = parseAmazon(charger('livre.txt'));
+  assert.strictEqual(r.articles.length, 2);
+  assert.ok(r.articles[0].startsWith('Article exemple D'));
+  assert.ok(r.articles[1].startsWith('Article exemple C'));
+});
+
+test('livraison : le pied de page (retour, satisfaction) n\'est pas pris pour un article', () => {
+  const r = parseAmazon(charger('livre.txt'));
+  assert.ok(r.articles.every((a) => !/Retourner|Comment s'est|C'était/.test(a)));
+});
+
+test('objet « Livré : » (forme du cahier des charges, non vue sur un mail réel) : même type', () => {
+  const m = charger('livre.txt');
+  m.subject = m.subject.replace('Livraison :', 'Livré :');
+  assert.strictEqual(parseAmazon(m).type, 'livre');
+});
+
+test('garde-fou : « Livraison prévue pour aujourd\'hui » n\'est pas un mail de livraison', () => {
+  const m = charger('livre.txt');
+  m.subject = 'Livraison prévue pour aujourd\'hui : « Article exemple D... »';
+  assert.strictEqual(parseAmazon(m).type, 'non_reconnu');
+});
+
+test('un mail non livré n\'a pas de jour de livraison', () => {
+  assert.strictEqual(parseAmazon(charger('expedie.txt')).livreLe, null);
+});

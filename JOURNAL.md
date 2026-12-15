@@ -116,3 +116,19 @@ Ce que ce mail a appris :
 - 5 tests ajoutés, vus échouer (5 échecs) ; après le premier code, 2 échecs restaient (le pied de page aspiré), corrigés ; 36 tests au total, verts sous Node 22. Contrôle manuel : aucune donnée réelle dans le dépôt.
 
 Limites : un seul mail réel de ce type, une seule direction (date repoussée) ; une date avancée n'a pas été vue. Rien n'a tourné sur Apps Script.
+
+### Lot 1 : parseur Amazon, mail « Livraison » — 15/12/2026
+
+Mail réel d'Antoni (livraison de 2 articles d'une commande), réécrit en fixture anonymisée (`livre.txt`, n° de commande factice, titres repris des fixtures précédentes).
+
+Ce que ce mail a appris :
+- **l'objet est « Livraison : … »**, pas « Livré : » comme dans le cahier des charges ; les deux formes sont reconnues, la seconde reste non vue sur un mail réel ;
+- expéditeur `order-update@amazon.fr` ;
+- les articles sont des titres consécutifs, sans prix, sans « Vendu par » ni version tronquée ; il n'y a pas de ligne « Total » et la liste finit sur « Retourner ou remplacer… » : la règle des titres a changé (un titre est gardé sauf s'il est la version tronquée par « ... » du précédent) et la fin de liste reconnaît « info icon », « Retourner ou remplacer », « Comment s'est déroulée » ;
+- « Livré aujourd'hui » donne `livreLe` = jour du mail en heure de Paris (champ utile à l'archivage après 3 jours) ;
+- **colis multiples confirmé** : cette livraison (souris + chargeur) est une autre expédition que celle de l'« Expédié » (l'ordinateur) de la même commande : une commande Amazon a bien plusieurs colis, sans identifiant de colis dans le texte des mails.
+
+- `apps-script/parsers/amazon.js` : type `livre`, champ `livreLe`.
+- 6 tests ajoutés (dont 1 garde-fou : « Livraison prévue pour aujourd'hui » n'est pas une livraison, déjà vert avant le code) ; 5 échecs avant le code, 42 tests verts après, sous Node 22. Contrôle manuel : aucune donnée réelle dans le dépôt.
+
+Limites : un seul mail réel de ce type ; une livraison avec photo ou en point relais n'a pas été vue ; rien n'a tourné sur Apps Script.
