@@ -13,3 +13,7 @@ Lot 0 : scripts d'essai écrits, **pas encore exécutés**.
 ### Mails non reconnus — 15/12/2026
 
 Recherche d'idées sur des projets open source (extraits de recherche seulement, dépôts non lus) : pas de remise en cause de l'architecture. Décision d'Antoni : garder le texte brut des mails non reconnus, et seulement ceux-là, dans la Sheet privée.
+
+### Idées issues de projets open source — 15/12/2026
+
+Lecture de cinq READMEs (code, licences et dates de dernier commit non vérifiés ; idées seulement). Retenu par Antoni : rejeu automatique des mails non reconnus, statuts linéaires, date limite officielle ou estimée, alerte urgente sur livraison ratée, table de transporteurs en données dès le lot 3. Écarté : compter seulement les colis du jour (piège observé ailleurs).
