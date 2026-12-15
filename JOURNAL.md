@@ -165,3 +165,10 @@ Ce qu'ils ont appris :
 - Limites : annulation, tentative de livraison, mise à jour de date et livraison du jour n'ont aucun mail récent ; leurs tests restent sur des fixtures plus anciennes (textes copiés ou convertis), non vérifiés sur le vrai `getPlainBody()`.
 - Relais : 4 mails de retrait en 9 jours (Pickup/Colissimo-Amazon, FedEx consigne, Mondial Relay, Pickup/Chronopost) ; le retrait revient au plan du lot 3.
 
+### Logique, messages Discord et alerte « non reconnus » (lot 1, parties pures) — 16/12/2026
+- `apps-script/Logique.js` : `planifierMail(mail, commande, ctx)`, une ligne par commande, statut par article, statut de commande = le moins avancé des articles non annulés, mail en désordre sans recul ni notification (l'événement est gardé), mise à jour de date notifiée seulement si la date change, annulation sans liste = toute la commande. Limite : deux articles de même titre fusionnent.
+- `apps-script/Discord.js` : une ligne par colis (`Amazon : titre, commandé → expédié (livraison prévue 08/12)`), titre coupé à 45 caractères, « et N autres », « (2 sur 5) », créneau du jour, date avec année seulement si elle diffère.
+- `apps-script/Alertes.js` : 3 mails non reconnus d'un même expéditeur en 24 h, une seule alerte par expéditeur et par 24 h ; horodatages en millisecondes.
+- 95 tests verts. Les tests ont d'abord échoué (modules absents, champ `avant` absent) ; trois mutations du code (écrasement de date, annulation totale, alerte répétée) font échouer au moins un test.
+- Reste du lot 1 : `Sheet.js`, `Gmail.js`, `Code.js` (colle Google, vérifié seulement par `node --check` puis par un vrai passage d'Antoni).
+

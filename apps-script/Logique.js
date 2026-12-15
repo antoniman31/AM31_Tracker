@@ -52,15 +52,18 @@ function planifierMail(mail, commande, ctx) {
   // Sans liste d'articles (annulation de toute la commande), le statut vaut pour toute la commande.
   if (!titres.length && statutMail) titres = c.articles.map(function (a) { return normaliserTitre_(a.titre); });
 
-  var changes = [];
+  var changes = [], avant = null, avantPris = false;
   titres.forEach(function (titre) {
     var art = null;
     c.articles.forEach(function (a) { if (!art && normaliserTitre_(a.titre) === titre) art = a; });
     if (!art) { art = { titre: titre, statut: null }; c.articles.push(art); }
     if (statutMail) {
       var r = statutsLogique_.appliquer(art.statut, statutMail);
+      if (r.change) {
+        changes.push(titre);
+        if (!avantPris) { avant = art.statut; avantPris = true; } // statut d'avant du premier article changé
+      }
       art.statut = r.statut;
-      if (r.change) changes.push(titre);
     } else if (art.statut === null) {
       art.statut = 'commande'; // mise à jour de date sur un article jamais vu : au moins commandé
     }
@@ -75,10 +78,10 @@ function planifierMail(mail, commande, ctx) {
 
   var notification = null;
   if (changes.length) {
-    notification = { type: mail.type, statut: statutMail, titres: changes, sur: c.articles.length,
+    notification = { type: mail.type, statut: statutMail, avant: avant, titres: changes, sur: c.articles.length,
       livraisonPrevue: c.livraisonPrevue, creneau: mail.creneau || null, livreLe: mail.livreLe || null };
   } else if (mail.type === 'date_modifiee' && mail.livraisonPrevue && mail.livraisonPrevue !== dateAncienne) {
-    notification = { type: 'date_modifiee', statut: null, titres: titres, sur: c.articles.length,
+    notification = { type: 'date_modifiee', statut: null, avant: null, titres: titres, sur: c.articles.length,
       livraisonPrevue: c.livraisonPrevue, creneau: null, livreLe: null };
   }
 

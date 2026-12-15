@@ -137,3 +137,10 @@ test('un statut inconnu dans la Sheet (corrigée à la main) lève une erreur cl
   const c = { numeroCommande: '123-4567890-1234567', articles: [{ titre: 'A', statut: 'bidule' }], statut: 'bidule' };
   assert.throws(() => planifierMail(mail('expedie', 'expedie', ['A']), c, ctx()), /statut inconnu/);
 });
+
+test('la notification garde le statut d\'avant, pour écrire « expédié → livré »', () => {
+  let c = planifierMail(mail('commande', 'commande', ['A']), null, ctx()).commande;
+  assert.strictEqual(planifierMail(mail('commande', 'commande', ['A']), null, ctx()).notification.avant, null);
+  const r = planifierMail(mail('expedie', 'expedie', ['A']), c, ctx());
+  assert.strictEqual(r.notification.avant, 'commande');
+});
