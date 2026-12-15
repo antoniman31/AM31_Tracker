@@ -23,8 +23,8 @@
 - AliExpress : lequel des deux numéros est le bon : après test.
 - eBay : aucun mail réel disponible.
 
-## Repoussé (faire seulement si un vrai mail arrive : l'alerte « non reconnu » le signalera)
-Décidé le 15/12/2026, Antoni n'a pas de point de collecte près de chez lui. Parseurs Pickup, Mondial Relay et Amazon « prêt à être retiré » / « Rappel : Retirez… » / « Le retrait n'est plus possible » ; carte « relais » (horaires, « ouvert maintenant », lien Google Maps) ; section PWA « À retirer » ; rappel la veille de la date limite ; « colis à retirer » dans le résumé de 8 h. Statuts `a_retirer` et `retrait_impossible` conservés dans `statuts.js` (testés). Aucune base publique de mails Amazon FR trouvée en ligne (recherche du 15/12/2026 : seulement des signalements d'arnaque, non fiables comme fixtures).
+## Retrait en point relais : remis dans le plan (lot 3), décidé le 16/12/2026
+Le 15/12/2026, Antoni pensait n'en recevoir jamais ; le journal du dump `getPlainBody()` montre 4 mails de relais en 9 jours (Colissimo-Amazon via Pickup le 07/12, FedEx consigne le 08/12, Mondial Relay le 09/12, Chronopost via Pickup le 15/12). À faire au lot 3 : parseurs Pickup, Mondial Relay, FedEx consigne et Amazon « prêt à être retiré » / « Rappel : Retirez… » / « Le retrait n'est plus possible » ; carte « relais » (horaires, « ouvert maintenant », lien Google Maps) ; section PWA « À retirer » ; rappel la veille de la date limite ; « colis à retirer » dans le résumé de 8 h. Statuts `a_retirer` et `retrait_impossible` déjà dans `statuts.js` (testés). Le mail Pickup « Votre colis AMAZON est arrivé en relais » contient le n° Colissimo (`6Y…`) : utile pour la fusion Amazon du lot 5. À ignorer : le marketing Mondial Relay (`servicecommunication@e-mail.mondialrelay.fr`) et « Vérification de compte FedEx ». Aucune base publique de mails Amazon FR trouvée en ligne (recherche du 15/12/2026 : seulement des signalements d'arnaque, non fiables comme fixtures).
 
 ## Hors v1
 Regroupement par relais, bouton partager, suivi des retours et remboursements Amazon, événement Google Agenda, « Coller un mail » dans la PWA pour un cas non reconnu.
