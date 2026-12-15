@@ -36,7 +36,7 @@ Décidées par Antoni le 16/11/2026, mises à jour le 03/12/2026. Les règles pr
 
 **Architecture** : `apps-script/` (code poussé vers Apps Script), `apps-script/parsers/` (fonctions pures, une par expéditeur, testables sous Node), `test/` (`node --test`, sans dépendance), `docs/` (PWA servie par GitHub Pages), `lot0/` et `docs/lot0/` (essais jetables, à retirer après le lot 0). Les fichiers Apps Script partagent la portée globale ; pour Node, chaque parseur exporte via `if (typeof module !== 'undefined') module.exports = …`.
 
-**Commandes** : tests `node --test test/` (aucun test avant le lot 1).
+**Commandes** : tests `node --test` (découverte automatique ; `node --test test/` échoue avec Node 22, vérifié le 15/12/2026). Vérification de syntaxe : `node --check <fichier>` (pas d'outil de lint dans le dépôt).
 
 **Pièges** : quotas Apps Script d'un compte gmail.com (déclencheurs, lectures Gmail, URL Fetch) à revérifier dans la doc officielle ; un passage sans nouveauté doit rester très court. Le n° AliExpress affiché dans le mail diffère du `trackingNumber` du lien. Les mails Amazon n'ont aucun numéro de suivi. La Sheet peut être corrigée à la main : le script doit le tolérer. Écritures concurrentes protégées par `LockService`.
 

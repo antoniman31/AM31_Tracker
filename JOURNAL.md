@@ -62,3 +62,12 @@ Mesuré par Antoni dans l'éditeur Apps Script, compte gmail.com, une exécution
 **(c) Temps d'un passage** : 60 jours, 44 fils, 49 messages, 190 718 octets ; recherche 160 ms, lecture 8 224 ms (168 ms par message), lecture complète ; environ 9 s en tout. Passage vide (recherche sur 1 h) : 92, 98 et 271 ms, 0 fil, exécution sous 1 s. Ordre de grandeur de la recherche seule : 144 passages × 271 ms ≈ 39 s par jour, contre 5 400 s de quota (estimation, hors lecture de la Sheet et appels La Poste, à mesurer au lot 1).
 
 Décision d'Antoni : copier-coller dans l'éditeur Apps Script pour le lot 1, plutôt que clasp (autorisation « Testing » expirant au bout de 7 jours, Node ≥ 22, nouvelle dépendance). À réévaluer quand les fichiers seront nombreux.
+
+### Lot 1, début : statuts et contrôle des fixtures — 15/12/2026
+
+Sans mails Amazon réels pour l'instant, démarrage par ce qui n'en dépend pas, tests d'abord.
+- `apps-script/statuts.js` : suite linéaire (commandé, expédié, en livraison, tentative échouée, à retirer, retrait impossible, livré) ; annulé et livré sont finaux ; un statut inconnu lève une erreur. 12 tests, vus échouer (module absent) puis passer.
+- `test/fixtures.test.js` : refuse toute fixture contenant une adresse mail hors domaines autorisés ou un numéro de téléphone. Vu échouer avec une fixture volontairement mauvaise (supprimée), puis passer. Limite : ne détecte ni nom, ni adresse postale, ni n° de commande réel.
+- `node --test test/` ne marche pas avec Node 22 ; la commande correcte est `node --test`.
+
+Pas encore fait : fixtures et parseur Amazon (en attente des mails anonymisés), Sheet, Discord, passage. Rien n'a tourné sur Apps Script ni sur le S26 pour le lot 1.
