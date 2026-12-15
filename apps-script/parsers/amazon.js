@@ -9,7 +9,8 @@ var datesAmazon_ = (typeof module !== 'undefined') ? require('../dates.js')
 
 // Anti-usurpation : domaine exact amazon.fr ET adresse listée (§5.2).
 // « modification-commande » vue dans la boîte d'Antoni (mail « Article annulé », 2023), absente du cahier des charges.
-var AMAZON_ADRESSES_ = ['confirmation-commande', 'order-update', 'shipment-tracking', 'no-reply', 'modification-commande'];
+// « pickup-point » : mails de retrait en relais vus le 15/12/2026 (parseur au lot 3 ; d'ici là « non reconnu », donc visibles).
+var AMAZON_ADRESSES_ = ['confirmation-commande', 'order-update', 'shipment-tracking', 'no-reply', 'modification-commande', 'pickup-point'];
 
 function adresseExpediteurAmazonValide_(from) {
   var m = /<([^<>]+)>\s*$/.exec(from) || [null, from.trim()];
@@ -33,14 +34,14 @@ function articles_(lignes, debut) {
   // Fin : le total, le bloc de suggestions (« Articles enregistrés… », « Offres liées… ») ou le pied
   // de page : « Mise à jour de la date » n'a ni total ni suggestions.
   for (i = debut + 1; i < lignes.length; i++) {
-    if (/^Total\b/.test(lignes[i]) || /^(Articles enregistrés|Offres liées|info icon|Retourner ou remplacer|Comment s'est déroulée|Amazon\.fr est le nom commercial|Politique de confidentialité|Si vous avez besoin|Veuillez noter que)/.test(lignes[i]) || /^(={5,}|-{20,})$/.test(lignes[i])) { fin = i; break; }
+    if (/^Total\b/.test(lignes[i]) || /^(Articles enregistrés|Offres liées|info icon|Retourner ou remplacer|Comment s'est déroulée|Amazon\.fr est le nom commercial|Politique de confidentialité|Si vous avez besoin|Si vous souhaitez nous indiquer|Veuillez noter que)/.test(lignes[i]) || /^(={5,}|-{20,})$/.test(lignes[i])) { fin = i; break; }
   }
   var articles = [];
   for (i = debut + 1; i < fin; i++) {
     var l = lignes[i].replace(/^\*\s+/, ''); // puce « * » des textes convertis depuis du HTML
     if (!l) continue;
     if (/^(Vendu par|État\s*:|Quantité\s*:)/.test(l)) continue;
-    if (/^\(?https?:\/\//i.test(l)) continue; // liens (suivi, ASIN)
+    if (/^[(<]?https?:\/\//i.test(l)) continue; // liens (suivi, ASIN), seuls sur leur ligne, parfois entre ( ) ou < >
     if (/^(Commande n°|Passée le)/i.test(l)) continue;
     if (/^[\d.,]+\s?(€|EUR)$/.test(l)) continue; // prix : ni titre ni séparateur
     // Le titre apparaît parfois deux fois (complet, puis tronqué par « ... ») : le doublon est ignoré.
@@ -63,6 +64,8 @@ function livraison_(lignesAvant, jourReception) {
     if (m) texte = m[1].trim();
   }
   if (texte === null) return { prevue: null, brute: null };
+  // « Arrive aujourd'hui dans la tranche horaire suivante : 15:15 - 16:15 » : le jour avant « dans la ».
+  texte = texte.replace(/\s+dans la tranche horaire.*$/i, '');
   var t = texte.toLowerCase(), prevue = null;
   if (/^aujourd['’]hui$/.test(t)) prevue = datesAmazon_.ajouterJours(jourReception, 0);
   else if (t === 'demain') prevue = datesAmazon_.ajouterJours(jourReception, 1);
@@ -79,11 +82,13 @@ function livraison_(lignesAvant, jourReception) {
 
 // Statut déduit du type de mail (jamais de la frise). null : l'état ne change pas.
 var STATUT_PAR_TYPE_ = { commande: 'commande', expedie: 'expedie', date_modifiee: null, livre: 'livre',
-  annule: 'annule', tentative: 'tentative_echouee', livraison_aujourdhui: 'en_livraison' };
+  annule: 'annule', tentative: 'tentative_echouee', livraison_aujourdhui: 'en_livraison', en_livraison: 'en_livraison' };
 
 function parseAmazon(mail) {
   if (!adresseExpediteurAmazonValide_(mail.from)) return { type: 'ignore', raison: 'expediteur' };
   var sujet = mail.subject.normalize('NFC');
+  // Promotion jointe à une commande (vue le 14/12/2026) : ce n'est pas un mail de suivi, il ne doit pas compter comme « non reconnu ».
+  if (/^Inclus avec votre commande/i.test(sujet)) return { type: 'ignore', raison: 'promo' };
   if (/^Command[ée]s?\s*:/i.test(sujet)) return parseSuivi_(mail, 'commande');
   if (/^Exp[ée]di[ée]s?\s*:/i.test(sujet)) return parseSuivi_(mail, 'expedie');
   // Vu sur un vrai mail : « Livraison : ». « Livré : » vient du cahier des charges, jamais vu en vrai.
@@ -93,6 +98,8 @@ function parseAmazon(mail) {
   // Apostrophe droite ou typographique selon les mails.
   if (/^Livraison prévue pour aujourd['’]hui/i.test(sujet)) return parseSuivi_(mail, 'livraison_aujourdhui');
   if (/^Mise à jour de la date de livraison estimée/i.test(sujet)) return parseSuivi_(mail, 'date_modifiee');
+  // Vu le 15/12/2026 (shipment-tracking) : « En cours de livraison : « … » ».
+  if (/^En cours de livraison\s*:/i.test(sujet)) return parseSuivi_(mail, 'en_livraison');
   return { type: 'non_reconnu', raison: 'objet' };
 }
 
@@ -118,6 +125,8 @@ function parseSuivi_(mail, type) {
     livraisonPrevue: type === 'livraison_aujourdhui' ? mail.jourReception : liv.prevue,
     livraisonBrute: liv.brute,
     livreLe: livreLe,
+    // Créneau de livraison du jour, quand le mail le donne (« En cours de livraison »).
+    creneau: (function () { var c = /tranche horaire suivante\s*:\s*(\d{1,2}:\d{2})\s*-\s*(\d{1,2}:\d{2})/i.exec(mail.body); return c ? c[1] + '-' + c[2] : null; })(),
     // Identifiant du colis, présent dans les liens de suivi de certains mails (textes bruts).
     expeditionId: (/orderingShipmentId=(\d+)/.exec(mail.body) || [null, null])[1]
   };
