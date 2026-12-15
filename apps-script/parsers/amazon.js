@@ -1,10 +1,11 @@
 // Parseur des mails Amazon.fr. Fonction pure : entrée { from, subject, jourReception, body },
 // sortie un objet décrivant le mail. Aucun appel Apps Script.
-// Lot 1 : « Commandé » et « Expédié » gérés ; les autres types arrivent avec leurs mails réels.
+// Lot 1 : « Commandé », « Expédié » et « Mise à jour de la date » gérés ; les autres types arrivent avec leurs mails réels.
 
 // En Node on importe ; dans Apps Script, ajouterJours est une fonction globale de dates.js.
 var datesAmazon_ = (typeof module !== 'undefined') ? require('../dates.js')
-  : { ajouterJours: ajouterJours, prochainJourSemaine: prochainJourSemaine, jourMoisVersISO: jourMoisVersISO };
+  : { ajouterJours: ajouterJours, prochainJourSemaine: prochainJourSemaine, jourMoisVersISO: jourMoisVersISO,
+      nomJourSemaine: nomJourSemaine, jourMoisAnneeVersISO: jourMoisAnneeVersISO };
 
 // Anti-usurpation : domaine exact amazon.fr ET adresse listée (§5.2).
 var AMAZON_ADRESSES_ = ['confirmation-commande', 'order-update', 'shipment-tracking', 'no-reply'];
@@ -26,9 +27,10 @@ function debutArticles_(lignes) {
 function articles_(lignes, debut) {
   if (debut === -1) return [];
   var fin = lignes.length, i;
-  // Fin : le total, ou le bloc de suggestions (« Articles enregistrés… », « Offres liées… »).
+  // Fin : le total, le bloc de suggestions (« Articles enregistrés… », « Offres liées… ») ou le pied
+  // de page : « Mise à jour de la date » n'a ni total ni suggestions.
   for (i = debut + 1; i < lignes.length; i++) {
-    if (/^Total\b/.test(lignes[i]) || /^(Articles enregistrés|Offres liées)/.test(lignes[i])) { fin = i; break; }
+    if (/^Total\b/.test(lignes[i]) || /^(Articles enregistrés|Offres liées|Amazon\.fr est le nom commercial|Politique de confidentialité)/.test(lignes[i])) { fin = i; break; }
   }
   var articles = [], attenduTitre = true;
   for (i = debut + 1; i < fin; i++) {
@@ -43,22 +45,28 @@ function articles_(lignes, debut) {
   return articles;
 }
 
-// Trois formes vues sur de vrais mails : « demain », « 5 novembre », « le mercredi ».
-// Forme inconnue : pas de date devinée, on garde le texte brut pour le repérer.
+// Formes vues sur de vrais mails : « demain », « 5 novembre », « le mercredi »,
+// « le jeudi 18 février 2027 ». Forme inconnue ou jour de semaine incohérent avec la date :
+// pas de date devinée, on garde le texte brut pour le repérer.
+var JOURS_RE_ = 'lundi|mardi|mercredi|jeudi|vendredi|samedi|dimanche';
+
 function livraison_(lignesAvant, jourReception) {
   var texte = null, i, m;
   for (i = 0; i < lignesAvant.length && texte === null; i++) {
-    m = /^(?:Livraison prévue|Arrive)\s+(.+)$/i.exec(lignesAvant[i]);
+    m = /^(?:Livraison prévue|Arrive|Livré maintenant)\s+(.+)$/i.exec(lignesAvant[i]);
     if (m) texte = m[1].trim();
   }
   if (texte === null) return { prevue: null, brute: null };
   var t = texte.toLowerCase(), prevue = null;
   if (/^aujourd['’]hui$/.test(t)) prevue = datesAmazon_.ajouterJours(jourReception, 0);
   else if (t === 'demain') prevue = datesAmazon_.ajouterJours(jourReception, 1);
-  else if ((m = /^(?:le\s+)?(lundi|mardi|mercredi|jeudi|vendredi|samedi|dimanche)$/.exec(t))) {
+  else if ((m = new RegExp('^(?:le\\s+)?(' + JOURS_RE_ + ')$').exec(t))) {
     prevue = datesAmazon_.prochainJourSemaine(jourReception, m[1]);
-  } else if ((m = /^(\d{1,2})(?:er)?\s+(\S+)$/.exec(t))) {
-    prevue = datesAmazon_.jourMoisVersISO(jourReception, m[1], m[2]);
+  } else if ((m = new RegExp('^(?:le\\s+)?(?:(' + JOURS_RE_ + ')\\s+)?(\\d{1,2})(?:er)?\\s+([^\\s\\d]+)(?:\\s+(\\d{4}))?$').exec(t))) {
+    prevue = m[4] ? datesAmazon_.jourMoisAnneeVersISO(m[2], m[3], m[4])
+                  : datesAmazon_.jourMoisVersISO(jourReception, m[2], m[3]);
+    // Un jour de semaine écrit dans le mail doit correspondre à la date calculée.
+    if (prevue && m[1] && datesAmazon_.nomJourSemaine(prevue) !== m[1]) prevue = null;
   }
   return { prevue: prevue, brute: texte };
 }
@@ -68,6 +76,7 @@ function parseAmazon(mail) {
   var sujet = mail.subject.normalize('NFC');
   if (/^Command[ée]s?\s*:/i.test(sujet)) return parseSuivi_(mail, 'commande');
   if (/^Exp[ée]di[ée]s?\s*:/i.test(sujet)) return parseSuivi_(mail, 'expedie');
+  if (/^Mise à jour de la date de livraison estimée/i.test(sujet)) return parseSuivi_(mail, 'date_modifiee');
   return { type: 'non_reconnu', raison: 'objet' };
 }
 
@@ -75,7 +84,8 @@ function parseAmazon(mail) {
 // Le statut vient de l'objet, jamais de la frise (présente dans tous les mails).
 function parseSuivi_(mail, type) {
   // Les caractères de direction (U+202A à U+202E, U+200E/F) peuvent précéder le numéro.
-  var num = /N°\s*de commande[\s\u200e\u200f\u202a-\u202e]*(\d{3}-\d{7}-\d{7})/.exec(mail.body);
+  var num = /N°\s*de commande[\s\u200e\u200f\u202a-\u202e]*(\d{3}-\d{7}-\d{7})/.exec(mail.body)
+    || /n°\s*(\d{3}-\d{7}-\d{7})/.exec(mail.subject); // repli : l'objet de « Mise à jour de la date » le contient
   // Pas de numéro : on ne devine pas, le mail compte comme non reconnu.
   if (!num) return { type: 'non_reconnu', raison: 'numero_commande_absent' };
   var lignes = mail.body.split(/\r?\n/).map(function (l) { return l.trim(); });
@@ -83,7 +93,8 @@ function parseSuivi_(mail, type) {
   var liv = livraison_(debut === -1 ? lignes : lignes.slice(0, debut), mail.jourReception);
   return {
     type: type,
-    statut: type,
+    // Une mise à jour de date ne change pas l'état : statut null, l'appelant ne notifie pas de statut.
+    statut: type === 'date_modifiee' ? null : type,
     numeroCommande: num[1],
     articles: articles_(lignes, debut),
     livraisonPrevue: liv.prevue,

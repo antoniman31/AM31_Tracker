@@ -100,3 +100,19 @@ Ce que ces mails ont appris :
 - 9 tests ajoutés, vus échouer (8 échecs) puis passer ; 31 tests au total, verts sous Node 22. Contrôle manuel : aucune donnée réelle n'est dans le dépôt.
 
 Hypothèses non confirmées : « Arrive le mercredi » reçu un mercredi est lu comme le mercredi suivant (+7 j) ; « Arrive le mercredi » désigne bien une date unique. Limites : un seul mail réel par forme ; rien n'a tourné sur Apps Script.
+
+### Lot 1 : parseur Amazon, « Mise à jour de la date de livraison estimée » — 15/12/2026
+
+Mail réel d'Antoni (précommande, nouvelle date en février 2027), réécrit en fixture anonymisée (`maj_date.txt`, n° de commande factice).
+
+Ce que ce mail a appris :
+- expéditeur `no-reply@amazon.fr` (adresse déjà autorisée) ;
+- date complète « Livré maintenant le jeudi 18 février 2027 » (jour de la semaine + année), après le préfixe « Livré maintenant » ; le jour de la semaine est vérifié contre la date, une incohérence donne `livraisonPrevue: null` et garde le texte brut ;
+- ni « Vendu par » ni « État » dans les articles, **pas de ligne « Total »** : la liste d'articles aspirait le pied de page comme second article (défaut vu par les tests, corrigé) ;
+- le n° de commande est aussi dans l'objet (repli si le corps ne l'a pas) ;
+- ce mail ne change pas l'état : `statut: null`, l'appelant ne doit pas notifier un changement de statut (et ne pas passer `null` à `appliquer`, qui lèverait « statut inconnu »).
+
+- `apps-script/dates.js` : `nomJourSemaine`, `jourMoisAnneeVersISO` ajoutés. `apps-script/parsers/amazon.js` : type `date_modifiee`.
+- 5 tests ajoutés, vus échouer (5 échecs) ; après le premier code, 2 échecs restaient (le pied de page aspiré), corrigés ; 36 tests au total, verts sous Node 22. Contrôle manuel : aucune donnée réelle dans le dépôt.
+
+Limites : un seul mail réel de ce type, une seule direction (date repoussée) ; une date avancée n'a pas été vue. Rien n'a tourné sur Apps Script.

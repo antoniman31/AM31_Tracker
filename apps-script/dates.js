@@ -40,6 +40,23 @@ function jourMoisVersISO(jourReception, jour, nomMois) {
   return null;
 }
 
+// Nom du jour de la semaine d'un jour AAAA-MM-JJ (pour vérifier la cohérence d'un mail).
+function nomJourSemaine(jourISO) {
+  var m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(jourISO);
+  if (!m) throw new Error('jour invalide : ' + jourISO);
+  return JOURS_SEMAINE_[new Date(Date.UTC(+m[1], +m[2] - 1, +m[3])).getUTCDay()];
+}
+
+// « 18 février 2027 » avec année : null si le mois est inconnu ou le jour inexistant.
+function jourMoisAnneeVersISO(jour, nomMois, annee) {
+  var mois = MOIS_FR_[nomMois.toLowerCase()];
+  if (!mois) return null;
+  var d = new Date(Date.UTC(+annee, mois - 1, +jour));
+  if (d.getUTCMonth() !== mois - 1) return null;
+  return d.toISOString().slice(0, 10);
+}
+
 if (typeof module !== 'undefined') {
-  module.exports = { ajouterJours: ajouterJours, prochainJourSemaine: prochainJourSemaine, jourMoisVersISO: jourMoisVersISO };
+  module.exports = { ajouterJours: ajouterJours, prochainJourSemaine: prochainJourSemaine, jourMoisVersISO: jourMoisVersISO,
+    nomJourSemaine: nomJourSemaine, jourMoisAnneeVersISO: jourMoisAnneeVersISO };
 }

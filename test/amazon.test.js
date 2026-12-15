@@ -124,3 +124,35 @@ test('forme de date inconnue : pas de date devinée, le texte brut est gardé', 
   assert.strictEqual(r.livraisonPrevue, null);
   assert.strictEqual(r.livraisonBrute, 'entre jeudi et samedi');
 });
+
+// --- Mail réel n° 5 : mise à jour de la date de livraison estimée ---
+
+test('mise à jour de date : type, aucun changement de statut, n° de commande, article', () => {
+  const r = parseAmazon(charger('maj_date.txt'));
+  assert.strictEqual(r.type, 'date_modifiee');
+  assert.strictEqual(r.statut, null); // la date change, pas l'état : l'appelant ne doit pas notifier un statut
+  assert.strictEqual(r.numeroCommande, '456-7890123-4567890');
+  assert.deepStrictEqual(r.articles, ['Article exemple H : édition deluxe - console']);
+});
+
+test('date complète « jeudi 18 février 2027 » (jour de la semaine + année) lue telle quelle', () => {
+  assert.strictEqual(parseAmazon(charger('maj_date.txt')).livraisonPrevue, '2027-02-18');
+});
+
+test('jour de la semaine incohérent avec la date : pas de date devinée, texte brut gardé', () => {
+  const m = charger('maj_date.txt');
+  m.body = m.body.replace('jeudi 18 février 2027', 'lundi 18 février 2027');
+  const r = parseAmazon(m);
+  assert.strictEqual(r.livraisonPrevue, null);
+  assert.strictEqual(r.livraisonBrute, 'le lundi 18 février 2027');
+});
+
+test('article sans « Vendu par » ni « État » : titre quand même lu', () => {
+  assert.strictEqual(parseAmazon(charger('maj_date.txt')).articles.length, 1);
+});
+
+test('le n° de commande est repris dans l\'objet si le corps ne l\'a pas', () => {
+  const m = charger('maj_date.txt');
+  m.body = m.body.replace(/N° de commande.*\n/, '');
+  assert.strictEqual(parseAmazon(m).numeroCommande, '456-7890123-4567890');
+});
