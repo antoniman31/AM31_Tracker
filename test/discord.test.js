@@ -56,3 +56,23 @@ test('alerte « non reconnus » : dit quoi faire', () => {
   const s = formaterAlerteNonReconnus({ expediteur: 'confirmation-commande@amazon.fr', nb: 3 });
   assert.ok(s.includes('3 mails non reconnus') && s.includes('confirmation-commande@amazon.fr') && s.includes('parseur'), s);
 });
+
+const { grouperMessages } = require('../apps-script/Discord.js');
+
+test('regroupement : plusieurs lignes par message sous la limite de 2000 caractères de Discord', () => {
+  const lignes = Array.from({ length: 30 }, (_, i) => 'x'.repeat(100) + i);
+  const paquets = grouperMessages(lignes, 1900);
+  assert.ok(paquets.length > 1);
+  assert.ok(paquets.every((p) => p.length <= 1900));
+  assert.strictEqual(paquets.join('\n').split('\n').length, 30); // aucune ligne perdue ni coupée
+});
+
+test('regroupement : une ligne seule plus longue que la limite est coupée avec « … »', () => {
+  const [p] = grouperMessages(['y'.repeat(5000)], 1900);
+  assert.strictEqual(p.length, 1900);
+  assert.ok(p.endsWith('…'));
+});
+
+test('regroupement : liste vide, aucun message', () => {
+  assert.deepStrictEqual(grouperMessages([], 1900), []);
+});

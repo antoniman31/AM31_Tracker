@@ -6,8 +6,11 @@
 // commande sont fusionnés en un seul.
 
 // En Node on importe ; dans Apps Script, appliquer et RANG_STATUT sont globaux (statuts.js).
-var statutsLogique_ = (typeof module !== 'undefined') ? require('./statuts.js')
-  : { appliquer: appliquer, RANG_STATUT: RANG_STATUT };
+// Résolu à l'appel et non au chargement : Apps Script charge les fichiers dans l'ordre de l'éditeur,
+// un `var` lu au chargement verrait « undefined » si statuts.js vient après.
+function statutsLogique_() {
+  return (typeof module !== 'undefined') ? require('./statuts.js') : { appliquer: appliquer, RANG_STATUT: RANG_STATUT };
+}
 
 function normaliserTitre_(t) {
   return String(t).replace(/\s+/g, ' ').trim();
@@ -15,7 +18,7 @@ function normaliserTitre_(t) {
 
 // Statut d'une commande = le moins avancé de ses articles non annulés ; tout annulé = annulé.
 function statutCommande_(articles) {
-  var rang = statutsLogique_.RANG_STATUT, restants = articles.filter(function (a) { return a.statut !== 'annule'; });
+  var rang = statutsLogique_().RANG_STATUT, restants = articles.filter(function (a) { return a.statut !== 'annule'; });
   if (!articles.length) return null;
   if (!restants.length) return 'annule';
   var min = restants[0].statut;
@@ -58,7 +61,7 @@ function planifierMail(mail, commande, ctx) {
     c.articles.forEach(function (a) { if (!art && normaliserTitre_(a.titre) === titre) art = a; });
     if (!art) { art = { titre: titre, statut: null }; c.articles.push(art); }
     if (statutMail) {
-      var r = statutsLogique_.appliquer(art.statut, statutMail);
+      var r = statutsLogique_().appliquer(art.statut, statutMail);
       if (r.change) {
         changes.push(titre);
         if (!avantPris) { avant = art.statut; avantPris = true; } // statut d'avant du premier article changé

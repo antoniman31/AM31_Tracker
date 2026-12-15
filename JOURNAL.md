@@ -172,3 +172,9 @@ Ce qu'ils ont appris :
 - 95 tests verts. Les tests ont d'abord échoué (modules absents, champ `avant` absent) ; trois mutations du code (écrasement de date, annulation totale, alerte répétée) font échouer au moins un test.
 - Reste du lot 1 : `Sheet.js`, `Gmail.js`, `Code.js` (colle Google, vérifié seulement par `node --check` puis par un vrai passage d'Antoni).
 
+### Câblage Apps Script du lot 1 (Sheet, Gmail, Code) — 16/12/2026
+- Fichiers : `Lignes.js` (commande ↔ ligne, tolère les corrections à la main et les dates converties par Sheets), `Sheet.js` (Sheet créée au premier lancement, 5 onglets, texte brut forcé), `Gmail.js` (`in:anywhere`, corps lus seulement pour les mails pas encore traités), `Code.js` (`passage()` sous verrou, budget de 4 min, écritures avant notifications, file d'attente Discord en cas d'échec, alerte « non reconnus »), `dates.js` : `jourParis` (changements d'heure testés, sans Intl).
+- Doc officielle lue le 16/12/2026 : Discord (contenu ≤ 2000 caractères, 204 sans `wait`, 429 avec `retry_after`), `Lock.tryLock` (booléen), `UrlFetchApp` `muteHttpExceptions` (faux par défaut). Non vérifié : nombre maximal de fils de `GmailApp.search` (la doc n'en donne pas), d'où 50 fils par passage.
+- Piège corrigé : Apps Script charge les fichiers dans l'ordre de l'éditeur ; une constante lue au chargement (`var x = autreFichier`) vaut « undefined » si l'autre fichier vient après. Les dépendances de `amazon.js`, `Logique.js` et `Lignes.js` sont maintenant résolues à l'appel ; `test/passage.test.js` charge les fichiers dans trois ordres différents.
+- `test/passage.test.js` : passage de bout en bout avec de faux services Google en mémoire (11 tests). Cinq mutations de `Code.js` font échouer au moins un test. Ces faux services ne prouvent rien sur le vrai comportement de Google : seul un passage réel le fait. 121 tests verts.
+

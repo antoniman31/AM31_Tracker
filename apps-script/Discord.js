@@ -39,4 +39,17 @@ function formaterAlerteNonReconnus(a) {
     + "le texte brut est dans l'onglet « Non reconnus » de la Sheet.";
 }
 
-if (typeof module !== 'undefined') module.exports = { formaterNotification: formaterNotification, formaterAlerteNonReconnus: formaterAlerteNonReconnus };
+// Regroupe des lignes en messages de `max` caractères au plus (Discord refuse plus de 2000 caractères
+// de contenu). Une ligne seule trop longue est coupée plutôt que perdue.
+function grouperMessages(lignes, max) {
+  var paquets = [], courant = '';
+  lignes.forEach(function (l) {
+    if (l.length > max) l = l.slice(0, max - 1) + '…';
+    if (courant && courant.length + 1 + l.length > max) { paquets.push(courant); courant = ''; }
+    courant = courant ? courant + '\n' + l : l;
+  });
+  if (courant) paquets.push(courant);
+  return paquets;
+}
+
+if (typeof module !== 'undefined') module.exports = { formaterNotification: formaterNotification, formaterAlerteNonReconnus: formaterAlerteNonReconnus, grouperMessages: grouperMessages };

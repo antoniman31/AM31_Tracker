@@ -56,7 +56,22 @@ function jourMoisAnneeVersISO(jour, nomMois, annee) {
   return d.toISOString().slice(0, 10);
 }
 
+// Jour calendaire (AAAA-MM-JJ) à Paris pour un instant en ms UTC. Heure d'été : du dernier dimanche
+// de mars 01:00 UTC au dernier dimanche d'octobre 01:00 UTC (règle de l'Union européenne).
+function dernierDimancheUTC_(annee, mois) {
+  var dernierJour = new Date(Date.UTC(annee, mois + 1, 0));
+  return dernierJour.getUTCDate() - dernierJour.getUTCDay();
+}
+
+function jourParis(ms) {
+  var annee = new Date(ms).getUTCFullYear();
+  var debutEte = Date.UTC(annee, 2, dernierDimancheUTC_(annee, 2), 1);
+  var finEte = Date.UTC(annee, 9, dernierDimancheUTC_(annee, 9), 1);
+  var decalage = (ms >= debutEte && ms < finEte) ? 2 : 1;
+  return new Date(ms + decalage * 3600000).toISOString().slice(0, 10);
+}
+
 if (typeof module !== 'undefined') {
   module.exports = { ajouterJours: ajouterJours, prochainJourSemaine: prochainJourSemaine, jourMoisVersISO: jourMoisVersISO,
-    nomJourSemaine: nomJourSemaine, jourMoisAnneeVersISO: jourMoisAnneeVersISO };
+    nomJourSemaine: nomJourSemaine, jourMoisAnneeVersISO: jourMoisAnneeVersISO, jourParis: jourParis };
 }

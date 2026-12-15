@@ -2,10 +2,13 @@
 // sortie un objet décrivant le mail. Aucun appel Apps Script.
 // Lot 1 : Commandé, Expédié, Mise à jour de la date, Livraison, Annulation, Tentative, Livraison du jour ; les autres types arrivent avec leurs mails réels.
 
-// En Node on importe ; dans Apps Script, ajouterJours est une fonction globale de dates.js.
-var datesAmazon_ = (typeof module !== 'undefined') ? require('../dates.js')
-  : { ajouterJours: ajouterJours, prochainJourSemaine: prochainJourSemaine, jourMoisVersISO: jourMoisVersISO,
-      nomJourSemaine: nomJourSemaine, jourMoisAnneeVersISO: jourMoisAnneeVersISO };
+// En Node on importe ; dans Apps Script, les fonctions de dates.js sont globales. Résolu à l'appel :
+// l'ordre de chargement des fichiers Apps Script n'est pas garanti.
+function datesAmazon_() {
+  return (typeof module !== 'undefined') ? require('../dates.js')
+    : { ajouterJours: ajouterJours, prochainJourSemaine: prochainJourSemaine, jourMoisVersISO: jourMoisVersISO,
+        nomJourSemaine: nomJourSemaine, jourMoisAnneeVersISO: jourMoisAnneeVersISO };
+}
 
 // Anti-usurpation : domaine exact amazon.fr ET adresse listée (§5.2).
 // « modification-commande » vue dans la boîte d'Antoni (mail « Article annulé », 2023), absente du cahier des charges.
@@ -67,15 +70,15 @@ function livraison_(lignesAvant, jourReception) {
   // « Arrive aujourd'hui dans la tranche horaire suivante : 15:15 - 16:15 » : le jour avant « dans la ».
   texte = texte.replace(/\s+dans la tranche horaire.*$/i, '');
   var t = texte.toLowerCase(), prevue = null;
-  if (/^aujourd['’]hui$/.test(t)) prevue = datesAmazon_.ajouterJours(jourReception, 0);
-  else if (t === 'demain') prevue = datesAmazon_.ajouterJours(jourReception, 1);
+  if (/^aujourd['’]hui$/.test(t)) prevue = datesAmazon_().ajouterJours(jourReception, 0);
+  else if (t === 'demain') prevue = datesAmazon_().ajouterJours(jourReception, 1);
   else if ((m = new RegExp('^(?:le\\s+)?(' + JOURS_RE_ + ')$').exec(t))) {
-    prevue = datesAmazon_.prochainJourSemaine(jourReception, m[1]);
+    prevue = datesAmazon_().prochainJourSemaine(jourReception, m[1]);
   } else if ((m = new RegExp('^(?:le\\s+)?(?:(' + JOURS_RE_ + ')\\s+)?(\\d{1,2})(?:er)?\\s+([^\\s\\d]+)(?:\\s+(\\d{4}))?$').exec(t))) {
-    prevue = m[4] ? datesAmazon_.jourMoisAnneeVersISO(m[2], m[3], m[4])
-                  : datesAmazon_.jourMoisVersISO(jourReception, m[2], m[3]);
+    prevue = m[4] ? datesAmazon_().jourMoisAnneeVersISO(m[2], m[3], m[4])
+                  : datesAmazon_().jourMoisVersISO(jourReception, m[2], m[3]);
     // Un jour de semaine écrit dans le mail doit correspondre à la date calculée.
-    if (prevue && m[1] && datesAmazon_.nomJourSemaine(prevue) !== m[1]) prevue = null;
+    if (prevue && m[1] && datesAmazon_().nomJourSemaine(prevue) !== m[1]) prevue = null;
   }
   return { prevue: prevue, brute: texte };
 }
