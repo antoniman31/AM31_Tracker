@@ -178,3 +178,8 @@ Ce qu'ils ont appris :
 - Piège corrigé : Apps Script charge les fichiers dans l'ordre de l'éditeur ; une constante lue au chargement (`var x = autreFichier`) vaut « undefined » si l'autre fichier vient après. Les dépendances de `amazon.js`, `Logique.js` et `Lignes.js` sont maintenant résolues à l'appel ; `test/passage.test.js` charge les fichiers dans trois ordres différents.
 - `test/passage.test.js` : passage de bout en bout avec de faux services Google en mémoire (11 tests). Cinq mutations de `Code.js` font échouer au moins un test. Ces faux services ne prouvent rien sur le vrai comportement de Google : seul un passage réel le fait. 121 tests verts.
 
+### Premier passage silencieux — 16/12/2026
+- Décidé par Antoni (absent, au travail) : le tout premier passage (onglet « Mails traités » vide) importe l'historique sans notifier chaque mail ; un seul message de bilan part (`formaterPremierPassage`). Les erreurs et l'alerte « non reconnus » restent annoncées. 124 tests verts.
+- Deux tests existants de `test/passage.test.js` attendaient une notification par mail dès le premier passage : ils ont été réécrits pour le nouveau comportement voulu (bilan seul, puis notification normale au passage suivant), sans baisser leur exigence.
+- Essai à blanc (11 mails au format réel dans le vrai code, faux services Google) : Sheet à 5 onglets, 17 ms, mails ignorés et non reconnus aux bons endroits, notifications dans l'ordre des dates. Ne prouve rien sur le vrai Google.
+

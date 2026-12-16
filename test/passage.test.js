@@ -72,7 +72,7 @@ function creerMonde(ordre, options = {}) {
 
 const avecWebhook = { props: { DISCORD_WEBHOOK: 'https://discord.example.com/webhook' } };
 
-test('premier passage : Sheet créée, commande écrite, mail marqué traité, message Discord envoyé', () => {
+test('premier passage : Sheet créée, commande écrite, mail marqué traité, bilan Discord envoyé', () => {
   const m = creerMonde(FICHIERS, avecWebhook);
   m.gmail.mails = [fixture('reel_commande.txt')];
   m.passage();
@@ -81,7 +81,7 @@ test('premier passage : Sheet créée, commande écrite, mail marqué traité, m
   assert.ok(m.feuilles['Colis'].lignes[1][4].startsWith('commande|Article exemple R1'));
   assert.strictEqual(m.feuilles['Mails traités'].lignes[1][3], 'ok');
   assert.strictEqual(m.envois.length, 1);
-  assert.ok(m.envois[0].includes('commandé'), m.envois[0]);
+  assert.ok(m.envois[0].startsWith('Premier passage : 1 mail(s) lu(s), 1 commande(s)'), m.envois[0]); // historique non notifié ligne par ligne
   assert.ok(m.stock.SHEET_ID);
 });
 
@@ -90,10 +90,12 @@ test('les fichiers se chargent dans n\'importe quel ordre (Apps Script charge se
   const melange = ['Code.js', 'Gmail.js', 'Sheet.js', 'Lignes.js', 'Logique.js', 'parsers/amazon.js', 'Alertes.js', 'Discord.js', 'statuts.js', 'dates.js'];
   [inverse, melange].forEach((ordre) => {
     const m = creerMonde(ordre, avecWebhook);
-    m.gmail.mails = [fixture('reel_expedie.txt')];
+    m.gmail.mails = [fixture('reel_commande.txt')];
+    m.passage(); // premier passage : silencieux (bilan seul)
+    m.gmail.mails = [fixture('reel_commande.txt'), fixture('reel_expedie.txt')];
     m.passage();
-    assert.strictEqual(m.envois.length, 1, ordre.join(','));
-    assert.ok(m.envois[0].includes('expédié'), m.envois[0]);
+    assert.strictEqual(m.envois.length, 2, ordre.join(','));
+    assert.ok(m.envois[1].includes('expédié'), m.envois[1]);
   });
 });
 
@@ -199,4 +201,33 @@ test('verrou déjà pris : le passage s\'abandonne sans lire Gmail ni écrire', 
   m.passage();
   assert.strictEqual(Object.keys(m.feuilles).length, 0);
   assert.ok(m.journal.some((l) => l.includes('autre passage')));
+});
+
+test('tout premier passage : un seul message de bilan, pas une ligne par mail de l\'historique', () => {
+  const m = creerMonde(FICHIERS, avecWebhook);
+  m.gmail.mails = [fixture('reel_commande.txt'), fixture('reel_expedie.txt')];
+  m.passage();
+  assert.strictEqual(m.envois.length, 1);
+  assert.ok(m.envois[0].startsWith('Premier passage : 2 mail(s) lu(s), 1 commande(s) enregistrée(s)'), m.envois[0]);
+  assert.ok(!m.envois[0].includes('commandé'));
+  assert.strictEqual(m.feuilles['Colis'].lignes.length, 2); // la Sheet est bien remplie
+});
+
+test('après le premier passage, les changements sont notifiés normalement', () => {
+  const m = creerMonde(FICHIERS, avecWebhook);
+  m.gmail.mails = [fixture('reel_commande.txt')];
+  m.passage();
+  m.gmail.mails = [fixture('reel_commande.txt'), fixture('reel_expedie.txt')];
+  m.passage();
+  assert.strictEqual(m.envois.length, 2);
+  assert.ok(m.envois[1].includes('commandé → expédié'), m.envois[1]);
+});
+
+test('premier passage : une erreur sur un mail est quand même annoncée', () => {
+  const m = creerMonde(FICHIERS, avecWebhook);
+  m.gmail.mails = [Object.assign(fixture('reel_commande.txt'), { body: 'N° de commande\n123-4567890-1234567\nConsulter ou modifier cette commande\n* Article\n' }),
+    Object.assign(fixture('reel_expedie.txt'), { subject: 'Expédié : "x"', body: null })];
+  m.passage();
+  assert.ok(m.envois.some((e) => e.startsWith('Premier passage')));
+  assert.ok(m.envois.some((e) => e.includes('Erreur sur un mail')), m.envois.join('|'));
 });

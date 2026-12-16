@@ -50,6 +50,7 @@ function passage() {
     var mails = lireNouveauxMails_(traites, Number(prop_('FENETRE_JOURS', '3')), MAX_MAILS_PAR_PASSAGE_);
     // Passage sans nouveauté : aucune écriture, il doit rester très court.
     if (!mails.length && !file.length) { Logger.log('Passage : rien de nouveau (' + (Date.now() - debut) + ' ms).'); return; }
+    var premierPassage = Object.keys(traites).length === 0; // Sheet vide : on importe l'historique sans le notifier
     var etat = chargerEtat_(ss);
     var jourCourant = jourParis(debut);
     var messages = [], evenements = [], traitesNouveaux = [], nonReconnus = [], erreurs = [];
@@ -80,6 +81,12 @@ function passage() {
       }
       traitesNouveaux.push([m.id, jour, type, resultat]);
     });
+
+    // Premier passage : un seul message de bilan au lieu d'une ligne par mail de l'historique.
+    if (premierPassage) {
+      var nbCommandes = Object.keys(etat.commandes).filter(function (k) { return etat.commandes[k].modifiee; }).length;
+      messages = [formaterPremierPassage(traitesNouveaux.length, nbCommandes)];
+    }
 
     // Écritures d'abord, notifications ensuite : un échec Discord ne doit pas faire rejouer les mails.
     sauverEtat_(ss, etat, jourCourant);
