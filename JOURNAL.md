@@ -183,3 +183,7 @@ Ce qu'ils ont appris :
 - Deux tests existants de `test/passage.test.js` attendaient une notification par mail dès le premier passage : ils ont été réécrits pour le nouveau comportement voulu (bilan seul, puis notification normale au passage suivant), sans baisser leur exigence.
 - Essai à blanc (11 mails au format réel dans le vrai code, faux services Google) : Sheet à 5 onglets, 17 ms, mails ignorés et non reconnus aux bons endroits, notifications dans l'ordre des dates. Ne prouve rien sur le vrai Google.
 
+
+### Maquette de la PWA — 19/12/2026
+
+`docs/maquette/index.html` : maquette jetable (colis factices, aucune requête réseau) pour choisir entre deux présentations, A « cartes » et B « liste compacte », en clair et sombre. Mesuré par script (Playwright, 390×844) : aucune cible tactile sous 48 px, aucune requête réseau, aucune erreur JS ; contrastes calculés, tous ≥ 4,5:1 pour le texte. Non vérifié sur le S26. Aucun code de la vraie PWA avant l'accord d'Antoni.

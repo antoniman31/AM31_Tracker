@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AM31 Tracker : maquette (colis factices)</title>
+<style>
+/* Maquette jetable : colis, relais et horaires factices. Aucune requête réseau, aucune police externe.
+   Les icônes finales seront les Material Symbols arrondis embarqués ; ici, formes simples. */
+:root {
+  --fond: #ffffff; --surface: #f1f3f8; --bord: #8a8fa0; --texte: #1b1b1f; --texte2: #474a58;
+  --accent: #1a56c4; --sur-accent: #ffffff; --alerte: #a8071a; --alerte-fond: #fde8ea;
+  --ok-fond: #e3f4e6; --ok: #14532d; --info-fond: #e3ecfb; --attente-fond: #fff1d6; --attente: #6b3d00;
+  --e1: 4px; --e2: 8px; --e3: 12px; --e4: 16px; --e5: 24px; --rayon: 16px; --cible: 48px;
+  --t-corps: 1rem; --t-petit: 0.875rem; --t-titre: 1.25rem;
+}
+:root[data-theme="sombre"] {
+  --fond: #121316; --surface: #1d1f26; --bord: #8b90a3; --texte: #e6e6ea; --texte2: #b8bbc9;
+  --accent: #9dbcff; --sur-accent: #0b1b3d; --alerte: #ffb3ba; --alerte-fond: #4a1219;
+  --ok-fond: #12351f; --ok: #a6e3b5; --info-fond: #1a2a4a; --attente-fond: #3d2a08; --attente: #ffd699;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="clair"]):not([data-theme="sombre"]) {
+    --fond: #121316; --surface: #1d1f26; --bord: #8b90a3; --texte: #e6e6ea; --texte2: #b8bbc9;
+    --accent: #9dbcff; --sur-accent: #0b1b3d; --alerte: #ffb3ba; --alerte-fond: #4a1219;
+    --ok-fond: #12351f; --ok: #a6e3b5; --info-fond: #1a2a4a; --attente-fond: #3d2a08; --attente: #ffd699;
+  }
+}
+* { box-sizing: border-box; }
+body { margin: 0; font: var(--t-corps)/1.45 system-ui, sans-serif; background: var(--fond); color: var(--texte); }
+main { max-width: 640px; margin: 0 auto; padding: var(--e4); padding-bottom: calc(var(--cible) * 2 + var(--e5)); }
+h1 { font-size: var(--t-titre); margin: var(--e4) 0 var(--e2); }
+h2 { font-size: var(--t-corps); margin: var(--e5) 0 var(--e2); color: var(--texte2); font-weight: 600; }
+button, select { font: inherit; color: inherit; min-height: var(--cible); }
+button { cursor: pointer; }
+:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+.barre { display: flex; gap: var(--e2); flex-wrap: wrap; }
+.bouton { min-width: var(--cible); padding: 0 var(--e4); border: 2px solid var(--bord); background: var(--surface); border-radius: var(--rayon); }
+.bouton[aria-pressed="true"] { background: var(--accent); color: var(--sur-accent); border-color: var(--accent); }
+.carte { background: var(--surface); border: 1px solid var(--bord); border-radius: var(--rayon); margin-bottom: var(--e3); overflow: hidden; }
+.carte > button { width: 100%; text-align: left; background: none; border: 0; padding: var(--e4); display: block; }
+.ligne1 { display: flex; justify-content: space-between; gap: var(--e3); align-items: baseline; }
+.marchand { font-size: var(--t-petit); color: var(--texte2); }
+.titre { font-weight: 600; margin: var(--e1) 0; }
+.sous { font-size: var(--t-petit); color: var(--texte2); }
+.pastille { display: inline-block; padding: 2px var(--e3); border-radius: 999px; font-size: var(--t-petit); font-weight: 600; background: var(--info-fond); }
+.pastille.ok { background: var(--ok-fond); color: var(--ok); }
+.pastille.attente { background: var(--attente-fond); color: var(--attente); }
+.pastille.alerte { background: var(--alerte-fond); color: var(--alerte); }
+/* Frise : couleur ET texte, jamais la couleur seule. */
+.frise { display: grid; grid-template-columns: repeat(4, 1fr); gap: var(--e1); margin-top: var(--e3); font-size: 0.75rem; color: var(--texte2); }
+.frise span { border-top: 4px solid var(--bord); padding-top: var(--e1); }
+.frise span.fait { border-top-color: var(--accent); color: var(--texte); font-weight: 600; }
+.detail { padding: 0 var(--e4) var(--e4); border-top: 1px solid var(--bord); font-size: var(--t-petit); }
+.detail[hidden] { display: none; }
+.detail ul { padding-left: var(--e5); margin: var(--e2) 0; }
+.relais { margin-top: var(--e3); padding: var(--e3); border: 2px solid var(--bord); border-radius: var(--rayon); }
+.liste .carte { border-radius: 0; margin: 0; border-width: 0 0 1px; }
+.liste .frise, .liste .sous.cache { display: none; }
+.liste .carte > button { padding: var(--e3) var(--e4); }
+#variante-b .frise { display: none; }
+.bas { position: fixed; left: 0; right: 0; bottom: 0; background: var(--fond); border-top: 1px solid var(--bord); padding: var(--e2); }
+.bas .barre { max-width: 640px; margin: 0 auto; justify-content: space-around; }
+.bas .bouton { flex: 1; }
+#reglages { padding: var(--e4); background: var(--surface); border: 1px solid var(--bord); border-radius: var(--rayon); margin-top: var(--e4); }
+#reglages[hidden] { display: none; }
+.logo { flex: none; width: var(--cible); height: var(--cible); border-radius: 12px; border: 2px solid currentColor; background: var(--fond);
+  color: var(--accent); font-weight: 800; font-size: 0.8rem; padding: 0; }
+.logo.bleu { color: #0b57d0; background: #ffffff; } /* bleu d'origine sur fond blanc : 6,4:1 mesuré ; sur fond sombre 2,9:1, insuffisant */
+.apropos { display: flex; align-items: center; gap: var(--e3); margin-top: var(--e3); }
+@media (prefers-reduced-motion: no-preference) { .carte, .bouton { transition: background-color .15s; } }
+.note { font-size: var(--t-petit); color: var(--texte2); border-left: 4px solid var(--accent); padding-left: var(--e3); margin: var(--e3) 0; }
+</style>
+</head>
+<body>
+<main>
+  <h1>AM31 Tracker</h1>
+  <p class="note">Maquette : colis factices, rien n'est branché. Compare les deux présentations, puis dis-moi laquelle garder (ou ce qui manque).</p>
+  <div class="barre" role="group" aria-label="Présentation">
+    <button class="bouton" id="bt-a" aria-pressed="true">A : cartes</button>
+    <button class="bouton" id="bt-b" aria-pressed="false">B : liste compacte</button>
+  </div>
+
+  <div id="contenu">
+    <h2>À retirer</h2>
+    <article class="carte">
+      <button aria-expanded="false" aria-controls="d1">
+        <div class="ligne1"><span class="marchand">Chronopost</span><span class="pastille attente">À retirer jusqu'au 22/12</span></div>
+        <div class="titre">Colis n° XN000000000JB</div>
+        <div class="sous cache">Relais Exemple, 1 rue Exemple : ouvert maintenant</div>
+        <div class="frise" aria-label="Étape : en livraison, au relais"><span class="fait">Commandé</span><span class="fait">Expédié</span><span class="fait">En livraison</span><span>Livré</span></div>
+      </button>
+      <div class="detail" id="d1" hidden>
+        <div class="relais"><strong>Relais Exemple</strong><br>1 rue Exemple, 00000 Ville<br>lun.-ven. 09:00-18:00, sam. 09:00-12:00<br>Pièce d'identité demandée.</div>
+        <p><button class="bouton">Itinéraire</button> <button class="bouton">Marquer comme retiré</button></p>
+      </div>
+    </article>
+
+    <h2>En route</h2>
+    <article class="carte">
+      <button aria-expanded="false" aria-controls="d2">
+        <div class="ligne1"><span class="marchand">Amazon</span><span class="pastille">En livraison, 15:15-16:15</span></div>
+        <div class="titre">Article exemple A et 1 autre (2 sur 5)</div>
+        <div class="sous cache">Livraison prévue aujourd'hui</div>
+        <div class="frise" aria-label="Étape : en livraison"><span class="fait">Commandé</span><span class="fait">Expédié</span><span class="fait">En livraison</span><span>Livré</span></div>
+      </button>
+      <div class="detail" id="d2" hidden>
+        <ul><li>Article exemple A : en livraison</li><li>Article exemple B : en livraison</li><li>Article exemple C : commandé</li><li>Article exemple D : commandé</li><li>Article exemple E : commandé</li></ul>
+        <p class="sous">Commande 123-4567890-1234567 · mise à jour il y a 12 min</p>
+      </div>
+    </article>
+    <article class="carte">
+      <button aria-expanded="false" aria-controls="d3">
+        <div class="ligne1"><span class="marchand">FedEx</span><span class="pastille">Expédié</span></div>
+        <div class="titre">Envoi n° 000000000000</div>
+        <div class="sous cache">Livraison prévue mercredi 23/12</div>
+        <div class="frise" aria-label="Étape : expédié"><span class="fait">Commandé</span><span class="fait">Expédié</span><span>En livraison</span><span>Livré</span></div>
+      </button>
+      <div class="detail" id="d3" hidden><p class="sous">Suivi par mail uniquement. Dernier mail : mardi 15/12.</p></div>
+    </article>
+
+    <h2>Commandés</h2>
+    <article class="carte">
+      <button aria-expanded="false" aria-controls="d4">
+        <div class="ligne1"><span class="marchand">Amazon</span><span class="pastille alerte">En retard de 2 jours</span></div>
+        <div class="titre">Article exemple F</div>
+        <div class="sous cache">Prévu le 14/12 · aucun mail d'expédition depuis 5 jours</div>
+        <div class="frise" aria-label="Étape : commandé"><span class="fait">Commandé</span><span>Expédié</span><span>En livraison</span><span>Livré</span></div>
+      </button>
+      <div class="detail" id="d4" hidden><p class="sous">Alerte envoyée sur Discord le 15/12.</p></div>
+    </article>
+
+    <h2>Livrés (7 derniers jours)</h2>
+    <article class="carte">
+      <button aria-expanded="false" aria-controls="d5">
+        <div class="ligne1"><span class="marchand">Amazon</span><span class="pastille ok">Livré le 15/12</span></div>
+        <div class="titre">Article exemple G et 1 autre</div>
+        <div class="frise" aria-label="Étape : livré"><span class="fait">Commandé</span><span class="fait">Expédié</span><span class="fait">En livraison</span><span class="fait">Livré</span></div>
+      </button>
+      <div class="detail" id="d5" hidden><p class="sous">Remis en main propre.</p></div>
+    </article>
+  </div>
+
+  <section id="reglages" hidden aria-label="Réglages">
+    <h2 style="margin-top:0">Réglages</h2>
+    <label for="theme">Thème</label><br>
+    <select id="theme"><option value="systeme">Système</option><option value="clair">Clair</option><option value="sombre">Sombre</option></select>
+    <h2>À propos</h2>
+    <div class="apropos">
+      <button class="logo" id="logo" aria-label="Logo AM.31 (double-clic : change la couleur)">AM.31</button>
+      <div>Fait par AntoniMan31/Claude Code<br><span class="sous">Version abc1234 · 16/12/2026 14:05 (heure de Paris)</span></div>
+    </div>
+    <p class="note">Le logo ici est un bouton de 48 px avec du texte : le vrai logo est à fournir.</p>
+  </section>
+</main>
+<nav class="bas" aria-label="Actions"><div class="barre">
+  <button class="bouton" id="bt-act">Actualiser</button>
+  <button class="bouton" id="bt-add">Ajouter</button>
+  <button class="bouton" id="bt-reg" aria-expanded="false" aria-controls="reglages">Réglages</button>
+</div></nav>
+<script>
+const $ = (s) => document.querySelector(s), $$ = (s) => document.querySelectorAll(s);
+$$('.carte > button').forEach((b) => b.addEventListener('click', () => {
+  const ouvert = b.getAttribute('aria-expanded') === 'true';
+  b.setAttribute('aria-expanded', String(!ouvert));
+  document.getElementById(b.getAttribute('aria-controls')).hidden = ouvert;
+}));
+function variante(v) {
+  $('#contenu').classList.toggle('liste', v === 'b');
+  document.body.id = v === 'b' ? 'variante-b' : '';
+  $('#bt-a').setAttribute('aria-pressed', String(v === 'a')); $('#bt-b').setAttribute('aria-pressed', String(v === 'b'));
+}
+$('#bt-a').onclick = () => variante('a'); $('#bt-b').onclick = () => variante('b');
+$('#theme').onchange = (e) => { const v = e.target.value; if (v === 'systeme') document.documentElement.removeAttribute('data-theme'); else document.documentElement.setAttribute('data-theme', v); };
+$('#bt-reg').onclick = () => { const r = $('#reglages'); r.hidden = !r.hidden; $('#bt-reg').setAttribute('aria-expanded', String(!r.hidden)); };
+$('#logo').addEventListener('dblclick', () => $('#logo').classList.toggle('bleu'));
+</script>
+</body>
+</html>
