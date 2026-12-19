@@ -39,3 +39,8 @@ Le 15/12/2026, Antoni pensait n'en recevoir jamais ; le journal du dump `getPlai
 
 ## Hors v1
 Regroupement par relais, bouton partager, suivi des retours et remboursements Amazon, événement Google Agenda, « Coller un mail » dans la PWA pour un cas non reconnu.
+
+
+## Photo de l'article sur la carte (décidé le 19/12/2026, lot 6)
+
+Variante A de la maquette retenue, avec une miniature carrée de 64 px à gauche (première photo de la commande, « +N » s'il y a plusieurs articles). **À trancher avant le lot 6** : Antoni a choisi de charger l'image directement depuis Amazon, ce qui contredit la règle commune « rien qui piste » (le serveur tiers voit chaque ouverture de la PWA). Je ne modifie pas le bloc commun de mon propre chef : soit Antoni change la règle partout, soit on passe à la copie dans le Drive. Non vérifié : que le HTML des mails contienne l'URL de l'image (`getPlainBody()` ne donne que `[image: …]`) et que ces liens ne expirent pas. La maquette n'utilise que des vignettes factices, sans requête.

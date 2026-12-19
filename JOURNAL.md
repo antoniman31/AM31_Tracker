@@ -187,3 +187,7 @@ Ce qu'ils ont appris :
 ### Maquette de la PWA — 19/12/2026
 
 `docs/maquette/index.html` : maquette jetable (colis factices, aucune requête réseau) pour choisir entre deux présentations, A « cartes » et B « liste compacte », en clair et sombre. Mesuré par script (Playwright, 390×844) : aucune cible tactile sous 48 px, aucune requête réseau, aucune erreur JS ; contrastes calculés, tous ≥ 4,5:1 pour le texte. Non vérifié sur le S26. Aucun code de la vraie PWA avant l'accord d'Antoni.
+
+### Maquette : variante A retenue, photo d'article — 19/12/2026
+
+Antoni garde la variante A et veut la photo de l'article. Vignette factice de 64 px ajoutée aux cartes Amazon dans `docs/maquette/` (aucune image, aucune requête ; mesuré : 0 cible sous 48 px, 0 requête, 0 erreur JS). Source réelle de l'image non tranchée : voir RESTE-A-FAIRE.md.
