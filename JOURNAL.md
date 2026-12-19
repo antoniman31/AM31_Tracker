@@ -191,3 +191,7 @@ Ce qu'ils ont appris :
 ### Maquette : variante A retenue, photo d'article — 19/12/2026
 
 Antoni garde la variante A et veut la photo de l'article. Vignette factice de 64 px ajoutée aux cartes Amazon dans `docs/maquette/` (aucune image, aucune requête ; mesuré : 0 cible sous 48 px, 0 requête, 0 erreur JS). Source réelle de l'image non tranchée : voir RESTE-A-FAIRE.md.
+
+### Dérogation « rien qui piste » pour les images — 19/12/2026
+
+Antoni choisit de charger les images de contenu (photos d'articles, logos de transporteurs) depuis leur serveur d'origine, sans modifier le bloc commun. Écrite comme dérogation datée dans la section propre à ce dépôt de `CLAUDE.md`. Elle contredit la phrase « ce bloc l'emporte » : signalé à Antoni avant d'écrire, il a confirmé. Images seulement, vignette neutre en repli. Le bloc commun n'a pas été comparé à `origin/main` : `CLAUDE.md` n'y existe pas encore (PR #1 non fusionnée).
