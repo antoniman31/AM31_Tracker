@@ -1,0 +1,23 @@
+De: Amazon.fr <order-update@amazon.fr>
+Objet: Tentative de livraison de votre colis Amazon.
+Jour (Paris): 2023-11-23
+
+www.amazon.fr
+--------------------------------------------------------------------------------------------------------------------------------------------
+
+Bonjour Jean,
+
+Malheureusement, La Poste a rencontré un problème lors de la tentative de livraison. Une nouvelle tentative est prévue.
+
+Vous pouvez contacter La Poste pour plus d'informations.
+http://www.amazon.fr/gp/help/customer/display.html?ie=UTF8&nodeId=201910090&ref_=E_304
+
+Suivre votre livraison :
+https://www.amazon.fr/gp/css/shiptrack/view.html?ie=UTF8&orderID=678-9012345-6789012&orderingShipmentId=11111111111111&packageId=1&ref_=E_304
+
+    Article exemple J boule de décoration personnalisée, lot de 6 noms, résine
+
+--------------------------------------------------------------------------------------------------------------------------------------------
+Commande n° 678-9012345-6789012
+https://www.amazon.fr/gp/css/summary/edit.html?ie=UTF8&orderID=678-9012345-6789012&ref_=E_304
+Veuillez noter que ce message vous a été envoyé depuis une adresse ne pouvant recevoir d'e-mails. Merci de ne pas y répondre.

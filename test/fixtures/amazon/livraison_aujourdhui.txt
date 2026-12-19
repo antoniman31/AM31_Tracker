@@ -1,0 +1,24 @@
+De: Amazon.fr <shipment-tracking@amazon.fr>
+Objet: Livraison prévue pour aujourd’hui: Article exemple K peluche veilleuse...
+Jour (Paris): 2025-01-04
+
+Amazon.fr
+--------------------------------------------------------------------------------------------------------------------------------------------
+
+Bonjour Jean,
+
+Votre colis contenant Article exemple K peluche veilleuse... vous sera livré aujourd'hui.
+
+Si vous le souhaitez, vous pouvez ajouter des instructions de livraison. Pour ce faire, accédez à la page Suivre votre colis et reportez-vous à l’encadré « Livraison par Amazon » :
+            https://www.amazon.fr/gp/css/shiptrack/view.html?ie=UTF8&orderID=789-0123456-7890123&orderingShipmentId=22222222222222&packageId=1&ref_=302_E_DDE_instr
+
+Suivre votre colis:
+https://www.amazon.fr/gp/css/shiptrack/view.html?ie=UTF8&orderID=789-0123456-7890123&orderingShipmentId=22222222222222&packageId=1&ref_=302_E_DDE
+
+Commande n° 789-0123456-7890123
+
+    Article exemple K peluche veilleuse 3 en 1, musique et projection lumineuse au plafond
+
+--------------------------------------------------------------------------------------------------------------------------------------------
+
+Veuillez noter que ce message vous a été envoyé depuis une adresse ne pouvant recevoir d'e-mails. Merci de ne pas y répondre.
