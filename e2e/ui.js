@@ -57,7 +57,11 @@ async function controler(page, ou) {
 
 async function ajouter(page, champs) {
   await page.click('#ajouter');
-  for (const [nom, valeur] of Object.entries(champs)) await page.fill(`[name=${nom}]`, valeur);
+  await page.click('#manuel');
+  for (const [nom, valeur] of Object.entries(champs)) {
+    const champ = page.locator(`#formulaire [name=${nom}]`);
+    if (await champ.evaluate((x) => x.tagName === 'SELECT')) await champ.selectOption(valeur); else await champ.fill(valeur);
+  }
   await page.click('#formulaire [type=submit]');
 }
 
@@ -67,24 +71,72 @@ async function parcours(navigateur, url, theme) {
   const erreurs = [], dehors = [];
   page.on('pageerror', (e) => erreurs.push(e.message));
   page.on('console', (m) => m.type() === 'error' && erreurs.push(m.text()));
-  page.on('request', (r) => { if (!r.url().startsWith(url) && !r.url().startsWith('blob:')) dehors.push(r.url()); });
+  page.on('request', (r) => { if (!r.url().startsWith(url) && !/^(blob|data):/.test(r.url())) dehors.push(r.url()); });
   await page.goto(url);
   await controler(page, `${theme}, liste vide`);
 
   await page.click('#ajouter');
+  await controler(page, `${theme}, ajout`);
+  await page.click('#manuel');
   await controler(page, `${theme}, formulaire`);
   await page.click('#formulaire [type=submit]');
   assert.match(await page.textContent('#erreur-fiche'), /nom/i);
   await page.click('#fiche [data-fermer]');
 
-  await ajouter(page, { nom: '<img src=x onerror=alert(1)> Article A', numero: 'XN 000 000 000 JB', prevue: '2030-01-02' });
-  await ajouter(page, { nom: 'Article B' });
-  assert.strictEqual(await page.locator('#liste img').count(), 0, 'le texte saisi ne doit pas devenir du HTML');
-  await page.click('.tete');
+  // Un colis par transporteur : chaque couleur doit rester lisible.
+  const transporteurs = ['autre', 'amazon', 'colissimo', 'chronopost', 'mondialrelay', 'dpd', 'ups', 'fedex', 'dhl', 'gls'];
+  for (const t of transporteurs) await ajouter(page, { nom: `<img src=x> ${t}`, transporteur: t, numero: 'A1', retrait: '2030-01-05', prevue: '2030-01-02' });
+  assert.strictEqual(await page.locator('.carte').count(), 10);
+  assert.strictEqual(await page.locator('#liste .titre img').count(), 0, 'le texte saisi ne doit pas devenir du HTML');
   await controler(page, `${theme}, liste`);
-  await page.selectOption('.carte select', 'livre');
-  await page.click('summary');
-  await controler(page, `${theme}, archive`);
+
+  // Photo : réduite sur place et affichée sans requête extérieure.
+  await page.locator('.plus').first().click();
+  await controler(page, `${theme}, menu`);
+  await page.click('#menu-actions >> text=Modifier');
+  await page.setInputFiles('#fichier-photo', path.join(RACINE, 'icone-512.png'));
+  await page.locator('#apercu').waitFor();
+  await page.click('#formulaire [type=submit]');
+  assert.strictEqual(await page.locator('.tuile img').count(), 1);
+
+  await page.locator('.ouvrir').first().click();
+  await controler(page, `${theme}, détail`);
+  await page.selectOption('#detail-statut', 'expedie');
+  assert.strictEqual(await page.locator('.historique li').count(), 2);
+  const [agenda] = await Promise.all([page.waitForEvent('download'), page.click('#detail >> text=agenda')]);
+  assert.match(fs.readFileSync(await agenda.path(), 'utf8'), /DTSTART;VALUE=DATE:20300102/);
+  await page.click('#detail >> text=Archiver');
+  assert.strictEqual(await page.locator('.carte').count(), 9);
+  await page.click('nav [data-vue=livres]');
+  assert.strictEqual(await page.locator('.carte').count(), 1);
+  await controler(page, `${theme}, livrés`);
+  await page.click('nav [data-vue=encours]');
+
+  // Suppression réversible.
+  await page.locator('.plus').first().click();
+  await page.click('#menu-actions >> text=Supprimer');
+  assert.strictEqual(await page.locator('.carte').count(), 8);
+  await controler(page, `${theme}, annulation`);
+  await page.click('#annuler');
+  assert.strictEqual(await page.locator('.carte').count(), 9);
+
+  await page.click('#ouvrir-recherche');
+  await page.fill('#recherche', 'chronopost');
+  assert.strictEqual(await page.locator('.carte').count(), 1);
+  await controler(page, `${theme}, recherche`);
+  await page.click('#ouvrir-recherche');
+
+  // Texte collé, puis texte « partagé » par une autre appli.
+  await page.click('#ajouter');
+  await page.fill('#colle', 'Commande 123-4567890-1234567');
+  await page.click('#utiliser');
+  assert.strictEqual(await page.inputValue('#formulaire [name=transporteur]'), 'amazon');
+  assert.strictEqual(await page.inputValue('#formulaire [name=commande]'), '123-4567890-1234567');
+  await page.click('#fiche [data-fermer]');
+  await page.goto(`${url}?titre=Casque&texte=XN000000000JB`);
+  assert.strictEqual(await page.inputValue('#formulaire [name=nom]'), 'Casque');
+  assert.strictEqual(await page.inputValue('#formulaire [name=numero]'), 'XN000000000JB');
+  await page.click('#fiche [data-fermer]');
 
   await page.click('#ouvrir-reglages');
   await controler(page, `${theme}, réglages`);

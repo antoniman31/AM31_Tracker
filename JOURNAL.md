@@ -215,3 +215,7 @@ Quatre maquettes en images montrées à Antoni (il ne veut plus de schémas ASCI
 ### CI, contrôles navigateur et logo AM.31 — 22/12/2026
 
 Après le point sur les règles non respectées : CI à deux niveaux (versions d'actions reprises de `game-library`, playwright 1.63.0 figé sans `package.json`), test navigateur `e2e/ui.js` dans le dépôt (vu échouer sur l'ancien logo et sur un texte pâli exprès). Vrai logo AM.31 copié de `game-library` (trois masques, double appui).
+
+### Site : design A « couleurs transporteur » et fonctions des applis Deliveries — 22/12/2026
+
+Antoni choisit la maquette A, les fonctions de Deliveries (Junecloud et oRRs), la note, le n° de commande, la photo et le rappel de retrait. Les groupes et le compte à rebours de l'écran précédent sont retirés, leurs tests avec. Nouveaux tests vus échouer sur l'ancien code (8 sur 8). Contrôles navigateur passés en clair et sombre, avec un colis par transporteur. Non vérifié sur le S26.

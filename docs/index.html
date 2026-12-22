@@ -13,25 +13,74 @@
 </head>
 <body>
 <header>
-  <h1>AM31 Tracker</h1>
-  <button class="bouton rond" id="ouvrir-reglages" aria-label="Réglages" data-icone="settings"></button>
+  <div>
+    <p class="date" id="aujourdhui"></p>
+    <h1>Mes colis</h1>
+  </div>
+  <button type="button" class="bouton rond" id="ouvrir-recherche" aria-label="Rechercher" aria-expanded="false" data-icone="search"></button>
 </header>
 <main>
+  <div id="outils" hidden>
+    <label>Rechercher<input type="search" id="recherche" autocomplete="off"></label>
+    <div class="duo">
+      <label>Catégorie<select id="filtre"><option value="">Toutes</option></select></label>
+      <label>Trier par<select id="tri"><option value="date">Date</option><option value="nom">Nom</option><option value="transporteur">Transporteur</option></select></label>
+    </div>
+  </div>
   <p id="message" class="message" role="status" aria-live="polite" hidden></p>
   <div id="liste"></div>
 </main>
-<button class="bouton principal flottant" id="ajouter" data-icone="add" aria-label="Ajouter un colis"></button>
+<div id="annulation" class="annulation" role="status" hidden><span id="annulation-texte"></span><button type="button" class="bouton" id="annuler">Annuler</button></div>
+<button type="button" class="bouton principal flottant" id="ajouter" data-icone="add">Ajouter</button>
+<nav>
+  <button type="button" data-vue="encours" aria-current="page" data-icone="local_shipping">En cours</button>
+  <button type="button" data-vue="livres" data-icone="package_2">Livrés</button>
+  <button type="button" id="ouvrir-reglages" data-icone="settings">Réglages</button>
+</nav>
+
+<dialog id="ajout" aria-labelledby="ajout-titre">
+  <h2 id="ajout-titre">Ajouter un colis</h2>
+  <label>Colle un numéro, un lien de suivi ou le texte d'un mail<textarea id="colle" rows="3"></textarea></label>
+  <div class="choix">
+    <button type="button" class="bouton" id="utiliser" data-icone="add">Utiliser ce texte</button>
+    <button type="button" class="bouton" id="presse-papiers" data-icone="content_paste">Coller depuis le presse-papiers</button>
+    <button type="button" class="bouton" id="scanner-ajout" data-icone="qr_code_scanner" hidden>Scanner un code-barres</button>
+    <button type="button" class="bouton" id="manuel" data-icone="edit">Saisir à la main</button>
+    <a class="bouton" href="https://www.amazon.fr/gp/css/order-history" target="_blank" rel="noopener noreferrer" data-icone="open_in_new">Mes commandes Amazon</a>
+  </div>
+  <p id="erreur-ajout" class="message alerte" role="alert" hidden></p>
+  <div class="barre fin"><button type="button" class="bouton" data-fermer data-icone="close">Fermer</button></div>
+</dialog>
+
+<dialog id="detail" class="plein" aria-labelledby="detail-titre"></dialog>
+
+<dialog id="menu" aria-labelledby="menu-titre">
+  <h2 id="menu-titre"></h2>
+  <div class="choix" id="menu-actions"></div>
+  <div class="barre fin"><button type="button" class="bouton" data-fermer data-icone="close">Fermer</button></div>
+</dialog>
 
 <dialog id="fiche" aria-labelledby="fiche-titre">
   <form id="formulaire" novalidate>
     <h2 id="fiche-titre">Ajouter un colis</h2>
     <label>Nom (obligatoire)<input name="nom" maxlength="120" autocomplete="off" required></label>
     <label>Numéro de suivi<input name="numero" maxlength="60" autocomplete="off" autocapitalize="characters"></label>
-    <button type="button" class="bouton" id="scanner" hidden>Scanner le code-barres</button>
+    <button type="button" class="bouton" id="scanner" data-icone="qr_code_scanner" hidden>Scanner le code-barres</button>
     <div id="camera" hidden><video id="video" playsinline muted></video><button type="button" class="bouton" id="arreter-scan">Arrêter le scan</button></div>
     <label>Transporteur<select name="transporteur"></select></label>
     <label>Livraison prévue<input type="date" name="prevue"></label>
-    <label id="champ-statut">Statut<select name="statut"></select></label>
+    <label>Statut<select name="statut"></select></label>
+    <label>Catégorie<select name="categorie"></select></label>
+    <label>N° de commande<input name="commande" maxlength="40" autocomplete="off"></label>
+    <label>Date limite de retrait (point relais)<input type="date" name="retrait"></label>
+    <label>Note<textarea name="note" rows="2" maxlength="500"></textarea></label>
+    <input type="hidden" name="photo">
+    <div class="photo-champ">
+      <img id="apercu" alt="Photo de l'article" hidden>
+      <button type="button" class="bouton" id="choisir-photo" data-icone="photo_camera">Ajouter une photo</button>
+      <button type="button" class="bouton" id="retirer-photo" hidden>Retirer la photo</button>
+      <input type="file" id="fichier-photo" accept="image/*" hidden>
+    </div>
     <p id="erreur-fiche" class="message alerte" role="alert" hidden></p>
     <div class="barre fin">
       <button type="button" class="bouton" data-fermer>Annuler</button>

@@ -10,7 +10,9 @@ Plan et ordre des lots : voir « Règles propres à ce dépôt » dans `CLAUDE.m
 
 ## Site (ajout manuel)
 
-`docs/` : saisie manuelle des colis (liste en compte à rebours avec barre d'avancement, ajouter, scanner un code-barres si le navigateur le permet, transporteur proposé d'après le numéro, changer le statut, modifier, supprimer, archive des livrés, lien de suivi, export et import). Colis enregistrés sur l'appareil seulement, aucune mise à jour automatique. Installable (PWA) et utilisable hors ligne. Après un commit du site, lancer `outils/version.sh` puis commiter `docs/version.js`.
+`docs/` : PWA installable, hors ligne. Cartes aux couleurs du transporteur, vues En cours / Livrés, recherche, tri, catégories, détail avec historique des statuts, menu (appui long) : modifier, archiver, agenda (.ics), partager, supprimer avec annulation. Ajout par texte collé, « Partager vers AM31 », scan de code-barres ou saisie. Note, n° de commande, photo réduite, date limite de retrait. Colis enregistrés sur l'appareil seulement, export et import dans Réglages ; aucune mise à jour automatique.
+
+Après un commit du site, lancer `outils/version.sh` puis commiter `docs/version.js`.
 
 ## Contrôles
 

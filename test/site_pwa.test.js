@@ -6,7 +6,8 @@ const lis = (f) => fs.readFileSync(path.join(docs, f), 'utf8');
 
 test('hors ligne : tout ce que la page charge est mis en cache par le service worker', () => {
   const sw = lis('sw.js');
-  const charges = [...lis('index.html').matchAll(/(?:src|href)="([^"]+)"/g)].map((m) => m[1]);
+  // Les liens <a> mènent ailleurs : seuls link, script et img sont chargés par la page.
+  const charges = [...lis('index.html').matchAll(/<(?:link|script|img)\b[^>]*?(?:src|href)="([^"]+)"/g)].map((m) => m[1]);
   assert.ok(charges.length > 4);
   for (const f of charges.concat('index.html')) {
     assert.ok(sw.includes(`'${f}'`), `${f} absent du cache`);

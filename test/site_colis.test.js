@@ -31,11 +31,6 @@ test('lien de suivi : numéro encodé, aucun lien sans numéro ou sans transport
   assert.strictEqual(C.lienSuivi({ transporteur: 'autre', numero: '1' }), null);
 });
 
-test('tri : à retirer, puis en livraison, expédiés, commandés ; les livrés à part', () => {
-  const l = ['commande', 'livre', 'a_retirer', 'expedie', 'en_livraison'].map((s, i) => C.creerColis(saisie({ statut: s }), MAINTENANT + i, s));
-  assert.deepStrictEqual(C.grouper(l).map((g) => [g.titre, g.colis.map((c) => c.id)]), [
-    ['À retirer', ['a_retirer']], ['En route', ['en_livraison', 'expedie']], ['Commandés', ['commande']], ['Livrés', ['livre']]]);
-});
 
 test('lecture du stockage : vide, valide, ou illisible (erreur, jamais de liste vide silencieuse)', () => {
   assert.deepStrictEqual(C.lire(null), []);
@@ -72,21 +67,7 @@ test('À propos : mention exacte et version non vide', () => {
   assert.ok(g.window.VERSION.commit && g.window.VERSION.date);
 });
 
-test('compte à rebours : jours de Paris, retard, date inconnue', () => {
-  const soir = Date.UTC(2027, 2, 28, 23, 30); // 29/03 à Paris
-  const j = (prevue, statut) => C.compteARebours({ prevue, statut: statut || 'expedie' }, soir);
-  assert.deepStrictEqual(j('2027-03-31'), { valeur: '2', unite: 'jours' });
-  assert.deepStrictEqual(j('2027-03-30'), { valeur: '1', unite: 'jour' });
-  assert.deepStrictEqual(j('2027-03-29'), { valeur: '0', unite: 'auj.' });
-  assert.deepStrictEqual(j('2027-03-27'), { valeur: '2', unite: 'j de retard' });
-  assert.deepStrictEqual(j(''), { valeur: '?', unite: 'date' });
-  assert.deepStrictEqual(j('2027-03-27', 'livre'), { valeur: 'OK', unite: 'livré' });
-});
 
-test('en route : la livraison la plus proche d\'abord, les sans date à la fin', () => {
-  const l = [['a', ''], ['b', '2026-12-30'], ['c', '2026-12-23']].map(([id, prevue]) => C.creerColis(saisie({ statut: 'expedie', prevue }), MAINTENANT, id));
-  assert.deepStrictEqual(C.grouper(l)[0].colis.map((c) => c.id), ['c', 'b', 'a']);
-});
 
 test('transporteur deviné seulement sur un format connu', () => {
   const d = C.devinerTransporteur;
@@ -101,4 +82,71 @@ test('transporteur deviné seulement sur un format connu', () => {
 
 test('barre d\'avancement : nombre d\'étapes remplies sur 4 selon le statut', () => {
   assert.deepStrictEqual(['commande', 'expedie', 'en_livraison', 'a_retirer', 'livre'].map(C.etapes), [1, 2, 3, 3, 4]);
+});
+
+test('nouveaux champs : note, commande, catégorie, photo et retrait, nettoyés', () => {
+  const c = C.creerColis(saisie({ note: ' fragile ', commande: ' 123-4567890-1234567 ', categorie: 'jeux', retrait: '2026-12-30', photo: 'data:image/jpeg;base64,QUJD' }), MAINTENANT, 'id1');
+  assert.deepStrictEqual([c.note, c.commande, c.categorie, c.retrait, c.photo], ['fragile', '123-4567890-1234567', 'jeux', '2026-12-30', 'data:image/jpeg;base64,QUJD']);
+  const d = C.creerColis(saisie({ categorie: 'zzz', photo: 'https://exemple.fr/x.jpg' }), MAINTENANT, 'id2');
+  assert.deepStrictEqual([d.categorie, d.photo, d.archive], ['autre', '', false]);
+});
+
+test('historique : une ligne à la création, une à chaque changement de statut seulement', () => {
+  const a = C.creerColis(saisie(), MAINTENANT, 'a');
+  const b = C.modifierColis(a, saisie({ nom: 'B' }), MAINTENANT + 1);
+  const c = C.modifierColis(b, saisie({ statut: 'expedie' }), MAINTENANT + 2);
+  assert.deepStrictEqual(c.historique, [{ statut: 'commande', le: MAINTENANT }, { statut: 'expedie', le: MAINTENANT + 2 }]);
+  assert.deepStrictEqual(C.lire(C.ecrire([c]))[0].historique, c.historique);
+});
+
+test('archive : conservée à la lecture et à la modification', () => {
+  const a = C.archiver(C.creerColis(saisie(), MAINTENANT, 'a'), true, MAINTENANT + 1);
+  assert.strictEqual(C.lire(C.ecrire([a]))[0].archive, true);
+  assert.strictEqual(C.modifierColis(a, saisie(), MAINTENANT + 2).archive, true);
+});
+
+test('une sauvegarde de l\'ancienne version se relit', () => {
+  const v1 = JSON.stringify({ version: 1, colis: [{ id: 'x', nom: 'Vieux', numero: '', transporteur: 'autre', prevue: '', statut: 'livre', creeLe: 1, majLe: 2 }] });
+  const [c] = C.lire(v1);
+  assert.deepStrictEqual([c.nom, c.archive, c.note, c.categorie], ['Vieux', false, '', 'autre']);
+});
+
+test('vues, recherche, filtre et tri', () => {
+  const k = (id, x) => C.creerColis(saisie(x), MAINTENANT, id);
+  const l = [k('a', { nom: 'Zèbre', prevue: '2026-12-30' }), k('b', { nom: 'Âne', prevue: '2026-12-23', categorie: 'jeux' }),
+    k('c', { statut: 'livre' }), k('d', { statut: 'a_retirer' }), C.archiver(k('e', {}), true, MAINTENANT)];
+  const ids = (o) => C.choisir(l, Object.assign({ vue: 'encours', recherche: '', categorie: '', tri: 'date' }, o)).map((c) => c.id);
+  assert.deepStrictEqual(ids({}), ['d', 'b', 'a']);
+  assert.deepStrictEqual(ids({ vue: 'livres' }).sort(), ['c', 'e']);
+  assert.deepStrictEqual(ids({ recherche: 'zebre' }), ['a']);
+  assert.deepStrictEqual(ids({ categorie: 'jeux' }), ['b']);
+  assert.deepStrictEqual(ids({ tri: 'nom' }), ['b', 'd', 'a']);
+});
+
+test('quand : libellé de la date en heure de Paris', () => {
+  const soir = Date.UTC(2027, 2, 28, 23, 30); // lundi 29/03 à Paris
+  const q = (prevue, statut) => C.quand({ prevue, statut: statut || 'expedie' }, soir);
+  assert.strictEqual(q('2027-03-29'), 'Aujourd\'hui');
+  assert.strictEqual(q('2027-03-30'), 'Demain');
+  assert.strictEqual(q('2027-04-01'), 'Jeudi');
+  assert.strictEqual(q('2027-04-12'), '12 avril');
+  assert.strictEqual(q('2027-03-27'), 'En retard');
+  assert.strictEqual(q(''), 'Bientôt');
+  assert.strictEqual(q('2027-03-27', 'livre'), 'Livré');
+});
+
+test('texte collé ou partagé : numéro, commande Amazon, lien de suivi', () => {
+  const e = C.extraire;
+  assert.deepStrictEqual(e('Ta commande n° 123-4567890-1234567 est partie'), { numero: '', transporteur: 'amazon', commande: '123-4567890-1234567' });
+  assert.deepStrictEqual(e('Suivi : XN000000000JB, merci'), { numero: 'XN000000000JB', transporteur: 'chronopost', commande: '' });
+  assert.deepStrictEqual(e('https://www.laposte.fr/outils/suivre-vos-envois?code=6Y00000000000'), { numero: '6Y00000000000', transporteur: 'colissimo', commande: '' });
+  assert.deepStrictEqual(e('https://www.ups.com/track?tracknum=ABC123'), { numero: 'ABC123', transporteur: 'ups', commande: '' });
+  assert.deepStrictEqual(e('bonjour'), { numero: '', transporteur: 'autre', commande: '' });
+});
+
+test('agenda : un événement d\'une journée, texte échappé, rien sans date', () => {
+  const ics = C.agenda({ id: 'i1', nom: 'A, B; C', prevue: '2026-12-31', numero: '', transporteur: 'autre' }, MAINTENANT);
+  assert.match(ics, /DTSTART;VALUE=DATE:20261231\r\nDTEND;VALUE=DATE:20270101/);
+  assert.match(ics, /SUMMARY:Livraison : A\\, B\\; C/);
+  assert.strictEqual(C.agenda({ prevue: '' }, MAINTENANT), null);
 });

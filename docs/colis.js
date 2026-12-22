@@ -12,8 +12,12 @@
   function etapes(statut) { return ETAPES[statut]; }
 
   // Liens de suivi non vérifiés sur appareil : Antoni les essaie un par un.
+  var CATEGORIES = { autre: 'Autre', tech: 'High-tech', jeux: 'Jeux', maison: 'Maison', vetements: 'Vêtements', livres: 'Livres', cadeau: 'Cadeau' };
+
   var TRANSPORTEURS = {
     autre: { nom: 'Autre', lien: null },
+    // Amazon ne donne pas de numéro : le lien mène à la liste des commandes.
+    amazon: { nom: 'Amazon', lien: 'https://www.amazon.fr/gp/css/order-history', sansNumero: true },
     colissimo: { nom: 'Colissimo / La Poste', lien: 'https://www.laposte.fr/outils/suivre-vos-envois?code=' },
     chronopost: { nom: 'Chronopost', lien: 'https://www.chronopost.fr/tracking-no-cms/suivi-page?listeNumerosLT=' },
     mondialrelay: { nom: 'Mondial Relay', lien: 'https://www.mondialrelay.fr/suivi-de-colis?numeroExpedition=' },
@@ -41,39 +45,67 @@
       numero: texte_(x.numero, 200).replace(/\s+/g, '').slice(0, 40),
       transporteur: connu_(TRANSPORTEURS, x.transporteur) ? x.transporteur : 'autre',
       prevue: dateValide_(texte_(x.prevue, 10)),
-      statut: connu_(STATUTS, x.statut) ? x.statut : 'commande'
+      statut: connu_(STATUTS, x.statut) ? x.statut : 'commande',
+      commande: texte_(x.commande, 40),
+      note: texte_(x.note, 500),
+      categorie: connu_(CATEGORIES, x.categorie) ? x.categorie : 'autre',
+      retrait: dateValide_(texte_(x.retrait, 10)),
+      // Seule une image réduite par l'appli elle-même est acceptée : jamais d'adresse distante venue d'un fichier importé.
+      photo: /^data:image\/jpeg;base64,[A-Za-z0-9+\/=]{1,200000}$/.test(x.photo || '') ? x.photo : ''
     };
   }
 
+  function historique_(h) {
+    return (Array.isArray(h) ? h : []).filter(function (e) { return e && connu_(STATUTS, e.statut) && Number(e.le) > 0; })
+      .slice(-50).map(function (e) { return { statut: e.statut, le: Number(e.le) }; });
+  }
+
+  function assembler_(id, champs, archive, historique, creeLe, majLe) {
+    return Object.assign({ id: id }, champs, { archive: archive === true, historique: historique, creeLe: creeLe, majLe: majLe });
+  }
+
   function creerColis(saisie, maintenant, id) {
-    return Object.assign({ id: id }, nettoyer_(saisie), { creeLe: maintenant, majLe: maintenant });
+    var c = nettoyer_(saisie);
+    return assembler_(id, c, false, [{ statut: c.statut, le: maintenant }], maintenant, maintenant);
   }
 
   function modifierColis(colis, saisie, maintenant) {
-    return Object.assign({ id: colis.id }, nettoyer_(saisie), { creeLe: colis.creeLe, majLe: maintenant });
+    var c = nettoyer_(saisie), h = historique_(colis.historique);
+    if (c.statut !== colis.statut) h = h.concat({ statut: c.statut, le: maintenant });
+    return assembler_(colis.id, c, colis.archive, h, colis.creeLe, maintenant);
+  }
+
+  function archiver(colis, oui, maintenant) {
+    return Object.assign({}, colis, { archive: oui === true, majLe: maintenant });
   }
 
   function lienSuivi(colis) {
     var t = connu_(TRANSPORTEURS, colis.transporteur) ? TRANSPORTEURS[colis.transporteur] : null;
-    return t && t.lien && colis.numero ? t.lien + encodeURIComponent(colis.numero) : null;
+    if (!t || !t.lien) return null;
+    if (t.sansNumero) return t.lien;
+    return colis.numero ? t.lien + encodeURIComponent(colis.numero) : null;
   }
 
-  var GROUPES = [
-    { titre: 'À retirer', statuts: ['a_retirer'] },
-    { titre: 'En route', statuts: ['en_livraison', 'expedie'] },
-    { titre: 'Commandés', statuts: ['commande'] },
-    { titre: 'Livrés', statuts: ['livre'] }
-  ];
+  function simple_(t) { return String(t).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase(); }
 
-  function grouper(liste) {
-    return GROUPES.map(function (g) {
-      var colis = liste.filter(function (c) { return g.statuts.indexOf(c.statut) >= 0; })
-        .sort(function (a, b) {
-          return (a.prevue || '9999').localeCompare(b.prevue || '9999') ||
-            g.statuts.indexOf(a.statut) - g.statuts.indexOf(b.statut) || b.majLe - a.majLe;
-        });
-      return { titre: g.titre, colis: colis };
-    }).filter(function (g) { return g.colis.length; });
+  function choisir(liste, o) {
+    var mot = simple_(o.recherche || '');
+    var retenus = liste.filter(function (c) {
+      var fini = c.archive || c.statut === 'livre';
+      return fini === (o.vue === 'livres') &&
+        (!o.categorie || c.categorie === o.categorie) &&
+        (!mot || simple_([c.nom, c.numero, c.commande, c.note, TRANSPORTEURS[c.transporteur].nom].join(' ')).indexOf(mot) >= 0);
+    });
+    var parDate = function (a, b) {
+      return (b.statut === 'a_retirer') - (a.statut === 'a_retirer') ||
+        (a.prevue || '9999').localeCompare(b.prevue || '9999') || b.majLe - a.majLe;
+    };
+    var tris = {
+      date: o.vue === 'livres' ? function (a, b) { return b.majLe - a.majLe; } : parDate,
+      nom: function (a, b) { return a.nom.localeCompare(b.nom, 'fr'); },
+      transporteur: function (a, b) { return TRANSPORTEURS[a.transporteur].nom.localeCompare(TRANSPORTEURS[b.transporteur].nom, 'fr') || parDate(a, b); }
+    };
+    return retenus.sort(tris[o.tri] || tris.date);
   }
 
   function ecrire(liste) { return JSON.stringify({ version: 1, colis: liste }); }
@@ -86,7 +118,7 @@
       if (!d || !Array.isArray(d.colis)) throw new Error();
       return d.colis.map(function (c) {
         if (!c || typeof c.id !== 'string' || !c.id) throw new Error();
-        return Object.assign({ id: c.id }, nettoyer_(c), { creeLe: Number(c.creeLe) || 0, majLe: Number(c.majLe) || 0 });
+        return assembler_(c.id, nettoyer_(c), c.archive, historique_(c.historique), Number(c.creeLe) || 0, Number(c.majLe) || 0);
       });
     } catch (e) {
       throw new Error('Fichier ou données illisibles. Importe une sauvegarde faite par ce site.');
@@ -108,12 +140,45 @@
     return Math.round((Date.parse(prevue) - Date.parse(JOUR_PARIS.format(maintenant))) / 86400000);
   }
 
-  function compteARebours(colis, maintenant) {
-    if (colis.statut === 'livre') return { valeur: 'OK', unite: 'livré' };
-    if (!colis.prevue) return { valeur: '?', unite: 'date' };
+  var JOUR_SEMAINE = new Intl.DateTimeFormat('fr-FR', { timeZone: 'UTC', weekday: 'long' });
+  var JOUR_MOIS = new Intl.DateTimeFormat('fr-FR', { timeZone: 'UTC', day: 'numeric', month: 'long' });
+
+  function quand(colis, maintenant) {
+    if (colis.statut === 'livre') return 'Livré';
+    if (!colis.prevue) return 'Bientôt';
     var n = ecartJours_(colis.prevue, maintenant);
-    if (n < 0) return { valeur: String(-n), unite: 'j de retard' };
-    return { valeur: String(n), unite: n === 0 ? 'auj.' : n === 1 ? 'jour' : 'jours' };
+    if (n < 0) return 'En retard';
+    if (n === 0) return 'Aujourd\'hui';
+    if (n === 1) return 'Demain';
+    var t = (n < 7 ? JOUR_SEMAINE : JOUR_MOIS).format(Date.parse(colis.prevue));
+    return t.charAt(0).toUpperCase() + t.slice(1);
+  }
+
+  // Paramètres d'adresse des liens de suivi : un lien collé donne le numéro et le transporteur.
+  var PARAMETRES = { code: 'colissimo', listeNumerosLT: 'chronopost', numeroExpedition: 'mondialrelay', tracknum: 'ups', trknbr: 'fedex', 'tracking-id': 'dhl', match: 'gls' };
+
+  function extraire(texte) {
+    var t = String(texte || '').slice(0, 5000);
+    var commande = (t.match(/\b\d{3}-\d{7}-\d{7}\b/) || [''])[0];
+    var p = t.match(new RegExp('[?&](' + Object.keys(PARAMETRES).join('|') + ')=([A-Za-z0-9]{6,40})'));
+    if (p) return { numero: p[2].toUpperCase(), transporteur: PARAMETRES[p[1]], commande: commande };
+    var mots = t.replace(commande, ' ').split(/[^A-Za-z0-9]+/);
+    for (var i = 0; i < mots.length; i++) {
+      var trouve = devinerTransporteur(mots[i]);
+      if (trouve) return { numero: mots[i].toUpperCase(), transporteur: trouve, commande: commande };
+    }
+    return { numero: '', transporteur: commande ? 'amazon' : 'autre', commande: commande };
+  }
+
+  function agenda(colis, maintenant) {
+    if (!colis.prevue) return null;
+    var jour = function (ms) { return new Date(ms).toISOString().slice(0, 10).replace(/-/g, ''); };
+    var debut = Date.parse(colis.prevue);
+    var propre = function (v) { return String(v).replace(/[\\;,]/g, '\\$&').replace(/\r?\n/g, '\\n'); };
+    return ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//AM31//Tracker//FR', 'BEGIN:VEVENT',
+      'UID:' + colis.id + '@am31', 'DTSTAMP:' + new Date(maintenant).toISOString().replace(/[-:]|\.\d{3}/g, ''),
+      'DTSTART;VALUE=DATE:' + jour(debut), 'DTEND;VALUE=DATE:' + jour(debut + 86400000),
+      'SUMMARY:' + propre('Livraison : ' + colis.nom), 'END:VEVENT', 'END:VCALENDAR', ''].join('\r\n');
   }
 
   // Formats vus dans les mails d'Antoni ou publics (UPS, La Poste) : une proposition, toujours corrigeable.
@@ -138,9 +203,9 @@
   }
 
   var api = {
-    STATUTS: STATUTS, TRANSPORTEURS: TRANSPORTEURS, creerColis: creerColis, modifierColis: modifierColis,
-    lienSuivi: lienSuivi, grouper: grouper, ecrire: ecrire, lire: lire, fusionner: fusionner, libellePrevue: libellePrevue,
-    compteARebours: compteARebours, devinerTransporteur: devinerTransporteur, etapes: etapes
+    STATUTS: STATUTS, CATEGORIES: CATEGORIES, TRANSPORTEURS: TRANSPORTEURS, creerColis: creerColis, modifierColis: modifierColis, archiver: archiver,
+    lienSuivi: lienSuivi, choisir: choisir, quand: quand, extraire: extraire, agenda: agenda, ecrire: ecrire, lire: lire, fusionner: fusionner, libellePrevue: libellePrevue,
+    devinerTransporteur: devinerTransporteur, etapes: etapes
   };
   if (typeof module !== 'undefined') module.exports = api; else racine.Colis = api;
 })(this);

@@ -6,6 +6,11 @@
 - Antoni : sur le S26, installer l'appli depuis Chrome, puis la rouvrir en mode avion.
 - Mise à jour automatique du suivi (demandée par Antoni) : impossible depuis le téléphone seul (clé La Poste secrète, statuts Amazon par mail). Passe par le script Google (lots 1 et 4), puis synchro du site avec la Sheet.
 
+## Site : repris de Deliveries, pas fait (22/12/2026)
+- Demande le script Google : suivi automatique et historique des transporteurs, notifications, synchro PC / téléphone, import des commandes.
+- Impossible en PWA : widget d'écran d'accueil, montre. Carte écartée (positions et fonds de carte d'un tiers).
+- À vérifier sur le S26 : « Partager vers AM31 » (réinstaller l'appli), appui long, fichier agenda, partage, photo, coller depuis le presse-papiers.
+
 ## Reprise : par où recommencer (mis à jour le 16/12/2026)
 État : PR #1 (brouillon, non fusionnée) contient le lot 0, le parseur Amazon et tout le code Apps Script du lot 1 ; 121 tests verts ; rien n'a encore tourné chez Google.
 1. **Antoni** : premier passage réel. Créer le projet Apps Script, coller les fichiers de `apps-script/` (ordre indifférent, dont `parsers/amazon.js`) et le manifeste `apps-script/appsscript.json` ; ajouter `DISCORD_WEBHOOK` dans Paramètres du projet > Propriétés du script (jamais dans le chat) ; lancer `verifierConfiguration`, puis `passage` (autoriser Gmail, Sheets, requêtes externes), puis `installerDeclencheur`. Attendu : une Sheet à 5 onglets (URL dans le journal) et un seul message Discord de bilan (« Premier passage : N mail(s) lu(s)… »), l'historique n'étant pas notifié ligne par ligne ; les changements suivants sont notifiés normalement (fenêtre de lecture : 3 jours). Coller ici le journal d'exécution ou l'erreur éventuelle.
