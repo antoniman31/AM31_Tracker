@@ -27,7 +27,7 @@ test('statistiques d\'une année choisie, et liste vide', () => {
 });
 
 test('catégories : cinq onglets qui couvrent tout une seule fois', () => {
-  assert.deepStrictEqual(C.GROUPES.map((g) => g.nom), ['Mode', 'Maison', 'Tech', 'Loisirs', 'Boutiques', 'Divers']);
+  assert.deepStrictEqual(C.GROUPES.map((g) => g.nom), ['Boutiques', 'Divers', 'Loisirs', 'Maison', 'Mode', 'Tech']);
   const toutes = C.GROUPES.flatMap((g) => g.cles);
   assert.deepStrictEqual(toutes.slice().sort(), Object.keys(C.CATEGORIES).sort());
 });

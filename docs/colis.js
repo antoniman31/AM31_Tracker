@@ -368,15 +368,15 @@
 
   // Les onglets du choix de catégorie.
   var GROUPES = [
-    { nom: 'Mode', cles: ['beaute', 'bebe', 'bijoux', 'chaussures', 'vetements'] },
-    { nom: 'Maison', cles: ['alimentation', 'animaux', 'auto', 'bricolage', 'cuisine', 'deco', 'electromenager', 'menage', 'lumiere', 'maison', 'meubles', 'sdb'],
-      sous: [{ nom: 'Pièces et déco', cles: ['cuisine', 'deco', 'lumiere', 'maison', 'meubles', 'sdb'] }, { nom: 'Quotidien', cles: ['alimentation', 'animaux', 'electromenager', 'menage'] }, { nom: 'Travaux et auto', cles: ['auto', 'bricolage'] }] },
-    { nom: 'Tech', cles: ['gaming', 'photo', 'cables', 'coques', 'domotique', 'tech', 'switch', 'switch2', 'jeux', 'xone', 'xsx', 'mobile', 'montres', 'ordinateur', 'piles', 'retro', 'stockage', 'tv'],
-      sous: [{ nom: 'Jeux', cles: ['gaming', 'switch', 'switch2', 'jeux', 'xone', 'xsx', 'retro'] }, { nom: 'Accessoires', cles: ['cables', 'coques', 'piles', 'stockage'] }, { nom: 'Appareils', cles: ['photo', 'domotique', 'tech', 'mobile', 'montres', 'ordinateur', 'tv'] }] },
+    { nom: 'Boutiques', cles: ['fnac', 'holy', 'vapoteur'] },
+    { nom: 'Divers', cles: ['cadeau', 'courrier', 'favori', 'bureau', 'important', 'medicaments', 'retours', 'autre'] },
     { nom: 'Loisirs', cles: ['figurines', 'film', 'funko', 'jouets', 'lego', 'livres', 'musique', 'collection', 'passetemps', 'sport'],
       sous: [{ nom: 'Collection', cles: ['figurines', 'funko', 'lego', 'collection'] }, { nom: 'Culture', cles: ['film', 'livres', 'musique'] }, { nom: 'Activités', cles: ['jouets', 'passetemps', 'sport'] }] },
-    { nom: 'Boutiques', cles: ['fnac', 'holy', 'vapoteur'] },
-    { nom: 'Divers', cles: ['cadeau', 'courrier', 'favori', 'bureau', 'important', 'medicaments', 'retours', 'autre'] }
+    { nom: 'Maison', cles: ['alimentation', 'animaux', 'auto', 'bricolage', 'cuisine', 'deco', 'electromenager', 'menage', 'lumiere', 'maison', 'meubles', 'sdb'],
+      sous: [{ nom: 'Pièces et déco', cles: ['cuisine', 'deco', 'lumiere', 'maison', 'meubles', 'sdb'] }, { nom: 'Quotidien', cles: ['alimentation', 'animaux', 'electromenager', 'menage'] }, { nom: 'Travaux et auto', cles: ['auto', 'bricolage'] }] },
+    { nom: 'Mode', cles: ['beaute', 'bebe', 'bijoux', 'chaussures', 'vetements'] },
+    { nom: 'Tech', cles: ['gaming', 'photo', 'cables', 'coques', 'domotique', 'tech', 'switch', 'switch2', 'jeux', 'xone', 'xsx', 'mobile', 'montres', 'ordinateur', 'piles', 'retro', 'stockage', 'tv'],
+      sous: [{ nom: 'Jeux', cles: ['gaming', 'switch', 'switch2', 'jeux', 'xone', 'xsx', 'retro'] }, { nom: 'Accessoires', cles: ['cables', 'coques', 'piles', 'stockage'] }, { nom: 'Appareils', cles: ['photo', 'domotique', 'tech', 'mobile', 'montres', 'ordinateur', 'tv'] }] }
   ];
   // Sur les 12 derniers mois (date d'ajout) : les habitudes d'il y a des années ne doivent plus peser.
   function frequentes(liste, maintenant) {
