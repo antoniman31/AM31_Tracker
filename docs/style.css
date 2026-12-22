@@ -66,16 +66,14 @@ button.tuile { border: 0; padding: 0; pointer-events: auto; }
 .etat { font-size: var(--t-petit); font-weight: 600; color: var(--c); }
 .quand { display: block; font-size: 1.25rem; font-weight: 800; color: var(--c); margin-top: var(--e2); }
 .plus { position: absolute; top: var(--e3); right: var(--e1); width: var(--cible); border: 0; background: none; color: var(--c); display: grid; place-items: center; }
-.route { position: relative; display: block; height: 28px; margin-top: var(--e2); }
-.route .piste, .route .fait { position: absolute; left: 0; top: 11px; height: 6px; border-radius: 3px; }
-.route .piste { right: 0; background: var(--surface); }
-.route .fait { background: var(--c); }
-.route .camion { position: absolute; top: 0; width: 28px; height: 28px; margin-left: -14px; border-radius: 50%; background: var(--c); color: var(--f); display: grid; place-items: center; }
-.route .camion .icone { width: 1rem; height: 1rem; }
-[data-etape="1"] .fait { width: 8%; } [data-etape="1"] .camion { left: max(14px, 8%); }
-[data-etape="2"] .fait { width: 40%; } [data-etape="2"] .camion { left: 40%; }
-[data-etape="3"] .fait { width: 72%; } [data-etape="3"] .camion { left: 72%; }
-[data-etape="4"] .fait { width: 100%; } [data-etape="4"] .camion { left: calc(100% - 14px); }
+.route { display: grid; grid-template-columns: repeat(4, 1fr); gap: var(--e1); margin-top: var(--e2); }
+.route > span { min-width: 0; font-size: var(--t-petit); color: var(--texte2); }
+.route i { display: block; height: 6px; border-radius: 3px; background: var(--surface); }
+.route .fait i { background: var(--c); }
+.route > span > span { display: block; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.route .ici { color: var(--texte); font-weight: 700; }
+/* En grille, la colonne est trop étroite pour quatre noms ; le statut reste écrit sur la carte. */
+[data-affichage="grille"] .route > span > span { display: none; }
 .retrait { display: inline-block; margin-top: var(--e2); padding: var(--e1) var(--e3); border-radius: 99px; background: var(--c); color: var(--f); font-size: var(--t-petit); font-weight: 700; }
 .vide { color: var(--texte2); text-align: center; margin-top: var(--e5); }
 .sous { font-size: var(--t-petit); color: var(--texte2); margin: var(--e1) 0 0; }

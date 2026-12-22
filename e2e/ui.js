@@ -266,6 +266,11 @@ async function parcours(navigateur, url, theme) {
   await page.click('#annuler');
   assert.strictEqual(await page.locator('.carte').count(), 9);
 
+  // Barre des cartes : quatre segments nommés, l'étape en cours repérée, aucun nom coupé.
+  assert.deepStrictEqual(await page.locator('.route').first().locator('span > span').allTextContents().then((t) => [t.length, t[0], t[3]]), [4, 'Cmd', 'Livré']);
+  assert.strictEqual(await page.locator('.route').first().locator('.ici').count(), 1);
+  assert.strictEqual(await page.locator('.route > span > span').evaluateAll((e) => e.filter((x) => x.scrollWidth > x.clientWidth).length), 0, 'nom d\'étape coupé');
+
   await page.click('#ouvrir-recherche');
   await page.fill('#recherche', 'chronopost');
   assert.strictEqual(await page.locator('.carte').count(), 1);

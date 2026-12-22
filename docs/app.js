@@ -239,12 +239,14 @@
 
   // Décorative : le statut est écrit en toutes lettres à côté.
   function route(c) {
+    var niveau = Colis.etapes(c.statut);
     var r = el('span', 'route');
-    r.dataset.etape = Colis.etapes(c.statut);
     r.setAttribute('aria-hidden', 'true');
-    var camion = el('span', 'camion');
-    camion.append(icone('local_shipping'));
-    r.append(el('span', 'piste'), el('span', 'fait'), camion);
+    ['Cmd', 'Expédié', c.statut === 'a_retirer' ? 'Retrait' : 'Livraison', 'Livré'].forEach(function (nom, i) {
+      var pas = el('span', (i < niveau ? 'fait' : '') + (i + 1 === niveau ? ' ici' : ''));
+      pas.append(el('i'), el('span', '', nom));
+      r.append(pas);
+    });
     return r;
   }
 

@@ -305,3 +305,7 @@ Classement (10 puis tout), grands groupes, n° 1 de chaque année, évolution d'
 ### Site : dates modifiables depuis « Modifier » — 22/12/2026
 
 Onglet « Dates » (date d'ajout et date de chaque étape atteinte), pour corriger tout ce que la fiche affiche. Rien n'est ajouté sur la fiche, à la demande d'Antoni. Une date future est refusée.
+
+### Site : barre des cartes en segments nommés — 22/12/2026
+
+Variante D choisie par Antoni parmi six : quatre segments (Cmd, Expédié, Livraison ou Retrait, Livré), l'étape en cours en gras. Elle remplace la barre avec camion. En grille, seuls les segments ; en liste, pas de barre.
