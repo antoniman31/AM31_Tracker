@@ -375,9 +375,11 @@
     { nom: 'Boutiques', cles: ['fnac', 'holy', 'vapoteur'] },
     { nom: 'Divers', cles: ['cadeau', 'courrier', 'favori', 'bureau', 'important', 'medicaments', 'retours', 'autre'] }
   ];
-  function frequentes(liste) {
-    var n = {};
-    liste.forEach(function (c) { if (c.categorie !== 'autre') n[c.categorie] = (n[c.categorie] || 0) + 1; });
+  // Sur les 12 derniers mois (date d'ajout) : les habitudes d'il y a des années ne doivent plus peser.
+  function frequentes(liste, maintenant) {
+    var n = {}, j = JOUR_PARIS.format(maintenant);
+    var depuis = (Number(j.slice(0, 4)) - 1) + j.slice(4);
+    liste.forEach(function (c) { if (c.categorie !== 'autre' && JOUR_PARIS.format(c.creeLe) >= depuis) n[c.categorie] = (n[c.categorie] || 0) + 1; });
     return Object.keys(n).sort(function (a, b) { return n[b] - n[a]; }).slice(0, 8);
   }
 

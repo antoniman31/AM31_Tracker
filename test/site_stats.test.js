@@ -33,10 +33,17 @@ test('catégories : cinq onglets qui couvrent tout une seule fois', () => {
 });
 
 test('catégories fréquentes : les plus utilisées d\'abord, sans « Autre », huit au plus', () => {
-  assert.deepStrictEqual(C.frequentes(L), ['jeux', 'film']);
-  assert.deepStrictEqual(C.frequentes([]), []);
+  assert.deepStrictEqual(C.frequentes(L, T), ['jeux', 'film']);
+  assert.deepStrictEqual(C.frequentes([], T), []);
   const dix = Object.keys(C.CATEGORIES).filter((c) => c !== 'autre').slice(0, 10).map((c, i) => k(String(i), 'ups', T, { categorie: c }));
-  assert.strictEqual(C.frequentes(dix).length, 8);
+  assert.strictEqual(C.frequentes(dix, T).length, 8);
+});
+
+test('catégories fréquentes : les 12 derniers mois seulement, au jour de Paris', () => {
+  const le = (jour, categorie) => k(jour + categorie, 'ups', Date.parse(jour), { categorie });
+  const maintenant = Date.parse('2026-12-22T12:00:00Z');
+  const l = [le('2025-12-21T12:00:00Z', 'film'), le('2025-12-21T12:00:00Z', 'film'), le('2025-12-21T23:30:00Z', 'sport')]; // 22/12 à 0 h 30 à Paris
+  assert.deepStrictEqual(C.frequentes(l, maintenant), ['sport']);
 });
 
 test('plus rien sur les achats ; le n° de commande reste', () => {

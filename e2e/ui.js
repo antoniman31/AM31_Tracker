@@ -533,7 +533,7 @@ async function stockagePlein(navigateur, url) {
   const gros = Array.from({ length: 2000 }, (_, i) => ({ id: `g${i}`, nom: `Colis ${i}`, note: 'n'.repeat(400), creeLe: 2, majLe: 2, historique: [] }));
   await page.click('#ouvrir-reglages');
   // Les « Fréquentes » suivent un import : elles se recalculent sur les colis présents.
-  const frequents = Array.from({ length: 3 }, (_, i) => ({ id: `f${i}`, nom: `Lettre ${i}`, categorie: 'courrier', creeLe: 3, majLe: 3, historique: [] }));
+  const frequents = Array.from({ length: 3 }, (_, i) => ({ id: `f${i}`, nom: `Lettre ${i}`, categorie: 'courrier', creeLe: Date.now(), majLe: 3, historique: [] }));
   await page.setInputFiles('#fichier', { name: 'frequents.json', mimeType: 'application/json', buffer: Buffer.from(JSON.stringify({ version: 1, colis: frequents })) });
   await page.waitForFunction(() => /Import terminé/.test(document.querySelector('#message-reglages').textContent));
   await page.click('nav [data-vue=encours]');

@@ -331,3 +331,7 @@ Catégories : marge intérieure et retour à la ligne. Bandeau « Annuler » : l
 ### Site : onglet « Jeux » réuni à « Tech » — 22/12/2026
 
 Les consoles, le rétro et les accessoires gaming sont dans « Tech », dans le choix de catégorie comme dans les statistiques « Par grand groupe ».
+
+### Site : catégories « Fréquentes » sur les 12 derniers mois — 22/12/2026
+
+Calculées sur la date d'ajout (jour de Paris), et non plus sur tout l'historique.

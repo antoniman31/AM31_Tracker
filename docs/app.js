@@ -158,7 +158,7 @@
   }
 
   function choisirCategorie(titre, courante, action) {
-    var frequentes = Colis.frequentes(liste);
+    var frequentes = Colis.frequentes(liste, Date.now());
     var onglets = [{ nom: 'Fréquentes', cles: frequentes }].concat(Colis.GROUPES);
     $('#categories-titre').textContent = titre;
     function montrer(groupe) {
