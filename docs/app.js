@@ -529,10 +529,7 @@
     return a;
   }
 
-  var AUJ = new Intl.DateTimeFormat('fr-FR', { timeZone: 'Europe/Paris', weekday: 'long', day: 'numeric', month: 'long' });
-
   function afficher() {
-    $('#aujourdhui').textContent = AUJ.format(Date.now());
     var zone = $('#liste');
     var enReglages = vue === 'reglages';
     $('#titre-page').textContent = enReglages ? 'Réglages' : 'Mes colis';

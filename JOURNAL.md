@@ -317,3 +317,5 @@ Variante D choisie par Antoni parmi six : quatre segments (Cmd, Expédié, Livra
 ### Site : statut écrit une seule fois sur les cartes — 22/12/2026
 
 En grandes et petites cartes il n'apparaît que sous les segments ; en liste et en grille, faute de noms sous la barre, il reste à côté du transporteur.
+
+### Site : date du jour retirée de l'en-tête — 22/12/2026

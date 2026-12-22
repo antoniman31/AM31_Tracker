@@ -35,7 +35,6 @@ main { padding-bottom: calc(var(--cible) * 4 + env(safe-area-inset-bottom)); }
 h1 { font-size: 1.875rem; font-weight: 800; letter-spacing: -0.02em; margin: 0; }
 h2 { font-size: 1.125rem; margin: var(--e4) 0 var(--e2); }
 h3 { font-size: 1rem; margin: var(--e5) 0 var(--e2); }
-.date { margin: 0; font-size: var(--t-petit); color: var(--texte2); }
 button, input, select, textarea { font: inherit; color: inherit; min-height: var(--cible); }
 button { cursor: pointer; }
 :focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }

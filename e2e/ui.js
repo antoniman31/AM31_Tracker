@@ -284,6 +284,9 @@ async function parcours(navigateur, url, theme) {
     for (let k = 0; k < (nom === 'grandes' ? 1 : 3); k++) await page.click('#affichage');
   }
 
+  // Pas de date du jour au-dessus du titre : le téléphone l'affiche déjà.
+  assert.strictEqual(await page.locator('header p').count(), 0);
+
   await page.click('#ouvrir-recherche');
   await page.fill('#recherche', 'chronopost');
   assert.strictEqual(await page.locator('.carte').count(), 1);
