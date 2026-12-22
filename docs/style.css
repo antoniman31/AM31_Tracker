@@ -1,31 +1,34 @@
 /* Jetons : couleurs, tailles et espacements ne sont écrits qu'ici. */
 :root {
   --fond: #f7f8fa; --surface: #ffffff; --texte: #17191c; --texte2: #454a52; --bord: #878d96;
-  --accent: #0b57d0; --sur-accent: #ffffff; --piste: #d5d8de; --t-autre: #3f4750; --f-autre: #e9ecf1; --t-amazon: #7a3d00; --f-amazon: #ffdfab; --t-colissimo: #004a96; --f-colissimo: #d9e9fc; --t-chronopost: #00565e; --f-chronopost: #d2eff1; --t-mondialrelay: #94103f; --f-mondialrelay: #fbdde8; --t-dpd: #99001f; --f-dpd: #fcdde1; --t-ups: #5a3618; --f-ups: #f1e2d3; --t-fedex: #4b1d8c; --f-fedex: #eaddfb; --t-dhl: #6b4c00; --f-dhl: #ffefb0; --t-gls: #1d2f8f; --f-gls: #e0e4fb; --alerte: #b3261e; --logo-contour: #2464c0; --logo-remplissage: #4aabff;
+  --accent: #0b57d0; --sur-accent: #ffffff; --piste: #d5d8de; --t-autre: #756b58; --f-autre: #f8f5ee; --t-amazon: #945900; --f-amazon: #ffedd1; --t-colissimo: #a4450d; --f-colissimo: #fbe3d4; --t-chronopost: #006998; --f-chronopost: #d1edf9; --t-mondialrelay: #ac0040; --f-mondialrelay: #f0d1dd; --t-dpd: #b9002a; --f-dpd: #f9d1da; --t-ups: #351c15; --f-ups: #dbd6d5; --t-fedex: #4d148c; --f-fedex: #dfd5ea; --t-dhl: #7f6600; --f-dhl: #fff6d1; --t-gls: #061ab1; --f-gls: #d2d6f1; --alerte: #b3261e; --logo-contour: #2464c0; --logo-remplissage: #4aabff;
+  /* Rubans adhésifs : couleurs de marque, les mêmes dans les deux thèmes. Carton et encre : idem, un carton reste un carton. */
+  --r-autre: #D9C7A3; --r2-autre: #8d7a55; --r-amazon: #FF9900; --r2-amazon: #232F3E; --r-colissimo: #EA6212; --r2-colissimo: #FFE413; --r-chronopost: #009ADF; --r2-chronopost: #414042; --r-mondialrelay: #AC0040; --r2-mondialrelay: #FFFFFF; --r-dpd: #DC0032; --r2-dpd: #414042; --r-ups: #351C15; --r2-ups: #FFB500; --r-fedex: #4D148C; --r2-fedex: #FF6600; --r-dhl: #FFCC00; --r2-dhl: #D40511; --r-gls: #061AB1; --r2-gls: #FFD100;
+  --carton: #b98d58; --carton-livre: #b8b6b2; --encre: #1f1204; --carton-vide: #8a6638; --etiquette: #f3e3c6;
   --e1: 4px; --e2: 8px; --e3: 12px; --e4: 16px; --e5: 24px;
   --cible: 48px; --rayon: 12px; --t-petit: 0.875rem;
   color-scheme: light;
 }
 :root[data-theme="sombre"] {
   --fond: #121316; --surface: #1c1e22; --texte: #e6e7ea; --texte2: #c3c6cc; --bord: #999fa8;
-  --accent: #a8c7fa; --sur-accent: #062e6f; --piste: #3a3e45; --t-autre: #c9d0da; --f-autre: #232830; --t-amazon: #ffc579; --f-amazon: #3a2708; --t-colissimo: #9cc5ff; --f-colissimo: #0f2745; --t-chronopost: #7fe3ea; --f-chronopost: #0b3033; --t-mondialrelay: #ffa3c2; --f-mondialrelay: #3f1024; --t-dpd: #ff9fad; --f-dpd: #420f18; --t-ups: #e8c3a0; --f-ups: #32210f; --t-fedex: #cdb0ff; --f-fedex: #2a1649; --t-dhl: #ffd75a; --f-dhl: #342800; --t-gls: #b5bfff; --f-gls: #181f47; --alerte: #f2b8b5; color-scheme: dark;
+  --accent: #a8c7fa; --sur-accent: #062e6f; --piste: #3a3e45; --t-autre: #d9c7a3; --f-autre: #423e38; --t-amazon: #ff9900; --f-amazon: #4b3311; --t-colissimo: #ed7b38; --f-colissimo: #462615; --t-chronopost: #1fa6e3; --f-chronopost: #0e3346; --t-mondialrelay: #cf6b90; --f-mondialrelay: #370e20; --t-dpd: #e96180; --f-dpd: #420e1d; --t-ups: #968985; --f-ups: #1a1516; --t-fedex: #9f80c1; --f-fedex: #201332; --t-dhl: #ffcc00; --f-dhl: #4b3f11; --t-gls: #7e88d6; --f-gls: #0f153b; --alerte: #f2b8b5; color-scheme: dark;
 }
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="clair"]) {
     --fond: #121316; --surface: #1c1e22; --texte: #e6e7ea; --texte2: #c3c6cc; --bord: #999fa8;
-    --accent: #a8c7fa; --sur-accent: #062e6f; --piste: #3a3e45; --t-autre: #c9d0da; --f-autre: #232830; --t-amazon: #ffc579; --f-amazon: #3a2708; --t-colissimo: #9cc5ff; --f-colissimo: #0f2745; --t-chronopost: #7fe3ea; --f-chronopost: #0b3033; --t-mondialrelay: #ffa3c2; --f-mondialrelay: #3f1024; --t-dpd: #ff9fad; --f-dpd: #420f18; --t-ups: #e8c3a0; --f-ups: #32210f; --t-fedex: #cdb0ff; --f-fedex: #2a1649; --t-dhl: #ffd75a; --f-dhl: #342800; --t-gls: #b5bfff; --f-gls: #181f47; --alerte: #f2b8b5; color-scheme: dark;
+    --accent: #a8c7fa; --sur-accent: #062e6f; --piste: #3a3e45; --t-autre: #d9c7a3; --f-autre: #423e38; --t-amazon: #ff9900; --f-amazon: #4b3311; --t-colissimo: #ed7b38; --f-colissimo: #462615; --t-chronopost: #1fa6e3; --f-chronopost: #0e3346; --t-mondialrelay: #cf6b90; --f-mondialrelay: #370e20; --t-dpd: #e96180; --f-dpd: #420e1d; --t-ups: #968985; --f-ups: #1a1516; --t-fedex: #9f80c1; --f-fedex: #201332; --t-dhl: #ffcc00; --f-dhl: #4b3f11; --t-gls: #7e88d6; --f-gls: #0f153b; --alerte: #f2b8b5; color-scheme: dark;
   }
 }
-[data-t="autre"] { --c: var(--t-autre); --f: var(--f-autre); }
-[data-t="amazon"] { --c: var(--t-amazon); --f: var(--f-amazon); }
-[data-t="colissimo"] { --c: var(--t-colissimo); --f: var(--f-colissimo); }
-[data-t="chronopost"] { --c: var(--t-chronopost); --f: var(--f-chronopost); }
-[data-t="mondialrelay"] { --c: var(--t-mondialrelay); --f: var(--f-mondialrelay); }
-[data-t="dpd"] { --c: var(--t-dpd); --f: var(--f-dpd); }
-[data-t="ups"] { --c: var(--t-ups); --f: var(--f-ups); }
-[data-t="fedex"] { --c: var(--t-fedex); --f: var(--f-fedex); }
-[data-t="dhl"] { --c: var(--t-dhl); --f: var(--f-dhl); }
-[data-t="gls"] { --c: var(--t-gls); --f: var(--f-gls); }
+[data-t="autre"] { --c: var(--t-autre); --f: var(--f-autre); --r: var(--r-autre); --r2: var(--r2-autre); }
+[data-t="amazon"] { --c: var(--t-amazon); --f: var(--f-amazon); --r: var(--r-amazon); --r2: var(--r2-amazon); }
+[data-t="colissimo"] { --c: var(--t-colissimo); --f: var(--f-colissimo); --r: var(--r-colissimo); --r2: var(--r2-colissimo); }
+[data-t="chronopost"] { --c: var(--t-chronopost); --f: var(--f-chronopost); --r: var(--r-chronopost); --r2: var(--r2-chronopost); }
+[data-t="mondialrelay"] { --c: var(--t-mondialrelay); --f: var(--f-mondialrelay); --r: var(--r-mondialrelay); --r2: var(--r2-mondialrelay); }
+[data-t="dpd"] { --c: var(--t-dpd); --f: var(--f-dpd); --r: var(--r-dpd); --r2: var(--r2-dpd); }
+[data-t="ups"] { --c: var(--t-ups); --f: var(--f-ups); --r: var(--r-ups); --r2: var(--r2-ups); }
+[data-t="fedex"] { --c: var(--t-fedex); --f: var(--f-fedex); --r: var(--r-fedex); --r2: var(--r2-fedex); }
+[data-t="dhl"] { --c: var(--t-dhl); --f: var(--f-dhl); --r: var(--r-dhl); --r2: var(--r2-dhl); }
+[data-t="gls"] { --c: var(--t-gls); --f: var(--f-gls); --r: var(--r-gls); --r2: var(--r2-gls); }
 * { box-sizing: border-box; }
 [hidden] { display: none !important; }
 body { margin: 0; background: var(--fond); color: var(--texte); font-family: system-ui, sans-serif; line-height: 1.4; }
@@ -140,7 +143,6 @@ video { display: block; width: 100%; max-height: 40vh; margin-bottom: var(--e2);
 .fond-glisse span { display: flex; flex-direction: column; align-items: center; gap: var(--e1); max-width: 6rem; text-align: center; }
 /* La carte reste au-dessus du texte, avec un fond opaque même en affichage liste. */
 .glisse.suit { z-index: 1; }
-.grille[data-affichage="liste"] .carte.suit { background: var(--fond); }
 [data-affichage="liste"] .fond-glisse { border-radius: 4px; }
 [data-affichage="liste"] .fond-glisse span { flex-direction: row; max-width: 11rem; text-align: left; }
 .choisie { outline: 3px solid var(--accent); }
@@ -188,11 +190,10 @@ dialog.feuille { width: min(100%, 560px); max-width: 100%; max-height: 92%; marg
 [data-affichage="petites"] .route { margin-top: var(--e3); }
 [data-affichage="petites"] .retrait { justify-self: start; }
 [data-affichage="liste"] { gap: var(--e1); }
-[data-affichage="liste"] .carte { background: none; border-radius: 0; border-bottom: 1px solid var(--piste); }
-[data-affichage="liste"] .dedans { display: flex; flex-wrap: wrap; align-items: center; gap: 0 var(--e3); padding: var(--e2) var(--cible) var(--e2) var(--e3); border-left: 6px solid var(--c); border-radius: 4px; }
+[data-affichage="liste"] .dedans { display: flex; flex-wrap: wrap; align-items: center; gap: 0 var(--e3); padding: var(--e2) var(--cible) var(--e2) var(--e3); }
 [data-affichage="liste"] .haut { flex: 1 1 50%; min-width: 0; padding-right: 0; }
 [data-affichage="liste"] .route { display: none; }
-[data-affichage="liste"] .tuile { width: 48px; height: 48px; border-radius: 14px; background: var(--f); }
+[data-affichage="liste"] .tuile { width: 48px; height: 48px; border-radius: 14px; }
 [data-affichage="liste"] .haut { align-items: center; }
 [data-affichage="liste"] .quand { margin: 0; font-size: 1rem; }
 [data-affichage="liste"] .retrait { margin-top: var(--e1); }
@@ -259,3 +260,22 @@ dialog.feuille { width: min(100%, 560px); max-width: 100%; max-height: 92%; marg
 .reglage .liste-choix { width: auto; max-width: 100%; margin: 0 0 0 auto; }
 .duo .liste-choix span, .liste-choix span { min-width: 0; }
 .choix .bouton[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: var(--sur-accent); }
+
+/* Cartes en carton, fermées par un ruban à la couleur du transporteur. */
+#liste .carte { background: var(--carton); border-radius: 6px; box-shadow: inset 0 -4px 0 var(--carton-vide); --c: var(--encre); --f: var(--carton); --texte: var(--encre); --texte2: var(--encre); color: var(--encre); }
+#liste .carte.livre { background: var(--carton-livre); --f: var(--carton-livre); --carton-vide: #6f6d69; --etiquette: #e8e6e2; }
+#liste .carte::before, #liste .carte::after { content: ''; position: absolute; top: 0; pointer-events: none; }
+#liste .carte::before { left: 0; right: 0; height: 14px; border-radius: 6px 6px 0 0; background: linear-gradient(var(--r) 0 70%, var(--r2) 70%); }
+#liste .carte::after { left: 50%; width: 34px; margin-left: -17px; height: 24px; background: var(--r); opacity: .85; }
+#liste .dedans { padding-top: var(--e5); }
+#liste .plus { top: var(--e4); }
+#liste .tuile { background: var(--etiquette); color: var(--encre); }
+#liste .route i { background: var(--carton-vide); }
+#liste .route .fait i { background: var(--encre); }
+#liste .fond-glisse, #liste .glisse .fond-glisse { border-radius: 6px; }
+.quand svg { width: .9em; height: .9em; fill: currentColor; margin-right: var(--e1); vertical-align: -.1em; }
+/* En liste, le ruban passe sur le côté : en haut il mangerait la ligne. */
+#liste [data-affichage="liste"] .carte::before { right: auto; bottom: 0; height: auto; width: 10px; border-radius: 6px 0 0 6px; background: linear-gradient(90deg, var(--r) 0 70%, var(--r2) 70%); }
+#liste [data-affichage="liste"] .carte::after { display: none; }
+#liste [data-affichage="liste"] .dedans { padding-top: var(--e2); padding-left: var(--e4); }
+#liste [data-affichage="liste"] .plus { top: 50%; }

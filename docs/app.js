@@ -3,7 +3,7 @@
   'use strict';
   var CLE = 'am31.colis', CLE_THEME = 'am31.theme', CLE_AFFICHAGE = 'am31.affichage';
   var AFFICHAGES = { grandes: ['Grandes cartes', 'view_agenda'], petites: ['Petites cartes', 'view_stream'], liste: ['Liste', 'view_list'], grille: ['Grille', 'grid_view'] };
-  var affichage = 'grandes', onglet = 'suivi';
+  var affichages = { encours: 'grandes', livres: 'grandes' }, onglet = 'suivi';
   var $ = function (s) { return document.querySelector(s); };
   var liste = [], enCours = null, illisible = false, vue = 'encours';
   // Tant que la lecture n'est pas finie, rien n'est écrit : on écraserait les colis par une liste vide.
@@ -497,7 +497,7 @@
   }
 
   function carte(c) {
-    var a = el('article', 'carte');
+    var a = el('article', 'carte' + (c.statut === 'livre' ? ' livre' : ''));
     a.dataset.t = c.transporteur;
     var ouvrir = el('button', 'ouvrir');
     ouvrir.type = 'button';
@@ -516,7 +516,9 @@
       haut.append(coche);
     }
     haut.append(tuile(c, !!selection), corps);
-    dedans.append(haut, el('span', 'quand', c.statut === 'livre' ? Colis.libelleLivraison(c, Date.now()) : Colis.quand(c, Date.now())), route(c));
+    var quand = el('span', 'quand', c.statut === 'livre' ? Colis.libelleLivraison(c, Date.now()) : Colis.quand(c, Date.now()));
+    if (c.statut === 'livre') quand.prepend(icone('check'));
+    dedans.append(haut, quand, route(c));
     var b = badgeRetrait(c);
     if (b) dedans.append(b);
     if (selection) {
@@ -555,7 +557,8 @@
     var filtres = { vue: vue, recherche: $('#recherche').value, categorie: $('#filtre').value, tri: $('#tri').value, transporteur: transporteurFiltre };
     var visibles = Colis.choisir(liste, filtres);
     var grille = el('div', 'grille');
-    grille.dataset.affichage = affichage;
+    montrerAffichage();
+    grille.dataset.affichage = affichages[ongletVue()];
     visibles.forEach(function (c) { grille.append(carte(c)); });
     zone.replaceChildren(grille);
     $('#resume').textContent = visibles.length
@@ -951,7 +954,9 @@
       if (cle === 'archiverApres' || cle === 'effacerApres') entretenir();
     });
   });
-  $('#r-affichage').addEventListener('change', function () { montrerAffichage(this.value); memoriserAffichage(); });
+  [['#r-affichage', 'encours'], ['#r-affichage-livres', 'livres']].forEach(function (p) {
+    $(p[0]).addEventListener('change', function () { choisirAffichage(p[1], this.value); });
+  });
 
   function appliquerTheme(t) {
     if (t === 'clair' || t === 'sombre') document.documentElement.dataset.theme = t;
@@ -1017,22 +1022,27 @@
   });
   $('#ajouter').addEventListener('click', function () { $('#colle').value = ''; dire('#erreur-ajout', ''); $('#ajout').showModal(); });
   $('#scanner-ajout').addEventListener('click', function () { fermer('#ajout'); ouvrirFiche(null); scanner(); });
-  function montrerAffichage(a) {
-    affichage = AFFICHAGES[a] ? a : 'grandes';
-    var b = $('#affichage');
-    b.replaceChildren(icone(AFFICHAGES[affichage][1]));
-    b.setAttribute('aria-label', 'Affichage : ' + AFFICHAGES[affichage][0].toLowerCase() + '. Changer');
-    $('#r-affichage').value = affichage;
-    etiqueter($('#r-affichage'));
+  // En cours et Livrés gardent chacun leur vue ; le bouton du haut change celle de l'onglet affiché.
+  function ongletVue() { return vue === 'livres' ? 'livres' : 'encours'; }
+  function cleAffichage(ou) { return ou === 'livres' ? CLE_AFFICHAGE + '.livres' : CLE_AFFICHAGE; }
+  function montrerAffichage() {
+    var a = affichages[ongletVue()], b = $('#affichage');
+    b.replaceChildren(icone(AFFICHAGES[a][1]));
+    b.setAttribute('aria-label', 'Affichage : ' + AFFICHAGES[a][0].toLowerCase() + '. Changer');
+    [['#r-affichage', 'encours'], ['#r-affichage-livres', 'livres']].forEach(function (p) {
+      $(p[0]).value = affichages[p[1]];
+      etiqueter($(p[0]));
+    });
   }
-  function memoriserAffichage() {
-    try { localStorage.setItem(CLE_AFFICHAGE, affichage); }
+  function choisirAffichage(ou, a) {
+    affichages[ou] = AFFICHAGES[a] ? a : 'grandes';
+    try { localStorage.setItem(cleAffichage(ou), affichages[ou]); }
     catch (e) { dire('#message', 'Affichage non mémorisé : le stockage est bloqué.', true); }
+    montrerAffichage();
   }
   $('#affichage').addEventListener('click', function () {
-    var cles = Object.keys(AFFICHAGES);
-    montrerAffichage(cles[(cles.indexOf(affichage) + 1) % cles.length]);
-    memoriserAffichage();
+    var cles = Object.keys(AFFICHAGES), ou = ongletVue();
+    choisirAffichage(ou, cles[(cles.indexOf(affichages[ou]) + 1) % cles.length]);
     afficher();
   });
   $('#ouvrir-recherche').addEventListener('click', function () {
@@ -1132,7 +1142,15 @@
   try { appliquerTheme(localStorage.getItem(CLE_THEME)); } catch (e) { appliquerTheme(''); }
   // Un autre onglet a modifié la liste : on relit pour ne pas l'écraser.
   if (canal) canal.onmessage = function () { charger().then(afficher); };
-  try { montrerAffichage(localStorage.getItem(CLE_AFFICHAGE)); } catch (e) { montrerAffichage(''); }
+  // Première fois après la séparation : les Livrés reprennent la vue déjà choisie, et la gardent ensuite pour eux.
+  try {
+    if (!localStorage.getItem(cleAffichage('livres'))) localStorage.setItem(cleAffichage('livres'), localStorage.getItem(CLE_AFFICHAGE) || 'grandes');
+    ['encours', 'livres'].forEach(function (ou) {
+      var a = localStorage.getItem(cleAffichage(ou));
+      affichages[ou] = AFFICHAGES[a] ? a : 'grandes';
+    });
+  } catch (e) { /* stockage bloqué : les vues par défaut, l'écriture le signalera */ }
+  montrerAffichage();
   charger().then(demarrer);
 
   function demarrer() {

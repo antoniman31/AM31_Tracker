@@ -353,3 +353,7 @@ Contrôle en échec chez GitHub (police plus large, « Médicaments » coupé) :
 ### Site : icône du Petit Vapoteur — 22/12/2026
 
 Cigarette électronique dessinée à la main (variante « stylo » choisie par Antoni), dérogation notée dans CLAUDE.md.
+
+### Site : cartes en carton et une vue par onglet — 22/12/2026
+
+Carton avec ruban et filet aux couleurs de marque du transporteur, carton gris et coche pour un colis livré. Les teintes d'écriture par transporteur sont dérivées de ces couleurs. Vue des cartes réglable séparément pour En cours et Livrés. Sources des couleurs : officielles pour Amazon et l'orange Colissimo, Pantone de la charte converti pour Mondial Relay, sites tiers pour le reste.

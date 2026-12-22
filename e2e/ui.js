@@ -197,6 +197,23 @@ async function parcours(navigateur, url, theme) {
   assert.strictEqual(await page.getAttribute('.grille', 'data-affichage'), 'petites');
   for (let i = 0; i < 3; i++) await page.click('#affichage');
 
+  // Chaque onglet garde sa vue : changer celle des Livrés ne touche pas à celle d'En cours.
+  await page.click('nav [data-vue=livres]');
+  await page.click('#affichage');
+  assert.match(await page.getAttribute('#affichage', 'aria-label'), /petites cartes/);
+  await page.click('nav [data-vue=encours]');
+  assert.match(await page.getAttribute('#affichage', 'aria-label'), /grandes cartes/);
+  await page.reload();
+  assert.deepStrictEqual(await page.evaluate(() => [document.querySelector('#r-affichage').value, document.querySelector('#r-affichage-livres').value]), ['grandes', 'petites']);
+  await page.click('nav [data-vue=livres]');
+  for (let i = 0; i < 3; i++) await page.click('#affichage');
+  await page.click('nav [data-vue=encours]');
+
+  // Des cartes en carton, avec un ruban à la couleur du transporteur.
+  const rubans = await page.locator('.carte').evaluateAll((l) => l.map((c) => getComputedStyle(c, '::before').backgroundImage));
+  assert.ok(rubans.every((r) => r.startsWith('linear-gradient')), 'ruban absent');
+  assert.strictEqual(new Set(rubans).size, 10, 'un ruban par transporteur');
+
   // Un nom trop long s'arrête à deux lignes avec « … », dans les quatre affichages.
   await ajouter(page, { nom: 'Un nom de produit vraiment interminable '.repeat(3) });
   for (let i = 0; i < 4; i++) {
@@ -532,6 +549,20 @@ async function parcours(navigateur, url, theme) {
   await groupe(page, '#logo');
   await page.dblclick('#logo');
   assert.strictEqual(await page.getAttribute('#logo', 'data-couleur'), 'origine');
+  await page.click('nav [data-vue=encours]');
+
+  // Un colis livré : carton gris et coche devant la date, ruban du transporteur conservé.
+  // Saisie directe : ajouter() exige la catégorie par défaut, changée plus haut par les réglages.
+  await page.click('#ajouter');
+  await page.click('#manuel');
+  await page.fill('#formulaire [name=nom]', 'Carton recu');
+  await onglet(page, 'statut');
+  await choisir(page, '#formulaire [name=statut]', 'livre');
+  await page.click('#formulaire [type=submit]');
+  await page.click('nav [data-vue=livres]');
+  const livre = await page.locator('.carte.livre', { hasText: 'Carton recu' }).evaluate((c) => [getComputedStyle(c).backgroundColor, !!c.querySelector('.quand svg'), getComputedStyle(c, '::before').backgroundImage.startsWith('linear-gradient')]);
+  assert.deepStrictEqual(livre, ['rgb(184, 182, 178)', true, true]);
+  await controler(page, `${theme}, carton livré`);
   await page.click('nav [data-vue=encours]');
 
   await page.setViewportSize({ width: 195, height: 422 });
