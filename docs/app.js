@@ -6,6 +6,9 @@
   var affichage = 'grandes', onglet = 'suivi';
   var $ = function (s) { return document.querySelector(s); };
   var liste = [], enCours = null, illisible = false, vue = 'encours';
+  // Tant que la lecture n'est pas finie, rien n'est écrit : on écraserait les colis par une liste vide.
+  var pret = false, brut = null;
+  var canal = window.BroadcastChannel ? new BroadcastChannel('am31-colis') : null;
   var transporteurFiltre = '', selection = null, avantAnnulation = [];
   var CLE_EXPORT = 'am31.export';
   var transporteurChoisi = false, flux = null;
@@ -35,29 +38,54 @@
     m.classList.toggle('alerte', !!alerte);
   }
 
-  function charger() {
+  // Les colis enregistrés par les versions précédentes sont dans localStorage : ils sont copiés,
+  // relus, et seulement alors effacés de là-bas.
+  async function transferer() {
+    var ancien = localStorage.getItem(CLE);
+    if (ancien === null) return;
+    var texte = brut === null ? ancien : Colis.ecrire(Colis.fusionner(Colis.lire(brut), ancien));
+    Colis.lire(texte);
+    await Stockage.ecrire(texte);
+    if (await Stockage.lire() !== texte) throw new Error('relecture différente');
+    localStorage.removeItem(CLE);
+    brut = texte;
+  }
+
+  async function charger() {
     try {
-      liste = Colis.lire(localStorage.getItem(CLE));
+      brut = await Stockage.lire();
+      await transferer();
+      liste = Colis.lire(brut);
       illisible = false;
     } catch (e) {
       illisible = true;
-      dire('#message', 'Les colis enregistrés sont illisibles : rien ne sera écrasé. Importe une sauvegarde dans Réglages.', true);
+      dire('#message', 'Les colis enregistrés sont illisibles ou le stockage est bloqué : rien ne sera écrasé. Exporte, puis importe une sauvegarde dans Réglages.', true);
     }
+    pret = true;
   }
 
-  // Renvoie false si l'écriture échoue : l'appelant laisse alors le formulaire ouvert.
+  // La liste change à l'écran tout de suite ; la promesse rend false si l'écriture échoue, et l'écran revient en arrière.
   function enregistrer(nouvelle) {
-    try {
-      localStorage.setItem(CLE, Colis.ecrire(nouvelle));
-    } catch (e) {
-      dire('#message', 'Enregistrement impossible (stockage plein ou bloqué). Libère de la place ou quitte la navigation privée.', true);
-      return false;
+    if (!pret) {
+      dire('#message', 'Lecture des colis en cours. Recommence dans un instant.', true);
+      return Promise.resolve(false);
     }
+    var precedente = liste, texte = Colis.ecrire(nouvelle), etaitIllisible = illisible;
     liste = nouvelle;
     illisible = false;
     dire('#message', '');
     afficher();
-    return true;
+    return Stockage.ecrire(texte).then(function () {
+      brut = texte;
+      // Ancienne copie illisible : l'utilisateur vient de la remplacer.
+      if (etaitIllisible) localStorage.removeItem(CLE);
+      if (canal) canal.postMessage('change');
+      return true;
+    }).catch(function () {
+      if (liste === nouvelle) { liste = precedente; illisible = etaitIllisible; afficher(); }
+      dire('#message', 'Enregistrement impossible (stockage plein ou bloqué). Libère de la place ou quitte la navigation privée.', true);
+      return false;
+    });
   }
 
   function remplacer(c) {
@@ -164,11 +192,13 @@
   function appliquer(colis, transformer, verbe) {
     var ids = new Set(colis.map(function (c) { return c.id; }));
     var nouvelle = liste.map(function (c) { return ids.has(c.id) ? (transformer ? transformer(c) : null) : c; }).filter(Boolean);
-    if (!enregistrer(nouvelle)) return false;
+    var ecriture = enregistrer(nouvelle);
+    if (!pret) return ecriture;
     avantAnnulation = colis;
     $('#annulation-texte').textContent = (colis.length === 1 ? '« ' + colis[0].nom + ' » ' + verbe : colis.length + ' colis ' + verbe + 's') + '.';
     $('#annulation').hidden = false;
-    return true;
+    ecriture.then(function (ok) { if (!ok) $('#annulation').hidden = true; });
+    return ecriture;
   }
 
   function basculer(id) {
@@ -202,7 +232,7 @@
 
   function exporter() {
     // Si le stockage est illisible, on exporte le texte brut pour pouvoir le réparer.
-    fichier('am31-colis.json', 'application/json', illisible ? localStorage.getItem(CLE) : Colis.ecrire(liste));
+    fichier('am31-colis.json', 'application/json', illisible ? localStorage.getItem(CLE) || brut : Colis.ecrire(liste));
     try { localStorage.setItem(CLE_EXPORT, String(Date.now())); }
     catch (e) { dire('#message', 'Date d\'export non mémorisée : le stockage est bloqué.', true); }
     afficher();
@@ -332,7 +362,8 @@
       anciens.delete(c.id);
       return ancien || c;
     }).concat(Array.from(anciens.values()));
-    if (enregistrer(nouvelle)) { avantAnnulation = []; $('#annulation').hidden = true; }
+    enregistrer(nouvelle);
+    if (pret) { avantAnnulation = []; $('#annulation').hidden = true; }
   });
 
   function actions(c) {
@@ -405,7 +436,7 @@
     s.id = 'detail-statut';
     options(s, Colis.STATUTS, function (v) { return v; });
     s.value = c.statut;
-    s.addEventListener('change', function () { if (!changer(c, { statut: s.value })) s.value = c.statut; });
+    s.addEventListener('change', function () { changer(c, { statut: s.value }); });
     lab.append(s);
     p.push(lab);
     var barre = el('div', 'barre boutons');
@@ -570,8 +601,9 @@
     if (illisible) return dire('#message', 'Données illisibles : importe d\'abord une sauvegarde dans Réglages.', true);
     var ancien = liste.find(function (c) { return c.commande === mail.commande; });
     var c = Colis.appliquerMail(ancien || null, mail, Date.now(), crypto.randomUUID());
-    var ok = enregistrer(ancien ? liste.map(function (x) { return x.id === c.id ? c : x; }) : liste.concat(c));
-    if (!ok) return;
+    // En cas d'échec, enregistrer() remplace ce message par l'erreur et retire le colis.
+    enregistrer(ancien ? liste.map(function (x) { return x.id === c.id ? c : x; }) : liste.concat(c));
+    if (!pret) return;
     dire('#message', (ancien ? 'Mis à jour : ' : 'Ajouté : ') + c.nom + ', ' + Colis.STATUTS[c.statut].toLowerCase() + '.');
     ouvrirDetail(c.id);
   }
@@ -600,8 +632,15 @@
       dire('#erreur-fiche', e.message, true);
       return;
     }
-    if (enregistrer(nouvelle)) $('#fiche').close();
-    else dire('#erreur-fiche', 'Enregistrement impossible. Libère de la place ou quitte la navigation privée.', true);
+    var saisi = enregistrer(nouvelle);
+    if (!pret) return dire('#erreur-fiche', 'Lecture des colis en cours. Recommence dans un instant.', true);
+    $('#fiche').close();
+    // En cas d'échec, la fiche se rouvre avec la saisie intacte.
+    saisi.then(function (ok) {
+      if (ok || $('#fiche').open) return;
+      $('#fiche').showModal();
+      dire('#erreur-fiche', 'Enregistrement impossible. Libère de la place ou quitte la navigation privée.', true);
+    });
   });
 
   function appliquerTheme(t) {
@@ -725,7 +764,8 @@
       $(a[0]).addEventListener('click', function () {
         var choisis = liste.filter(function (c) { return selection.has(c.id); });
         if (!choisis.length) return dire('#message', 'Aucun colis coché. Touche les cartes à traiter.', true);
-        if (appliquer(choisis, a[1], a[2])) selectionner(null);
+        appliquer(choisis, a[1], a[2]);
+        if (pret) selectionner(null);
       });
     });
   $('#importer').addEventListener('click', function () { $('#fichier').click(); });
@@ -736,27 +776,31 @@
     f.text().then(function (t) {
       var fusion = Colis.fusionner(liste, t);
       if (illisible && !confirm('Les données actuelles sont illisibles et seront remplacées. Les as-tu exportées ?')) return;
-      if (enregistrer(fusion)) dire('#message-reglages', 'Import terminé : ' + fusion.length + ' colis.');
-      else dire('#message-reglages', 'Import non enregistré : stockage plein ou bloqué.', true);
+      return enregistrer(fusion).then(function (ok) {
+        if (ok) dire('#message-reglages', 'Import terminé : ' + fusion.length + ' colis.');
+        else dire('#message-reglages', 'Import non enregistré : stockage plein ou bloqué.', true);
+      });
     }).catch(function (e) { dire('#message-reglages', e.message, true); });
   });
 
   try { appliquerTheme(localStorage.getItem(CLE_THEME)); } catch (e) { appliquerTheme(''); }
   // Un autre onglet a modifié la liste : on relit pour ne pas l'écraser.
-  window.addEventListener('storage', function () { charger(); afficher(); });
+  if (canal) canal.onmessage = function () { charger().then(afficher); };
   try { montrerAffichage(localStorage.getItem(CLE_AFFICHAGE)); } catch (e) { montrerAffichage(''); }
-  charger();
-  afficher();
+  charger().then(demarrer);
 
-  // « Partager vers AM31 » depuis une autre appli (manifeste share_target) : l'adresse est nettoyée ensuite.
-  var partage = new URLSearchParams(location.search);
-  var recu = [partage.get('texte'), partage.get('lien')].filter(Boolean).join(' ');
-  if (partage.has('ajouter')) {
-    history.replaceState(null, '', location.pathname);
-    $('#ajout').showModal();
-  } else if (recu || partage.get('titre')) {
-    history.replaceState(null, '', location.pathname);
-    depuisTexte(recu, partage.get('titre'));
+  function demarrer() {
+    afficher();
+    // « Partager vers AM31 » depuis une autre appli (manifeste share_target) : l'adresse est nettoyée ensuite.
+    var partage = new URLSearchParams(location.search);
+    var recu = [partage.get('texte'), partage.get('lien')].filter(Boolean).join(' ');
+    if (partage.has('ajouter')) {
+      history.replaceState(null, '', location.pathname);
+      $('#ajout').showModal();
+    } else if (recu || partage.get('titre')) {
+      history.replaceState(null, '', location.pathname);
+      depuisTexte(recu, partage.get('titre'));
+    }
   }
 
   if ('serviceWorker' in navigator) {

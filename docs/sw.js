@@ -1,6 +1,6 @@
 // Réseau d'abord : une mise à jour publiée s'applique dès qu'on est en ligne ; le cache ne sert que hors ligne.
-var CACHE = 'am31-v1';
-var FICHIERS = ['./', 'index.html', 'style.css', 'version.js', 'icones.js', 'colis.js', 'mail/dates.js', 'mail/parsers/amazon.js', 'app.js',
+var CACHE = 'am31-v2';
+var FICHIERS = ['./', 'index.html', 'style.css', 'version.js', 'icones.js', 'colis.js', 'mail/dates.js', 'mail/parsers/amazon.js', 'stockage.js', 'app.js',
   'manifest.webmanifest', 'logo/am31-masque-contour.png', 'logo/am31-masque-remplissage.png', 'logo/am31-masque-reflets.png',
   'icone-192.png', 'icone-512.png', 'icone-maskable-512.png'];
 
@@ -25,12 +25,16 @@ self.addEventListener('fetch', function (e) {
     e.respondWith(caches.match('index.html').then(function (r) { return r || Response.error(); }));
     return;
   }
-  e.respondWith(fetch(e.request).then(function (r) {
-    if (r.ok) {
-      var copie = r.clone();
-      e.waitUntil(caches.open(CACHE).then(function (c) { return c.put(e.request, copie); }));
-    }
-    return r;
+  // « no-cache » oblige à redemander au serveur : sans lui, le navigateur ressert 10 minutes les anciens
+  // fichiers et mélange deux versions de l'appli.
+  e.respondWith(fetch(e.request.url, { cache: 'no-cache' }).then(function (r) {
+    if (!r.ok) return r;
+    var copie = r.clone();
+    e.waitUntil(caches.open(CACHE).then(function (c) { return c.put(e.request, copie); }));
+    // La page garderait sinon le fichier en mémoire pendant les 10 minutes annoncées par le serveur.
+    var entetes = new Headers(r.headers);
+    entetes.set('cache-control', 'no-cache');
+    return new Response(r.body, { status: r.status, statusText: r.statusText, headers: entetes });
   }).catch(function () {
     return caches.match(e.request, { ignoreSearch: true }).then(function (r) { return r || Response.error(); });
   }));

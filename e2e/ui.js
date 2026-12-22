@@ -8,12 +8,15 @@ const { chromium } = require('playwright');
 const RACINE = path.join(__dirname, '..', 'docs');
 const TYPES = { '.js': 'text/javascript', '.css': 'text/css', '.html': 'text/html', '.png': 'image/png', '.webmanifest': 'application/manifest+json' };
 
+// Contenu remplacé à la volée, pour simuler une publication ; le cache HTTP de 10 minutes imite GitHub Pages.
+const remplaces = {};
 const servir = () => new Promise((ok) => {
   const s = http.createServer((q, r) => {
     let p = decodeURIComponent(q.url.split('?')[0]);
     if (p.endsWith('/')) p += 'index.html';
     try {
-      const d = fs.readFileSync(path.join(RACINE, path.normalize(p)));
+      const d = remplaces[p] || fs.readFileSync(path.join(RACINE, path.normalize(p)));
+      r.setHeader('cache-control', 'max-age=600');
       r.setHeader('content-type', TYPES[path.extname(p)] || 'application/octet-stream');
       r.end(d);
     } catch { r.statusCode = 404; r.end(); }
@@ -241,12 +244,43 @@ async function parcours(navigateur, url, theme) {
   await contexte.close();
 }
 
+// Les autres applis de la même adresse partagent localStorage : plein, il ne doit plus bloquer les colis.
+async function stockagePlein(navigateur, url) {
+  const contexte = await navigateur.newContext({ serviceWorkers: 'block' });
+  const page = await contexte.newPage();
+  await page.goto(url);
+  await page.evaluate(() => {
+    localStorage.setItem('am31.colis', JSON.stringify({ version: 1, colis: [{ id: 'vieux', nom: 'Ancien colis', creeLe: 1, majLe: 1, historique: [] }] }));
+    let bloc = 'x'.repeat(1 << 20), i = 0;
+    while (bloc.length) {
+      try { localStorage.setItem(`gl_${i++}`, bloc); } catch { bloc = bloc.slice(0, bloc.length >> 1); }
+    }
+  });
+  await page.reload();
+  await page.locator('.carte', { hasText: 'Ancien colis' }).waitFor();
+  assert.strictEqual(await page.evaluate(() => localStorage.getItem('am31.colis')), null, 'les anciens colis sont transférés puis libérés');
+  await page.evaluate(() => { try { localStorage.setItem('gl_reste', 'x'.repeat(1 << 16)); } catch { /* plein */ } });
+  const gros = Array.from({ length: 2000 }, (_, i) => ({ id: `g${i}`, nom: `Colis ${i}`, note: 'n'.repeat(400), creeLe: 2, majLe: 2, historique: [] }));
+  await page.click('#ouvrir-reglages');
+  await page.setInputFiles('#fichier', { name: 'gros.json', mimeType: 'application/json', buffer: Buffer.from(JSON.stringify({ version: 1, colis: gros })) });
+  await page.waitForFunction(() => document.querySelector('#message-reglages').textContent);
+  assert.match(await page.textContent('#message-reglages'), /Import terminé : 2001/);
+  await page.reload();
+  await page.waitForFunction(() => document.querySelectorAll('.carte').length === 2001);
+  await contexte.close();
+}
+
 async function horsLigne(navigateur, serveur, url) {
   const page = await (await navigateur.newContext()).newPage();
   await page.goto(url);
   await page.evaluate(() => navigator.serviceWorker.ready.then(() => true));
   const { installabilityErrors } = await (await page.context().newCDPSession(page)).send('Page.getInstallabilityErrors');
   assert.deepStrictEqual(installabilityErrors, []);
+  // Une nouvelle version publiée se voit au rechargement suivant, malgré le cache HTTP.
+  await page.reload();
+  remplaces['/version.js'] = "window.VERSION = { commit: 'nouveau', date: 'x' };";
+  await page.reload();
+  assert.match(await page.textContent('#version'), /nouveau/, 'fichier périmé servi après une publication');
   serveur.close();
   serveur.closeAllConnections();
   // Un partage est servi par le cache : le texte partagé ne quitte pas le téléphone.
@@ -264,6 +298,7 @@ async function horsLigne(navigateur, serveur, url) {
   const navigateur = await chromium.launch();
   try {
     for (const theme of ['light', 'dark']) await parcours(navigateur, url, theme);
+    await stockagePlein(navigateur, url);
     await horsLigne(navigateur, serveur, url);
     console.log('Contrôles navigateur : tout est passé.');
   } catch (e) {

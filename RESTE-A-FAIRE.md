@@ -10,6 +10,8 @@
 - Antoni : copier un vrai mail Amazon depuis Gmail sur le S26 et le coller ; dire ce qui est mal lu. Non vérifié : ce que Gmail laisse copier ou partager. Limite : une commande en plusieurs colis suit le mail le plus avancé.
 - À vérifier sur le S26 : glissement des cartes (sans gêner le défilement ni le retour Android), alarme du rappel de retrait dans l'agenda, raccourci par appui long sur l'icône (réinstaller l'appli).
 - À vérifier sur le S26 : les quatre affichages avec de vrais noms longs, la fiche à onglets.
+- À vérifier sur le S26 : les colis saisis avant sont toujours là, et l'import des 824 colis passe.
+- Thème, affichage et date d'export restent dans localStorage, partagé avec game-library : si la réserve est saturée, ils peuvent ne pas être mémorisés.
 - Demande le script Google : suivi automatique et historique des transporteurs, notifications, synchro PC / téléphone, import des commandes.
 - Impossible en PWA : widget d'écran d'accueil, montre. Carte écartée (positions et fonds de carte d'un tiers).
 - À vérifier sur le S26 : « Partager vers AM31 » (réinstaller l'appli), appui long, fichier agenda, partage, photo, coller depuis le presse-papiers.

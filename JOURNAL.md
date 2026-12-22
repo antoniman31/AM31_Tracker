@@ -231,3 +231,7 @@ Choisis par Antoni sur maquette, codés d'un bloc à sa demande. Tests de logiqu
 ### Site : quatre affichages et fiche à onglets — 22/12/2026
 
 Choix d'Antoni sur maquettes : les quatre affichages, et la fiche « A + B » (en-tête coloré, onglets). Les actions secondaires de la fiche passent dans le menu ; l'historique devient la liste des quatre étapes (les contrôles navigateur suivent ce changement). La première carte n'est plus mise en avant.
+
+### Site : colis dans IndexedDB et fin des versions mélangées — 22/12/2026
+
+Sur le S26, l'import de 824 colis échouait (« stockage plein ») et deux versions se mélangeaient. Cause supposée du premier : localStorage partagé avec game-library sur la même adresse. Colis passés dans IndexedDB avec transfert vérifié des anciens ; le service worker redemande chaque fichier au serveur. Deux contrôles navigateur ajoutés et vus échouer avant correction.
