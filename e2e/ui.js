@@ -221,6 +221,18 @@ async function parcours(navigateur, url, theme) {
   assert.strictEqual(await page.locator('#liste .titre img').count(), 0, 'le texte saisi ne doit pas devenir du HTML');
   await controler(page, `${theme}, liste`);
 
+  // Feuille ouverte : la liste derrière ne défile pas.
+  await page.evaluate(() => scrollTo(0, 0));
+  await page.click('#ajouter');
+  await page.mouse.move(195, 60);
+  await page.mouse.wheel(0, 600);
+  await page.waitForTimeout(400);
+  assert.strictEqual(await page.evaluate(() => scrollY), 0, 'la page a défilé derrière la feuille');
+  await page.click('#ajout .croix');
+  await page.mouse.wheel(0, 600);
+  await page.waitForFunction(() => scrollY > 0, null, { timeout: 2000 });
+  await page.evaluate(() => scrollTo(0, 0));
+
   // Photo : réduite sur place et affichée sans requête extérieure.
   await page.locator('.plus').first().click();
   await controler(page, `${theme}, menu`);

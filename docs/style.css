@@ -315,3 +315,6 @@ dialog.feuille.a-pied .caisse { padding-bottom: 0; }
 /* Le logo garde la couleur de l'appli : un fond sombre derrière lui seul pour qu'il se voie sur le carton. */
 dialog.feuille .apropos .am31 { background: var(--encre); border-radius: var(--rayon); }
 dialog.feuille .apropos { margin-bottom: var(--e3); }
+/* Feuille ou fiche ouverte : ce qui est derrière ne bouge pas. */
+:root:has(dialog[open]) { overflow: hidden; }
+dialog { overscroll-behavior: contain; }

@@ -369,3 +369,5 @@ Les Réglages sont sept tuiles en carton sans ruban, chacune ouvre sa fiche par 
 ### Site : feuilles du bas entières en carton, onglets en bas, fermeture au toucher dehors — 22/12/2026
 
 La hauteur suit le contenu. La croix, « Annuler », le retour du téléphone et le toucher en dehors ferment ; une saisie modifiée demande confirmation. La fiche d'un colis a aussi ses onglets en bas.
+
+### Site : plus de défilement derrière une feuille ouverte — 22/12/2026
