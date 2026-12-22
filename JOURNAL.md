@@ -203,3 +203,7 @@ Demandé par Antoni avant le premier passage réel, donc avant l'ordre prévu de
 ### Site installable et hors ligne — 22/12/2026
 
 Icône choisie par Antoni : « colis » (blanc sur bleu). Manifeste, service worker réseau d'abord avec repli sur le cache. Vu dans Chromium : aucune erreur d'installabilité, rechargement et ajout d'un colis avec le serveur coupé. Non vérifié sur le S26.
+
+### Site : compte à rebours, scan, archive — 22/12/2026
+
+Après comparaison (descriptions de Deliveries, AfterShip, PackageMate ; écrans non vus), Antoni choisit la liste en compte à rebours, le transporteur deviné, l'archive des livrés et le scan de code-barres (`BarcodeDetector` du navigateur, aucune bibliothèque). Vu dans Chromium avec caméra factice et lecteur simulé : la lecture réelle n'est pas vérifiée.

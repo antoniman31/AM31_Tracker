@@ -2,6 +2,7 @@
 
 ## Site (demandé le 22/12/2026)
 - Antoni : essayer sur le S26 (ajout, statut, suppression, export/import, liens « Suivre » par transporteur, non vérifiés).
+- Antoni : sur le S26, scanner une vraie étiquette (câblage testé avec un lecteur simulé seulement) et vérifier le transporteur proposé.
 - Antoni : sur le S26, installer l'appli depuis Chrome, puis la rouvrir en mode avion.
 - Mise à jour automatique du suivi (demandée par Antoni) : impossible depuis le téléphone seul (clé La Poste secrète, statuts Amazon par mail). Passe par le script Google (lots 1 et 4), puis synchro du site avec la Sheet.
 

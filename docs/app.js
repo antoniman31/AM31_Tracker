@@ -3,7 +3,8 @@
   'use strict';
   var CLE = 'am31.colis', CLE_THEME = 'am31.theme';
   var $ = function (s) { return document.querySelector(s); };
-  var liste = [], enCours = null, illisible = false;
+  var liste = [], enCours = null, illisible = false, ouverts = new Set(), archiveOuverte = false;
+  var transporteurChoisi = false, flux = null;
 
   function icone(nom) {
     var ns = 'http://www.w3.org/2000/svg';
@@ -73,11 +74,30 @@
 
   function carte(c) {
     var a = el('article', 'carte');
-    a.append(el('div', 'titre', c.nom));
-    var infos = [Colis.TRANSPORTEURS[c.transporteur].nom, c.numero].filter(Boolean).join(' · ');
-    a.append(el('p', 'sous', infos));
+    var tete = el('button', 'tete');
+    tete.type = 'button';
+    var r = Colis.compteARebours(c, Date.now());
+    var cpt = el('span', 'compte' + (r.unite === 'j de retard' ? ' retard' : ''));
+    cpt.append(el('strong', '', r.valeur), el('span', '', r.unite));
+    var texte = el('span', 'corps');
+    var transporteur = Colis.TRANSPORTEURS[c.transporteur].nom;
+    texte.append(el('span', 'titre', c.nom), el('span', 'sous', transporteur + ', ' + Colis.STATUTS[c.statut].toLowerCase()));
+    tete.append(cpt, texte);
+
+    var detail = el('div', 'detail');
+    detail.id = 'd-' + c.id;
+    detail.hidden = !ouverts.has(c.id);
+    tete.setAttribute('aria-expanded', String(!detail.hidden));
+    tete.setAttribute('aria-controls', detail.id);
+    tete.addEventListener('click', function () {
+      detail.hidden = !detail.hidden;
+      tete.setAttribute('aria-expanded', String(!detail.hidden));
+      if (detail.hidden) ouverts.delete(c.id); else ouverts.add(c.id);
+    });
+    a.append(tete, detail);
+    if (c.numero) detail.append(el('p', 'sous', 'N° ' + c.numero));
     var prevue = Colis.libellePrevue(c.prevue, Date.now());
-    if (prevue && c.statut !== 'livre') a.append(el('p', 'sous', 'Livraison prévue : ' + prevue));
+    if (prevue && c.statut !== 'livre') detail.append(el('p', 'sous', 'Livraison prévue : ' + prevue));
 
     var lab = el('label', '', 'Statut');
     var s = el('select');
@@ -88,7 +108,7 @@
       if (!remplacer(Colis.modifierColis(c, Object.assign({}, c, { statut: s.value }), Date.now()))) s.value = c.statut;
     });
     lab.append(s);
-    a.append(lab);
+    detail.append(lab);
 
     var barre = el('div', 'barre');
     var lien = Colis.lienSuivi(c);
@@ -105,7 +125,7 @@
           enregistrer(liste.filter(function (x) { return x.id !== c.id; }));
         }
       }));
-    a.append(barre);
+    detail.append(barre);
     return a;
   }
 
@@ -113,8 +133,17 @@
     var zone = $('#liste');
     zone.replaceChildren();
     Colis.grouper(liste).forEach(function (g) {
-      zone.append(el('h2', '', g.titre));
-      g.colis.forEach(function (c) { zone.append(carte(c)); });
+      var cible = zone;
+      if (g.titre === 'Livrés') {
+        cible = el('details');
+        cible.open = archiveOuverte;
+        cible.addEventListener('toggle', function () { archiveOuverte = this.open; });
+        cible.append(el('summary', '', 'Archive des livrés (' + g.colis.length + ')'));
+        zone.append(cible);
+      } else {
+        zone.append(el('h2', '', g.titre));
+      }
+      g.colis.forEach(function (c) { cible.append(carte(c)); });
     });
     if (!liste.length && !illisible) zone.append(el('p', 'sous', 'Aucun colis. Appuie sur « Ajouter un colis ».'));
   }
@@ -124,6 +153,8 @@
     enCours = c;
     form.reset();
     dire('#erreur-fiche', '');
+    // En modification, le transporteur déjà enregistré ne doit pas être remplacé par une supposition.
+    transporteurChoisi = !!c && c.transporteur !== 'autre';
     $('#fiche-titre').textContent = c ? 'Modifier le colis' : 'Ajouter un colis';
     $('#champ-statut').hidden = !c;
     if (c) ['nom', 'numero', 'transporteur', 'prevue', 'statut'].forEach(function (k) { form.elements[k].value = c[k]; });
@@ -152,6 +183,52 @@
     else delete document.documentElement.dataset.theme;
     $('#theme').value = document.documentElement.dataset.theme || '';
   }
+
+  function proposerTransporteur() {
+    if (!transporteurChoisi) form.elements.transporteur.value = Colis.devinerTransporteur(form.elements.numero.value) || 'autre';
+  }
+  form.elements.numero.addEventListener('input', proposerTransporteur);
+  form.elements.transporteur.addEventListener('change', function () { transporteurChoisi = true; });
+
+  function arreterScan() {
+    if (flux) flux.getTracks().forEach(function (t) { t.stop(); });
+    flux = null;
+    $('#video').srcObject = null;
+    $('#camera').hidden = true;
+  }
+
+  // Lecteur intégré au navigateur : aucune bibliothèque ; le bouton reste caché s'il n'existe pas.
+  async function scanner() {
+    dire('#erreur-fiche', '');
+    try {
+      var detecteur = new BarcodeDetector();
+      flux = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' } });
+      // La fiche a pu être fermée pendant la demande d'autorisation.
+      if (!$('#fiche').open) return arreterScan();
+      var video = $('#video');
+      video.srcObject = flux;
+      $('#camera').hidden = false;
+      await video.play();
+      while (flux) {
+        var codes = await detecteur.detect(video);
+        if (codes.length && flux) {
+          form.elements.numero.value = codes[0].rawValue;
+          proposerTransporteur();
+          arreterScan();
+        } else {
+          await new Promise(function (ok) { setTimeout(ok, 250); });
+        }
+      }
+    } catch (e) {
+      if (!flux && e.name === 'AbortError') return;
+      arreterScan();
+      dire('#erreur-fiche', 'Scan impossible. Autorise l\'appareil photo pour ce site, ou saisis le numéro.', true);
+    }
+  }
+  $('#scanner').hidden = !('BarcodeDetector' in window && navigator.mediaDevices);
+  $('#scanner').addEventListener('click', scanner);
+  $('#arreter-scan').addEventListener('click', arreterScan);
+  $('#fiche').addEventListener('close', arreterScan);
 
   options(form.elements.transporteur, Colis.TRANSPORTEURS, function (v) { return v.nom; });
   options(form.elements.statut, Colis.STATUTS, function (v) { return v; });

@@ -71,3 +71,30 @@ test('À propos : mention exacte et version non vide', () => {
   vm.runInNewContext(lis('version.js'), g);
   assert.ok(g.window.VERSION.commit && g.window.VERSION.date);
 });
+
+test('compte à rebours : jours de Paris, retard, date inconnue', () => {
+  const soir = Date.UTC(2027, 2, 28, 23, 30); // 29/03 à Paris
+  const j = (prevue, statut) => C.compteARebours({ prevue, statut: statut || 'expedie' }, soir);
+  assert.deepStrictEqual(j('2027-03-31'), { valeur: '2', unite: 'jours' });
+  assert.deepStrictEqual(j('2027-03-30'), { valeur: '1', unite: 'jour' });
+  assert.deepStrictEqual(j('2027-03-29'), { valeur: '0', unite: 'auj.' });
+  assert.deepStrictEqual(j('2027-03-27'), { valeur: '2', unite: 'j de retard' });
+  assert.deepStrictEqual(j(''), { valeur: '?', unite: 'date' });
+  assert.deepStrictEqual(j('2027-03-27', 'livre'), { valeur: 'OK', unite: 'livré' });
+});
+
+test('en route : la livraison la plus proche d\'abord, les sans date à la fin', () => {
+  const l = [['a', ''], ['b', '2026-12-30'], ['c', '2026-12-23']].map(([id, prevue]) => C.creerColis(saisie({ statut: 'expedie', prevue }), MAINTENANT, id));
+  assert.deepStrictEqual(C.grouper(l)[0].colis.map((c) => c.id), ['c', 'b', 'a']);
+});
+
+test('transporteur deviné seulement sur un format connu', () => {
+  const d = C.devinerTransporteur;
+  assert.strictEqual(d('1Z 999 AA1 01 2345 6784'), 'ups');
+  assert.strictEqual(d('xn000000000jb'), 'chronopost');
+  assert.strictEqual(d('6Y00000000000'), 'colissimo');
+  assert.strictEqual(d('CB000000000FR'), 'colissimo');
+  assert.strictEqual(d('000000000000'), 'fedex');
+  assert.strictEqual(d('00000000'), 'mondialrelay');
+  assert.strictEqual(d('abc'), null);
+});

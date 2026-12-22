@@ -65,7 +65,10 @@
   function grouper(liste) {
     return GROUPES.map(function (g) {
       var colis = liste.filter(function (c) { return g.statuts.indexOf(c.statut) >= 0; })
-        .sort(function (a, b) { return g.statuts.indexOf(a.statut) - g.statuts.indexOf(b.statut) || b.majLe - a.majLe; });
+        .sort(function (a, b) {
+          return (a.prevue || '9999').localeCompare(b.prevue || '9999') ||
+            g.statuts.indexOf(a.statut) - g.statuts.indexOf(b.statut) || b.majLe - a.majLe;
+        });
       return { titre: g.titre, colis: colis };
     }).filter(function (g) { return g.colis.length; });
   }
@@ -98,10 +101,33 @@
 
   var JOUR_PARIS = new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Paris', year: 'numeric', month: '2-digit', day: '2-digit' });
 
+  function ecartJours_(prevue, maintenant) {
+    return Math.round((Date.parse(prevue) - Date.parse(JOUR_PARIS.format(maintenant))) / 86400000);
+  }
+
+  function compteARebours(colis, maintenant) {
+    if (colis.statut === 'livre') return { valeur: 'OK', unite: 'livré' };
+    if (!colis.prevue) return { valeur: '?', unite: 'date' };
+    var n = ecartJours_(colis.prevue, maintenant);
+    if (n < 0) return { valeur: String(-n), unite: 'j de retard' };
+    return { valeur: String(n), unite: n === 0 ? 'auj.' : n === 1 ? 'jour' : 'jours' };
+  }
+
+  // Formats vus dans les mails d'Antoni ou publics (UPS, La Poste) : une proposition, toujours corrigeable.
+  var FORMATS = [
+    [/^1Z[0-9A-Z]{16}$/, 'ups'], [/^XN\d{9}JB$/, 'chronopost'], [/^[68][A-Z]\d{11}$/, 'colissimo'],
+    [/^[A-Z]{2}\d{9}FR$/, 'colissimo'], [/^\d{12}$/, 'fedex'], [/^\d{8}$/, 'mondialrelay']
+  ];
+
+  function devinerTransporteur(numero) {
+    var n = String(numero || '').replace(/\s+/g, '').toUpperCase();
+    var f = FORMATS.find(function (x) { return x[0].test(n); });
+    return f ? f[1] : null;
+  }
+
   function libellePrevue(prevue, maintenant) {
     if (!prevue) return '';
-    var auj = JOUR_PARIS.format(maintenant);
-    var ecart = Math.round((Date.parse(prevue) - Date.parse(auj)) / 86400000);
+    var ecart = ecartJours_(prevue, maintenant);
     var court = prevue.slice(8, 10) + '/' + prevue.slice(5, 7);
     if (ecart === 0) return 'aujourd\'hui';
     if (ecart === 1) return 'demain';
@@ -110,7 +136,8 @@
 
   var api = {
     STATUTS: STATUTS, TRANSPORTEURS: TRANSPORTEURS, creerColis: creerColis, modifierColis: modifierColis,
-    lienSuivi: lienSuivi, grouper: grouper, ecrire: ecrire, lire: lire, fusionner: fusionner, libellePrevue: libellePrevue
+    lienSuivi: lienSuivi, grouper: grouper, ecrire: ecrire, lire: lire, fusionner: fusionner, libellePrevue: libellePrevue,
+    compteARebours: compteARebours, devinerTransporteur: devinerTransporteur
   };
   if (typeof module !== 'undefined') module.exports = api; else racine.Colis = api;
 })(this);

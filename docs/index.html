@@ -27,6 +27,8 @@
     <h2 id="fiche-titre">Ajouter un colis</h2>
     <label>Nom (obligatoire)<input name="nom" maxlength="120" autocomplete="off" required></label>
     <label>Numéro de suivi<input name="numero" maxlength="60" autocomplete="off" autocapitalize="characters"></label>
+    <button type="button" class="bouton" id="scanner" hidden>Scanner le code-barres</button>
+    <div id="camera" hidden><video id="video" playsinline muted></video><button type="button" class="bouton" id="arreter-scan">Arrêter le scan</button></div>
     <label>Transporteur<select name="transporteur"></select></label>
     <label>Livraison prévue<input type="date" name="prevue"></label>
     <label id="champ-statut">Statut<select name="statut"></select></label>
