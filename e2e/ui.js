@@ -121,7 +121,7 @@ async function choisir(page, liste, valeur) {
 }
 
 async function categorie(page, cle) {
-  for (const nom of ['Mode', 'Maison', 'Tech', 'Jeux', 'Loisirs', 'Boutiques', 'Divers']) {
+  for (const nom of ['Mode', 'Maison', 'Tech', 'Loisirs', 'Boutiques', 'Divers']) {
     await page.click(`#categories-onglets >> text=${nom}`);
     if (await page.locator(`#categories [data-categorie=${cle}]`).count()) break;
   }

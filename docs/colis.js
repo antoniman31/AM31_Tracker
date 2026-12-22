@@ -370,8 +370,7 @@
   var GROUPES = [
     { nom: 'Mode', cles: ['beaute', 'bebe', 'bijoux', 'chaussures', 'vetements'] },
     { nom: 'Maison', cles: ['alimentation', 'animaux', 'auto', 'bricolage', 'cuisine', 'deco', 'electromenager', 'menage', 'lumiere', 'maison', 'meubles', 'sdb'] },
-    { nom: 'Tech', cles: ['photo', 'coques', 'cables', 'domotique', 'tech', 'mobile', 'montres', 'ordinateur', 'piles', 'stockage', 'tv'] },
-    { nom: 'Jeux', cles: ['gaming', 'switch', 'switch2', 'jeux', 'xone', 'xsx', 'retro'] },
+    { nom: 'Tech', cles: ['gaming', 'photo', 'cables', 'coques', 'domotique', 'tech', 'switch', 'switch2', 'jeux', 'xone', 'xsx', 'mobile', 'montres', 'ordinateur', 'piles', 'retro', 'stockage', 'tv'] },
     { nom: 'Loisirs', cles: ['figurines', 'film', 'funko', 'jouets', 'lego', 'livres', 'musique', 'collection', 'passetemps', 'sport'] },
     { nom: 'Boutiques', cles: ['fnac', 'holy', 'vapoteur'] },
     { nom: 'Divers', cles: ['cadeau', 'courrier', 'favori', 'bureau', 'important', 'medicaments', 'retours', 'autre'] }

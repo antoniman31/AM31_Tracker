@@ -27,7 +27,7 @@ test('statistiques d\'une année choisie, et liste vide', () => {
 });
 
 test('catégories : cinq onglets qui couvrent tout une seule fois', () => {
-  assert.deepStrictEqual(C.GROUPES.map((g) => g.nom), ['Mode', 'Maison', 'Tech', 'Jeux', 'Loisirs', 'Boutiques', 'Divers']);
+  assert.deepStrictEqual(C.GROUPES.map((g) => g.nom), ['Mode', 'Maison', 'Tech', 'Loisirs', 'Boutiques', 'Divers']);
   const toutes = C.GROUPES.flatMap((g) => g.cles);
   assert.deepStrictEqual(toutes.slice().sort(), Object.keys(C.CATEGORIES).sort());
 });
@@ -57,7 +57,7 @@ test('« Cœur » n\'existe plus : un colis classé dedans passe en « Favori »
 test('statistiques des catégories : classement, grands groupes, n° 1 par année, évolution', () => {
   const r = C.statistiques(L, T);
   assert.deepStrictEqual(r.categories, [{ cle: 'jeux', n: 2 }, { cle: 'film', n: 1 }]); // « Autre » n'est pas classé
-  assert.deepStrictEqual(r.groupes, [{ nom: 'Jeux', n: 2 }, { nom: 'Loisirs', n: 1 }]);
+  assert.deepStrictEqual(r.groupes, [{ nom: 'Tech', n: 2 }, { nom: 'Loisirs', n: 1 }]);
   assert.deepStrictEqual(r.topAnnee, [{ annee: '2026', cle: 'jeux', n: 2 }]); // 2025 : un seul colis classé, film compté en 2026 à Paris
   assert.deepStrictEqual(C.statistiques(L, T, '2025').categories, []);
   assert.deepStrictEqual(C.evolution(L, 'jeux'), [{ annee: '2025', n: 0 }, { annee: '2026', n: 2 }]);

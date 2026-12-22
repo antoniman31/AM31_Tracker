@@ -45,11 +45,11 @@ test('sept catégories tirées des anciens colis, chacune dans un onglet', () =>
   cles.forEach((k) => assert.strictEqual(C.GROUPES.filter((g) => g.cles.includes(k)).length, 1, k));
 });
 
-test('une catégorie par console, réunies dans l\'onglet « Jeux »', () => {
+test('une catégorie par console, réunies dans l\'onglet « Tech »', () => {
   assert.deepStrictEqual(['xsx', 'xone', 'switch2', 'switch', 'gaming'].map((k) => C.CATEGORIES[k]), ['Jeux Xbox Series X', 'Jeux Xbox One', 'Jeux Switch 2', 'Jeux Switch', 'Accessoires gaming']);
-  const jeux = C.GROUPES.find((g) => g.nom === 'Jeux').cles.slice().sort();
-  assert.deepStrictEqual(jeux, ['gaming', 'jeux', 'retro', 'switch', 'switch2', 'xone', 'xsx']);
-  assert.ok(!C.GROUPES.find((g) => g.nom === 'Loisirs').cles.some((k) => k === 'jeux' || k === 'retro'));
+  assert.ok(!C.GROUPES.some((g) => g.nom === 'Jeux'));
+  const tech = C.GROUPES.find((g) => g.nom === 'Tech').cles;
+  ['gaming', 'jeux', 'retro', 'switch', 'switch2', 'xone', 'xsx'].forEach((k) => assert.ok(tech.includes(k), k));
 });
 
 test('catégories jamais utilisées, retirées', () => {
