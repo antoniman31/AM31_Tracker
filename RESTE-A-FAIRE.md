@@ -1,5 +1,10 @@
 # Reste à faire
 
+## Site (demandé le 22/12/2026)
+- Antoni : essayer sur le S26 (ajout, statut, suppression, export/import, liens « Suivre » par transporteur, non vérifiés).
+- PWA hors ligne (manifeste, service worker) : après le choix de l'icône.
+- Mise à jour automatique du suivi (demandée par Antoni) : impossible depuis le téléphone seul (clé La Poste secrète, statuts Amazon par mail). Passe par le script Google (lots 1 et 4), puis synchro du site avec la Sheet.
+
 ## Reprise : par où recommencer (mis à jour le 16/12/2026)
 État : PR #1 (brouillon, non fusionnée) contient le lot 0, le parseur Amazon et tout le code Apps Script du lot 1 ; 121 tests verts ; rien n'a encore tourné chez Google.
 1. **Antoni** : premier passage réel. Créer le projet Apps Script, coller les fichiers de `apps-script/` (ordre indifférent, dont `parsers/amazon.js`) et le manifeste `apps-script/appsscript.json` ; ajouter `DISCORD_WEBHOOK` dans Paramètres du projet > Propriétés du script (jamais dans le chat) ; lancer `verifierConfiguration`, puis `passage` (autoriser Gmail, Sheets, requêtes externes), puis `installerDeclencheur`. Attendu : une Sheet à 5 onglets (URL dans le journal) et un seul message Discord de bilan (« Premier passage : N mail(s) lu(s)… »), l'historique n'étant pas notifié ligne par ligne ; les changements suivants sont notifiés normalement (fenêtre de lecture : 3 jours). Coller ici le journal d'exécution ou l'erreur éventuelle.

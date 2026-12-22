@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data:">
+<meta name="color-scheme" content="light dark">
+<title>AM31 Tracker</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+  <h1>AM31 Tracker</h1>
+  <button class="bouton rond" id="ouvrir-reglages" aria-label="Réglages" data-icone="settings"></button>
+</header>
+<main>
+  <p id="message" class="message" role="status" aria-live="polite" hidden></p>
+  <div id="liste"></div>
+</main>
+<button class="bouton principal flottant" id="ajouter" data-icone="add">Ajouter un colis</button>
+
+<dialog id="fiche" aria-labelledby="fiche-titre">
+  <form id="formulaire" novalidate>
+    <h2 id="fiche-titre">Ajouter un colis</h2>
+    <label>Nom (obligatoire)<input name="nom" maxlength="120" autocomplete="off" required></label>
+    <label>Numéro de suivi<input name="numero" maxlength="60" autocomplete="off" autocapitalize="characters"></label>
+    <label>Transporteur<select name="transporteur"></select></label>
+    <label>Livraison prévue<input type="date" name="prevue"></label>
+    <label id="champ-statut">Statut<select name="statut"></select></label>
+    <p id="erreur-fiche" class="message alerte" role="alert" hidden></p>
+    <div class="barre fin">
+      <button type="button" class="bouton" data-fermer>Annuler</button>
+      <button type="submit" class="bouton principal">Enregistrer</button>
+    </div>
+  </form>
+</dialog>
+
+<dialog id="reglages" aria-labelledby="reglages-titre">
+  <h2 id="reglages-titre">Réglages</h2>
+  <label>Thème<select id="theme">
+    <option value="">Système</option><option value="clair">Clair</option><option value="sombre">Sombre</option>
+  </select></label>
+  <h3>Sauvegarde</h3>
+  <p class="sous">Les colis sont enregistrés sur cet appareil seulement. Exporte de temps en temps.</p>
+  <div class="barre">
+    <button class="bouton" id="exporter" data-icone="download">Exporter</button>
+    <button class="bouton" id="importer" data-icone="upload">Importer</button>
+    <input type="file" id="fichier" accept="application/json,.json" hidden>
+  </div>
+  <p id="message-reglages" class="message" role="status" hidden></p>
+  <h3>À propos</h3>
+  <div class="apropos">
+    <button class="logo" id="logo" aria-label="Logo AM.31 (double-clic : change la couleur)">AM.31</button>
+    <p>Fait par AntoniMan31/Claude Code<br><span id="version"></span></p>
+  </div>
+  <div class="barre fin"><button class="bouton" data-fermer data-icone="close">Fermer</button></div>
+</dialog>
+
+<script src="version.js"></script>
+<script src="icones.js"></script>
+<script src="colis.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

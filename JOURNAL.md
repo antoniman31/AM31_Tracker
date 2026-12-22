@@ -195,3 +195,7 @@ Antoni garde la variante A et veut la photo de l'article. Vignette factice de 64
 ### Dérogation « rien qui piste » pour les images — 19/12/2026
 
 Antoni choisit de charger les images de contenu (photos d'articles, logos de transporteurs) depuis leur serveur d'origine, sans modifier le bloc commun. Écrite comme dérogation datée dans la section propre à ce dépôt de `CLAUDE.md`. Elle contredit la phrase « ce bloc l'emporte » : signalé à Antoni avant d'écrire, il a confirmé. Images seulement, vignette neutre en repli. Le bloc commun n'a pas été comparé à `origin/main` : `CLAUDE.md` n'y existe pas encore (PR #1 non fusionnée).
+
+### Site : ajout manuel des colis — 22/12/2026
+
+Demandé par Antoni avant le premier passage réel, donc avant l'ordre prévu des lots. Choix : stockage sur le téléphone, formulaire court, statut, modification, suppression, lien de suivi. Icônes Material Symbols Rounded (Apache 2.0) copiées en SVG. Mesuré dans Chromium (390×844, clair et sombre) : aucune requête externe, aucune erreur JS, aucune cible sous 48 px, aucun texte contrôlé sous 4,5:1, pas de débordement à la largeur équivalente à 200 %. Non vérifié sur le S26.
