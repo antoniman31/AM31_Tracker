@@ -660,9 +660,9 @@ async function parcours(navigateur, url, theme) {
   await groupe(page, '#logo');
   // Le logo est sur une étiquette à talon, intégrée au carton : aucun fond sous le logo lui-même.
   assert.deepStrictEqual(await page.evaluate(() => [getComputedStyle(document.querySelector('#logo')).backgroundColor, getComputedStyle(document.querySelector('#rg-apropos .apropos')).backgroundColor, getComputedStyle(document.querySelector('#rg-apropos .apropos p')).borderTopStyle]),
-    ['rgba(0, 0, 0, 0)', 'rgb(247, 236, 216)', 'dashed']);
-  // Logo teinté à l'accent dans les deux thèmes.
-  assert.strictEqual(await page.evaluate(() => getComputedStyle(document.querySelector('#logo')).getPropertyValue('--accent').trim()), '#6f4a22');
+    ['rgba(0, 0, 0, 0)', theme === 'dark' ? 'rgb(21, 15, 8)' : 'rgb(247, 236, 216)', 'dashed']);
+  // Logo à la couleur du carton du thème (dérogation datée dans CLAUDE.md).
+  assert.strictEqual(await page.evaluate(() => getComputedStyle(document.querySelector('#logo')).getPropertyValue('--accent').trim()), theme === 'dark' ? '#9a7244' : '#b98d58');
   await controler(page, `${theme}, étiquette du logo`);
   await page.dblclick('#logo');
   assert.strictEqual(await page.getAttribute('#logo', 'data-couleur'), 'origine');

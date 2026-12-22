@@ -393,3 +393,5 @@ Effacement automatique seulement après export, logo à l'accent sur étiquette 
 ### Site : carton plus sombre en mode sombre — 23/12/2026
 
 Cartes (livrés compris), en-tête, barre du bas, fiches et feuilles ; le mode clair ne change pas. La barre d'état suit.
+
+### Site : logo à la couleur du carton, étiquette sombre en mode sombre — 23/12/2026
