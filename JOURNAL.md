@@ -243,3 +243,7 @@ Demandé par Antoni ; la maquette le montrait et le code l'avait oublié. Contr�
 ### Site : ordre des livrés, désarchivage, tout supprimer — 22/12/2026
 
 Demandé par Antoni. Livrés classés par date de livraison (dernier passage à « livré »), la plus récente en haut ; désarchiver un livré reprend le statut d'avant ; suppression de tous les colis en deux écrans. Tests vus échouer (3 sur 3).
+
+### Site : catégorie au toucher de l'icône, plus de catégories, noms sur deux lignes — 22/12/2026
+
+Demandé par Antoni, après maquette. Catégories ajoutées d'après les univers les plus achetés en ligne selon la Fevad (chaussures, beauté, jouets, sport, électroménager, alimentation), plus bricolage, animaux et auto (choix libre). La carte n'est plus un seul bouton : un bouton transparent la couvre et l'icône a le sien. Contrôles vus échouer avant.

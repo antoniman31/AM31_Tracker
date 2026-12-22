@@ -52,12 +52,17 @@ nav button[aria-current="page"] { color: var(--accent); }
 .duo label { flex: 1; min-width: 0; }
 .grille { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 340px), 1fr)); gap: var(--e3); margin-top: var(--e3); align-items: start; }
 .carte { position: relative; background: var(--f); border-radius: 22px; overflow-wrap: anywhere; }
-.ouvrir { display: block; width: 100%; padding: var(--e3) var(--e3) var(--e4); border: 0; border-radius: inherit; background: none; text-align: left; }
+.ouvrir { position: absolute; inset: 0; width: 100%; border: 0; border-radius: inherit; background: none; }
+/* Le contenu laisse passer les touchers vers le bouton qui couvre la carte, sauf sur l'icône. */
+.dedans { position: relative; pointer-events: none; padding: var(--e3) var(--e3) var(--e4); }
+button.tuile { border: 0; padding: 0; pointer-events: auto; }
 .haut { display: flex; align-items: center; gap: var(--e3); padding-right: var(--cible); }
 .tuile { flex: none; width: 56px; height: 56px; border-radius: 16px; background: var(--surface); color: var(--c); display: grid; place-items: center; overflow: hidden; }
 .tuile img { width: 100%; height: 100%; object-fit: cover; }
 .corps { flex: 1; min-width: 0; display: flex; flex-direction: column; }
 .titre { font-weight: 700; }
+/* En cours : deux lignes au plus, puis « … » ; le nom entier reste dans la fiche. */
+.grille[data-vue="encours"] .titre { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; overflow: hidden; }
 .etat { font-size: var(--t-petit); font-weight: 600; color: var(--c); }
 .quand { display: block; font-size: 1.25rem; font-weight: 800; color: var(--c); margin-top: var(--e2); }
 .plus { position: absolute; top: var(--e3); right: var(--e1); width: var(--cible); border: 0; background: none; color: var(--c); display: grid; place-items: center; }
@@ -152,22 +157,28 @@ video { display: block; width: 100%; max-height: 40vh; margin-bottom: var(--e2);
 .ligne { display: grid; grid-template-columns: 7rem 1fr 2rem; align-items: center; gap: var(--e2); margin-top: var(--e3); font-size: var(--t-petit); }
 .ligne i { display: block; height: 12px; border-radius: 6px; background: var(--c); }
 .outils-tete { display: flex; gap: var(--e2); }
+dialog.feuille { width: min(100%, 560px); max-width: 100%; margin-bottom: 0; border-radius: 22px 22px 0 0; }
+.categories { display: grid; grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); gap: var(--e2); }
+.categories .bouton { flex-direction: column; min-height: 76px; padding: var(--e2) 0; gap: var(--e1); font-size: 0.75rem; letter-spacing: -0.01em; }
+.categories .bouton[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: var(--sur-accent); }
 /* Quatre affichages de la liste, sur la même carte. */
 [data-affichage="grandes"] .tuile { width: 68px; height: 68px; border-radius: 20px; }
 [data-affichage="grandes"] .quand { font-size: 2rem; }
 [data-affichage="petites"] { gap: var(--e2); }
-[data-affichage="petites"] .ouvrir { display: grid; grid-template-columns: 1fr auto; column-gap: var(--e2); align-items: center; padding-bottom: var(--e2); }
+[data-affichage="petites"] .dedans { display: grid; grid-template-columns: 1fr auto; column-gap: var(--e2); align-items: center; padding-bottom: var(--e2); }
 [data-affichage="petites"] .haut { padding-right: 0; }
-[data-affichage="petites"] .tuile { width: 44px; height: 44px; border-radius: 13px; }
+[data-affichage="petites"] .tuile { width: 48px; height: 48px; border-radius: 14px; }
 [data-affichage="petites"] .quand { margin: 0 var(--cible) 0 0; font-size: 1rem; }
 [data-affichage="petites"] .route, [data-affichage="petites"] .retrait { grid-column: 1 / -1; margin-top: 0; justify-self: stretch; }
 [data-affichage="petites"] .retrait { justify-self: start; }
 [data-affichage="petites"] .prix, [data-affichage="grille"] .prix { display: none; }
 [data-affichage="liste"] { gap: var(--e1); }
 [data-affichage="liste"] .carte { background: none; border-radius: 0; border-bottom: 1px solid var(--piste); }
-[data-affichage="liste"] .ouvrir { display: flex; flex-wrap: wrap; align-items: center; gap: 0 var(--e3); padding: var(--e2) var(--cible) var(--e2) var(--e3); border-left: 6px solid var(--c); border-radius: 4px; }
+[data-affichage="liste"] .dedans { display: flex; flex-wrap: wrap; align-items: center; gap: 0 var(--e3); padding: var(--e2) var(--cible) var(--e2) var(--e3); border-left: 6px solid var(--c); border-radius: 4px; }
 [data-affichage="liste"] .haut { flex: 1 1 50%; min-width: 0; padding-right: 0; }
-[data-affichage="liste"] .tuile, [data-affichage="liste"] .route { display: none; }
+[data-affichage="liste"] .route { display: none; }
+[data-affichage="liste"] .tuile { width: 48px; height: 48px; border-radius: 14px; background: var(--f); }
+[data-affichage="liste"] .haut { align-items: center; }
 [data-affichage="liste"] .quand { margin: 0; font-size: 1rem; }
 [data-affichage="liste"] .prix { float: none; flex-basis: 100%; margin: 0; font-size: var(--t-petit); font-weight: 600; }
 [data-affichage="liste"] .retrait { margin-top: var(--e1); }

@@ -116,17 +116,45 @@
     Object.keys(table).forEach(function (k) { select.add(new Option(lib(table[k]), k)); });
   }
 
-  var ICONE_CATEGORIE = { autre: 'package_2', tech: 'devices', jeux: 'sports_esports', maison: 'home', vetements: 'checkroom', livres: 'menu_book', cadeau: 'redeem' };
+  var ICONE_CATEGORIE = { autre: 'package_2', tech: 'devices', jeux: 'sports_esports', maison: 'home', vetements: 'checkroom', livres: 'menu_book', cadeau: 'redeem',
+    chaussures: 'footprint', beaute: 'spa', electromenager: 'kitchen', jouets: 'toys', sport: 'sports_soccer', alimentation: 'restaurant',
+    bricolage: 'handyman', animaux: 'pets', auto: 'directions_car' };
 
-  function tuile(c) {
-    var t = el('span', 'tuile');
+  // En bouton : un toucher change la catégorie, ou agrandit la photo s'il y en a une.
+  function tuile(c, inerte) {
+    var t = el(inerte ? 'span' : 'button', 'tuile');
+    t.dataset.categorie = c.categorie;
     if (c.photo) {
       var img = el('img');
       img.src = c.photo;
       img.alt = '';
       t.append(img);
     } else t.append(icone(ICONE_CATEGORIE[c.categorie]));
+    if (inerte) return t;
+    t.type = 'button';
+    t.setAttribute('aria-label', c.photo ? 'Agrandir la photo de ' + c.nom : 'Catégorie ' + Colis.CATEGORIES[c.categorie] + '. Changer');
+    t.addEventListener('click', function () { if (c.photo) montrerGrandePhoto(c); else choisirCategorie(c); });
     return t;
+  }
+
+  function montrerGrandePhoto(c) {
+    $('#photo-grande').src = c.photo;
+    $('#photo-grande').alt = 'Photo de ' + c.nom;
+    $('#photo').showModal();
+  }
+
+  function choisirCategorie(c) {
+    $('#categories-titre').textContent = 'Catégorie de « ' + c.nom + ' »';
+    $('#categories-choix').replaceChildren.apply($('#categories-choix'), Object.keys(Colis.CATEGORIES).map(function (cle) {
+      var b = bouton(Colis.CATEGORIES[cle], ICONE_CATEGORIE[cle], '', function () {
+        fermer('#categories');
+        changer(c, { categorie: cle });
+      });
+      b.dataset.categorie = cle;
+      b.setAttribute('aria-pressed', String(cle === c.categorie));
+      return b;
+    }));
+    $('#categories').showModal();
   }
 
   // Décorative : le statut est écrit en toutes lettres à côté.
@@ -293,6 +321,10 @@
     a.dataset.t = c.transporteur;
     var ouvrir = el('button', 'ouvrir');
     ouvrir.type = 'button';
+    var dedans = el('div', 'dedans');
+    dedans.id = 'carte-' + c.id;
+    ouvrir.setAttribute('aria-label', 'Ouvrir ' + c.nom);
+    ouvrir.setAttribute('aria-describedby', dedans.id);
     var haut = el('span', 'haut');
     var corps = el('span', 'corps');
     corps.append(el('span', 'titre', c.nom), el('span', 'etat', Colis.TRANSPORTEURS[c.transporteur].nom + ', ' + Colis.STATUTS[c.statut].toLowerCase()));
@@ -301,16 +333,16 @@
       if (selection.has(c.id)) coche.append(icone('check'));
       haut.append(coche);
     }
-    haut.append(tuile(c), corps);
-    ouvrir.append(haut, el('span', 'quand', c.statut === 'livre' ? Colis.libelleLivraison(c, Date.now()) : Colis.quand(c, Date.now())), route(c));
-    if (c.prix) ouvrir.append(el('span', 'prix', euros(c.prix)));
+    haut.append(tuile(c, !!selection), corps);
+    dedans.append(haut, el('span', 'quand', c.statut === 'livre' ? Colis.libelleLivraison(c, Date.now()) : Colis.quand(c, Date.now())), route(c));
+    if (c.prix) dedans.append(el('span', 'prix', euros(c.prix)));
     var b = badgeRetrait(c) || badgeRetour(c);
-    if (b) ouvrir.append(b);
+    if (b) dedans.append(b);
     if (selection) {
       a.classList.toggle('choisie', selection.has(c.id));
       ouvrir.setAttribute('aria-pressed', String(selection.has(c.id)));
       ouvrir.addEventListener('click', function () { basculer(c.id); });
-      a.append(ouvrir);
+      a.append(ouvrir, dedans);
       return a;
     }
     var glisse = glissable(a, c);
@@ -322,7 +354,7 @@
     plus.setAttribute('aria-label', 'Actions pour ' + c.nom);
     plus.append(icone('more_vert'));
     plus.addEventListener('click', function () { ouvrirMenu(c); });
-    a.append(ouvrir, plus);
+    a.append(ouvrir, dedans, plus);
     return a;
   }
 
@@ -336,6 +368,7 @@
     var visibles = Colis.choisir(liste, filtres);
     var grille = el('div', 'grille');
     grille.dataset.affichage = affichage;
+    grille.dataset.vue = vue;
     visibles.forEach(function (c) { grille.append(carte(c)); });
     zone.replaceChildren(grille);
     var somme = Colis.total(visibles);

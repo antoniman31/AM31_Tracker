@@ -12,7 +12,9 @@
   function etapes(statut) { return ETAPES[statut]; }
 
   // Liens de suivi non vérifiés sur appareil : Antoni les essaie un par un.
-  var CATEGORIES = { autre: 'Autre', tech: 'High-tech', jeux: 'Jeux', maison: 'Maison', vetements: 'Vêtements', livres: 'Livres', cadeau: 'Cadeau' };
+  var CATEGORIES = { tech: 'High-tech', vetements: 'Vêtements', chaussures: 'Chaussures', beaute: 'Beauté', maison: 'Maison',
+    electromenager: 'Électroménager', jouets: 'Jouets', jeux: 'Jeux vidéo', sport: 'Sport', livres: 'Livres', alimentation: 'Alimentation',
+    bricolage: 'Bricolage', animaux: 'Animaux', auto: 'Auto', cadeau: 'Cadeau', autre: 'Autre' };
 
   var TRANSPORTEURS = {
     autre: { nom: 'Autre', lien: null },

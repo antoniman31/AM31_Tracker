@@ -115,6 +115,40 @@ async function parcours(navigateur, url, theme) {
   assert.strictEqual(await page.getAttribute('.grille', 'data-affichage'), 'petites');
   for (let i = 0; i < 3; i++) await page.click('#affichage');
 
+  // Un nom trop long s'arrête à deux lignes avec « … », dans les quatre affichages.
+  await ajouter(page, { nom: 'Un nom de produit vraiment interminable '.repeat(3) });
+  for (let i = 0; i < 4; i++) {
+    await page.click('#affichage');
+    const [lignes, coupe] = await page.locator('.carte .titre', { hasText: 'interminable' }).evaluate((t) =>
+      [Math.round(t.clientHeight / parseFloat(getComputedStyle(t).lineHeight)), t.scrollHeight > t.clientHeight]);
+    assert.deepStrictEqual([lignes, coupe], [2, true], 'nom long non coupé à deux lignes');
+  }
+  await page.locator('.carte', { hasText: 'interminable' }).locator('.plus').click();
+  await page.click('#menu-actions >> text=Supprimer');
+
+  // Toucher l'icône : choix de la catégorie, sans ouvrir la fiche ; dans les quatre affichages et dans la fiche.
+  // Une carte sans photo, retrouvée par son nom : la modifier la fait remonter dans la liste.
+  const tuileUps = page.locator('.carte', { hasText: ' ups' }).locator('button.tuile');
+  for (const nom of ['petites', 'liste', 'grille', 'grandes']) {
+    await page.click('#affichage');
+    await tuileUps.click();
+    await controler(page, `${theme}, catégories ${nom}`);
+    await page.click(`#categories [data-categorie=${nom === 'grandes' ? 'sport' : 'jouets'}]`);
+    assert.strictEqual(await page.locator('#categories[open], #detail[open]').count(), 0);
+    assert.strictEqual(await tuileUps.getAttribute('data-categorie'), nom === 'grandes' ? 'sport' : 'jouets');
+  }
+  // Avec une photo, le même geste l'agrandit.
+  await page.locator('.carte button.tuile:has(img)').click();
+  await controler(page, `${theme}, photo`);
+  assert.strictEqual(await page.locator('#photo[open] img').count(), 1);
+  await page.click('#photo [data-fermer]');
+
+  await page.locator('.carte .ouvrir').last().click();
+  await page.click('#detail button.tuile');
+  await page.click('#categories [data-categorie=chaussures]');
+  assert.strictEqual(await page.getAttribute('#detail button.tuile', 'data-categorie'), 'chaussures');
+  await page.click('#detail [aria-label=Retour]');
+
   await page.locator('.ouvrir').first().click();
   await controler(page, `${theme}, détail`);
   await page.selectOption('#detail-statut', 'expedie');
