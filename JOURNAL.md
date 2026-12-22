@@ -293,3 +293,7 @@ Jeux Xbox Series X, Xbox One, Switch 2, Switch et Accessoires gaming, dans un on
 ### Site : sept catégories inutilisées retirées — 22/12/2026
 
 Arrivant, Partant, Épicerie fine, Fleurs, Pêche, Peinture et Professionnel : aucun colis, retirées à la demande d'Antoni.
+
+### Site : Cuisine, Stockage, Décoration — 22/12/2026
+
+Règle d'Antoni : une nouvelle catégorie seulement à partir de 10 colis.

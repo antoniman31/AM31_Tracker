@@ -13,18 +13,18 @@
 
   // Liens de suivi non vérifiés sur appareil : Antoni les essaie un par un.
   var CATEGORIES = {
-    gaming: 'Accessoires gaming', alimentation: 'Alimentation', animaux: 'Animaux', photo: 'Appareil photo', 
-    auto: 'Auto', beaute: 'Beauté et cosmétique', bebe: 'Bébé', bijoux: 'Bijoux', bricolage: 'Bricolage et outils',
-    cables: 'Câbles et chargeurs', cadeau: 'Cadeau', chaussures: 'Chaussures', coques: 'Coques et protections', courrier: 'Courrier et papiers',
-    domotique: 'Domotique et réseau', electromenager: 'Électroménager', menage: 'Entretien ménager', favori: 'Favori',
-    figurines: 'Figurines', film: 'Film', fnac: 'Fnac', bureau: 'Fournitures de bureau',
-    funko: 'Funko Pop', tech: 'High-tech', holy: 'Holy', important: 'Important', switch: 'Jeux Switch',
-    switch2: 'Jeux Switch 2', jeux: 'Jeux vidéo', xone: 'Jeux Xbox One', xsx: 'Jeux Xbox Series X', jouets: 'Jouets',
-    vapoteur: 'Le Petit Vapoteur', lego: 'LEGO', livres: 'Livres', lumiere: 'Lumière', maison: 'Maison et jardin',
-    medicaments: 'Médicaments', meubles: 'Meubles', mobile: 'Mobile', montres: 'Montres et bracelets', musique: 'Musique',
-    collection: 'Objets de collection', ordinateur: 'Ordinateur', passetemps: 'Passe-temps', 
-    piles: 'Piles et batteries', retours: 'Retours', retro: 'Rétro et modding',
-    sdb: 'Salle de bain', sport: 'Sport', tv: 'TV', vetements: 'Vêtements', autre: 'Autre' };
+    gaming: 'Accessoires gaming', alimentation: 'Alimentation', animaux: 'Animaux', photo: 'Appareil photo', auto: 'Auto',
+    beaute: 'Beauté et cosmétique', bebe: 'Bébé', bijoux: 'Bijoux', bricolage: 'Bricolage et outils', cables: 'Câbles et chargeurs',
+    cadeau: 'Cadeau', chaussures: 'Chaussures', coques: 'Coques et protections', courrier: 'Courrier et papiers', cuisine: 'Cuisine',
+    deco: 'Décoration', domotique: 'Domotique et réseau', electromenager: 'Électroménager', menage: 'Entretien ménager', favori: 'Favori',
+    figurines: 'Figurines', film: 'Film', fnac: 'Fnac', bureau: 'Fournitures de bureau', funko: 'Funko Pop',
+    tech: 'High-tech', holy: 'Holy', important: 'Important', switch: 'Jeux Switch', switch2: 'Jeux Switch 2',
+    jeux: 'Jeux vidéo', xone: 'Jeux Xbox One', xsx: 'Jeux Xbox Series X', jouets: 'Jouets', vapoteur: 'Le Petit Vapoteur',
+    lego: 'LEGO', livres: 'Livres', lumiere: 'Lumière', maison: 'Maison et jardin', medicaments: 'Médicaments',
+    meubles: 'Meubles', mobile: 'Mobile', montres: 'Montres et bracelets', musique: 'Musique', collection: 'Objets de collection',
+    ordinateur: 'Ordinateur', passetemps: 'Passe-temps', piles: 'Piles et batteries', retours: 'Retours', retro: 'Rétro et modding',
+    sdb: 'Salle de bain', sport: 'Sport', stockage: 'Stockage', tv: 'TV', vetements: 'Vêtements',
+    autre: 'Autre' };
 
   var TRANSPORTEURS = {
     autre: { nom: 'Autre', lien: null },
@@ -317,8 +317,8 @@
   // Les onglets du choix de catégorie.
   var GROUPES = [
     { nom: 'Mode', cles: ['beaute', 'bebe', 'bijoux', 'chaussures', 'vetements'] },
-    { nom: 'Maison', cles: ['alimentation', 'animaux', 'auto', 'bricolage', 'electromenager', 'menage', 'lumiere', 'maison', 'meubles', 'sdb'] },
-    { nom: 'Tech', cles: ['photo', 'coques', 'cables', 'domotique', 'tech', 'mobile', 'montres', 'ordinateur', 'piles', 'tv'] },
+    { nom: 'Maison', cles: ['alimentation', 'animaux', 'auto', 'bricolage', 'cuisine', 'deco', 'electromenager', 'menage', 'lumiere', 'maison', 'meubles', 'sdb'] },
+    { nom: 'Tech', cles: ['photo', 'coques', 'cables', 'domotique', 'tech', 'mobile', 'montres', 'ordinateur', 'piles', 'stockage', 'tv'] },
     { nom: 'Jeux', cles: ['gaming', 'switch', 'switch2', 'jeux', 'xone', 'xsx', 'retro'] },
     { nom: 'Loisirs', cles: ['figurines', 'film', 'funko', 'jouets', 'lego', 'livres', 'musique', 'collection', 'passetemps', 'sport'] },
     { nom: 'Boutiques', cles: ['fnac', 'holy', 'vapoteur'] },

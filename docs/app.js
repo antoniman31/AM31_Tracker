@@ -130,7 +130,7 @@
     important: 'warning', jeux: 'sports_esports', jouets: 'toys', livres: 'menu_book', lumiere: 'lightbulb',
     maison: 'home', medicaments: 'pill', meubles: 'chair', mobile: 'mobile', musique: 'music_note',
     ordinateur: 'laptop_mac', passetemps: 'casino', 
-    fnac: 'storefront', funko: 'smart_toy', xsx: 'sports_esports', xone: 'sports_esports', switch: 'gamepad', switch2: 'gamepad', gaming: 'stadia_controller', cables: 'cable', coques: 'shield', piles: 'battery_full', montres: 'watch', domotique: 'router', retro: 'videogame_asset', courrier: 'mail', figurines: 'accessibility_new', collection: 'trophy', holy: 'local_drink', lego: 'extension', vapoteur: 'vaping_rooms',
+    fnac: 'storefront', funko: 'smart_toy', cuisine: 'skillet', stockage: 'hard_drive', deco: 'wall_art', xsx: 'sports_esports', xone: 'sports_esports', switch: 'gamepad', switch2: 'gamepad', gaming: 'stadia_controller', cables: 'cable', coques: 'shield', piles: 'battery_full', montres: 'watch', domotique: 'router', retro: 'videogame_asset', courrier: 'mail', figurines: 'accessibility_new', collection: 'trophy', holy: 'local_drink', lego: 'extension', vapoteur: 'vaping_rooms',
     retours: 'undo', sdb: 'bathtub', sport: 'sports_soccer', tv: 'tv',
     vetements: 'checkroom', autre: 'package_2' };
 

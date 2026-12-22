@@ -15,8 +15,8 @@ test('catégories reprises de Deliveries, sans doublon de nom', () => {
     'important', 'lumiere', 'mobile', 'musique', 'medicaments', 'ordinateur', 'passetemps', 'retours',
     'sdb', 'tv', 'bureau']) assert.ok(C.CATEGORIES[cle], cle);
   const noms = Object.values(C.CATEGORIES).map((n) => n.toLowerCase());
-  assert.strictEqual(new Set(noms).size, 53);
-  assert.strictEqual(noms.length, 53);
+  assert.strictEqual(new Set(noms).size, 56);
+  assert.strictEqual(noms.length, 56);
   assert.strictEqual(noms.at(-1), 'autre');
 });
 
@@ -57,4 +57,10 @@ test('catégories jamais utilisées, retirées', () => {
     assert.strictEqual(C.CATEGORIES[k], undefined, k);
     assert.ok(C.GROUPES.every((g) => !g.cles.includes(k)), k);
   });
+});
+
+test('cuisine, stockage et décoration, chacune dans un onglet', () => {
+  assert.deepStrictEqual(['cuisine', 'stockage', 'deco'].map((k) => C.CATEGORIES[k]), ['Cuisine', 'Stockage', 'Décoration']);
+  const onglet = (k) => C.GROUPES.filter((g) => g.cles.includes(k)).map((g) => g.nom);
+  assert.deepStrictEqual([onglet('cuisine'), onglet('stockage'), onglet('deco')], [['Maison'], ['Tech'], ['Maison']]);
 });
