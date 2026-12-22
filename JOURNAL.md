@@ -269,3 +269,7 @@ Catégorie « Cœur » retirée (doublon de « Favori » pour Antoni) : les coli
 ### Site : listes déroulantes remplacées par des fiches du bas — 22/12/2026
 
 Demandé par Antoni. Les listes restent dans la page, cachées : elles gardent la valeur et le code les écoute comme avant. La catégorie ouvre le choix à onglets ; les autres, une liste de boutons. Contrôle ajouté : aucune liste déroulante visible, vu échouer avant.
+
+### Site : catégories LEGO, Le Petit Vapoteur, Holy, Fnac — 22/12/2026
+
+Demandé par Antoni. LEGO dans « Loisirs », les trois enseignes dans un onglet « Boutiques ».

@@ -15,7 +15,15 @@ test('catégories reprises de Deliveries, sans doublon de nom', () => {
     'important', 'lumiere', 'mobile', 'musique', 'medicaments', 'ordinateur', 'passetemps', 'peinture', 'pro', 'peche', 'retours',
     'sdb', 'tv', 'epicerie', 'bureau']) assert.ok(C.CATEGORIES[cle], cle);
   const noms = Object.values(C.CATEGORIES).map((n) => n.toLowerCase());
-  assert.strictEqual(new Set(noms).size, 41);
-  assert.strictEqual(noms.length, 41);
+  assert.strictEqual(new Set(noms).size, 45);
+  assert.strictEqual(noms.length, 45);
   assert.strictEqual(noms.at(-1), 'autre');
+});
+
+test('catégories ajoutées à la demande : LEGO et trois boutiques', () => {
+  assert.deepStrictEqual(['lego', 'vapoteur', 'holy', 'fnac'].map((c) => C.CATEGORIES[c]), ['LEGO', 'Le Petit Vapoteur', 'Holy', 'Fnac']);
+  assert.ok(C.GROUPES.find((g) => g.nom === 'Loisirs').cles.includes('lego'));
+  assert.deepStrictEqual(C.GROUPES.find((g) => g.nom === 'Boutiques').cles, ['fnac', 'holy', 'vapoteur']);
+  const noms = Object.values(C.CATEGORIES).slice(0, -1);
+  assert.deepStrictEqual(noms, noms.slice().sort((a, b) => a.localeCompare(b, 'fr')));
 });

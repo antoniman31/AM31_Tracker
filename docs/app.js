@@ -130,6 +130,7 @@
     important: 'warning', jeux: 'sports_esports', jouets: 'toys', livres: 'menu_book', lumiere: 'lightbulb',
     maison: 'home', medicaments: 'pill', meubles: 'chair', mobile: 'mobile', musique: 'music_note',
     ordinateur: 'laptop_mac', partant: 'outbox', passetemps: 'casino', peche: 'phishing', peinture: 'palette',
+    fnac: 'storefront', holy: 'local_drink', lego: 'extension', vapoteur: 'vaping_rooms',
     pro: 'work', retours: 'undo', sdb: 'bathtub', sport: 'sports_soccer', tv: 'tv',
     vetements: 'checkroom', autre: 'package_2' };
 
