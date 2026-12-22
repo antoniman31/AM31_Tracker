@@ -345,3 +345,7 @@ Contrôle en échec chez GitHub (police plus large, « Médicaments » coupé) :
 ### Site : onglets des catégories de A à Z — 22/12/2026
 
 « Fréquentes » reste en premier.
+
+### Site : icônes des catégories revues — 22/12/2026
+
+17 icônes remplacées après un tableau avant/après ; les quatre consoles ont désormais chacune la sienne.

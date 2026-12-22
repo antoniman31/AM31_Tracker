@@ -124,15 +124,15 @@
 
   var ICONE_CATEGORIE = {
     alimentation: 'restaurant', animaux: 'pets', photo: 'photo_camera', auto: 'directions_car',
-    beaute: 'spa', bebe: 'stroller', bijoux: 'diamond', bricolage: 'handyman', cadeau: 'redeem',
-    chaussures: 'footprint', electromenager: 'kitchen', menage: 'cleaning_services', 
+    beaute: 'health_and_beauty', bebe: 'stroller', bijoux: 'diamond', bricolage: 'handyman', cadeau: 'featured_seasonal_and_gifts',
+    chaussures: 'shoe_cleats', electromenager: 'kitchen', menage: 'vacuum', 
     favori: 'star', film: 'movie', bureau: 'attach_file', tech: 'devices',
-    important: 'warning', jeux: 'sports_esports', jouets: 'toys', livres: 'menu_book', lumiere: 'lightbulb',
-    maison: 'home', medicaments: 'pill', meubles: 'chair', mobile: 'mobile', musique: 'music_note',
-    ordinateur: 'laptop_mac', passetemps: 'casino', 
-    fnac: 'storefront', funko: 'smart_toy', cuisine: 'skillet', stockage: 'hard_drive', deco: 'wall_art', xsx: 'sports_esports', xone: 'sports_esports', switch: 'gamepad', switch2: 'gamepad', gaming: 'stadia_controller', cables: 'cable', coques: 'shield', piles: 'battery_full', montres: 'watch', domotique: 'router', retro: 'videogame_asset', courrier: 'mail', figurines: 'accessibility_new', collection: 'trophy', holy: 'local_drink', lego: 'extension', vapoteur: 'vaping_rooms',
-    retours: 'undo', sdb: 'bathtub', sport: 'sports_soccer', tv: 'tv',
-    vetements: 'checkroom', autre: 'package_2' };
+    important: 'warning', jeux: 'joystick', jouets: 'toys', livres: 'menu_book', lumiere: 'lightbulb',
+    maison: 'home_and_garden', medicaments: 'pill', meubles: 'chair', mobile: 'mobile', musique: 'music_note',
+    ordinateur: 'laptop_mac', passetemps: 'interests', 
+    fnac: 'storefront', funko: 'smart_toy', cuisine: 'skillet', stockage: 'hard_drive', deco: 'wall_art', xsx: 'sports_esports', xone: 'stadia_controller', switch: 'gamepad', switch2: 'gamepad_circle_up', gaming: 'headset_mic', cables: 'cable', coques: 'shield', piles: 'battery_charging_full', montres: 'watch', domotique: 'home_iot_device', retro: 'videogame_asset', courrier: 'mail', figurines: 'chess_knight', collection: 'cards_star', holy: 'local_drink', lego: 'brick', vapoteur: 'vaping_rooms',
+    retours: 'assignment_return', sdb: 'bathtub', sport: 'sports_soccer', tv: 'tv',
+    vetements: 'apparel', autre: 'package_2' };
 
   // En bouton : un toucher change la catégorie, ou agrandit la photo s'il y en a une.
   function tuile(c, inerte) {

@@ -70,3 +70,14 @@ test('intertitres : Maison, Tech et Loisirs sont découpés, chaque catégorie u
   assert.deepStrictEqual(['Mode', 'Maison', 'Tech', 'Loisirs'].map(sous), [[], ['Pièces et déco', 'Quotidien', 'Travaux et auto'], ['Jeux', 'Accessoires', 'Appareils'], ['Collection', 'Culture', 'Activités']]);
   C.GROUPES.filter((g) => g.sous).forEach((g) => assert.deepStrictEqual(g.sous.flatMap((s) => s.cles).sort(), g.cles.slice().sort(), g.nom));
 });
+
+test('icônes : les quatre consoles se distinguent, et chaque icône citée est embarquée', () => {
+  const app = require('node:fs').readFileSync(__dirname + '/../docs/app.js', 'utf8');
+  const bloc = app.slice(app.indexOf('ICONE_CATEGORIE'));
+  const icones = Object.fromEntries([...bloc.slice(0, bloc.indexOf('}')).matchAll(/(\w+): '(\w+)'/g)].map((m) => [m[1], m[2]]));
+  assert.strictEqual(new Set(['switch', 'switch2', 'xone', 'xsx', 'jeux', 'gaming'].map((k) => icones[k])).size, 6);
+  global.window = {};
+  require('../docs/icones.js');
+  Object.keys(C.CATEGORIES).forEach((k) => assert.ok(window.ICONES[icones[k]], k));
+  delete global.window;
+});
