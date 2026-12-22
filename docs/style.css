@@ -349,6 +349,6 @@ main { width: calc(100% - var(--e4)); margin: var(--e2) auto 0; padding-inline: 
 /* L'étiquette de la fiche suit le thème : en sombre elle a la couleur du fond de la page. */
 #detail .contenu { background: var(--label); color: var(--label-texte); --fond: var(--label); --surface: var(--label-panneau); --texte: var(--label-texte); --texte2: var(--label-texte); }
 #detail .contenu .bouton:not(.principal) { color: var(--encre); }
-/* Logo sur une étiquette à talon, crème dans les deux thèmes pour que le logo à l'accent reste lisible. */
-dialog.feuille .apropos { padding: var(--e3) var(--e3) 0; border-radius: var(--r-carton); background: var(--etiquette); color: var(--encre); box-shadow: inset 0 -4px 0 var(--carton-vide); }
+/* Logo sur une étiquette à talon qui suit le thème ; il prend la couleur du carton (dérogation dans CLAUDE.md). */
+dialog.feuille .apropos { padding: var(--e3) var(--e3) 0; border-radius: var(--r-carton); background: var(--label); color: var(--label-texte); box-shadow: inset 0 -4px 0 var(--carton-vide); --accent: var(--carton); }
 dialog.feuille .apropos p { justify-self: stretch; margin: var(--e3) calc(-1 * var(--e3)) 0; padding: var(--e3) var(--e3) var(--e4); border-top: 3px dashed var(--carton-vide); }
