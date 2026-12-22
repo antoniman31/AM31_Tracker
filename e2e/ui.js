@@ -71,7 +71,29 @@ const croixAbsente = (page) => page.evaluate(() => [...document.querySelectorAll
   return !ok;
 }).map((d) => d.id));
 
+// Aucun texte collé au bord d'un bouton qui a un fond ou un contour : au moins 6 px de chaque côté.
+const textesColles = (page) => page.evaluate(() => Array.from(document.querySelectorAll('button, a.bouton, summary, .retrait')).flatMap((b) => {
+  const r = b.getBoundingClientRect(), s = getComputedStyle(b);
+  if (!r.width || !b.checkVisibility() || (parseFloat(s.borderLeftWidth) === 0 && s.backgroundColor === 'rgba(0, 0, 0, 0)')) return [];
+  const marche = document.createTreeWalker(b, NodeFilter.SHOW_TEXT), trop = [];
+  for (let n = marche.nextNode(); n; n = marche.nextNode()) {
+    if (!n.textContent.trim() || n.parentElement.closest('.statut, [hidden]')) continue;
+    const plage = document.createRange();
+    plage.selectNodeContents(n);
+    for (const t of plage.getClientRects()) if (t.left - r.left < 6 || r.right - t.right < 6) trop.push(n.textContent.trim().slice(0, 30));
+  }
+  return trop;
+}));
+
 async function controler(page, ou) {
+  // Deux passes : telle quelle, puis sur un écran étroit avec le plus grand texte, là où les libellés débordent.
+  const colles = await textesColles(page), taille = page.viewportSize();
+  const avant = await page.evaluate(() => { const r = document.documentElement, t = r.dataset.taille || ''; r.dataset.taille = 'tresgrande'; return t; });
+  await page.setViewportSize({ width: 360, height: taille.height });
+  colles.push(...await textesColles(page));
+  await page.setViewportSize(taille);
+  await page.evaluate((t) => { const r = document.documentElement; if (t) r.dataset.taille = t; else delete r.dataset.taille; }, avant);
+  if (colles.length) { console.log('collé', ou, JSON.stringify([...new Set(colles)])); process.exitCode = 1; }
   assert.strictEqual(await page.locator('select:visible').count(), 0, `liste déroulante visible (${ou})`);
   assert.deepStrictEqual(await croixAbsente(page), [], `croix de fermeture absente ou partie avec le défilement (${ou})`);
   assert.deepStrictEqual(await textesPeuLisibles(page), [], `contraste insuffisant (${ou})`);

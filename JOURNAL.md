@@ -323,3 +323,7 @@ En grandes et petites cartes il n'apparaît que sous les segments ; en liste et 
 ### Site : textes de l'interface raccourcis — 22/12/2026
 
 22 libellés raccourcis ou supprimés (tableau avant/après validé par Antoni). Les messages d'erreur ne changent pas.
+
+### Site : textes collés au bord des boutons — 22/12/2026
+
+Catégories : marge intérieure et retour à la ligne. Bandeau « Annuler » : le bouton n'est plus écrasé. Le contrôle navigateur exige 6 px entre texte et bord de chaque bouton visible, aussi sur 360 px avec le plus grand texte.

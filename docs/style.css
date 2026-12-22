@@ -172,7 +172,7 @@ dialog.feuille { width: min(100%, 560px); max-width: 100%; max-height: 92%; marg
   @keyframes monter { from { transform: translateY(100%); } }
 }
 .categories { display: grid; grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); gap: var(--e2); }
-.categories .bouton { flex-direction: column; min-height: 76px; padding: var(--e2) 0; gap: var(--e1); font-size: 0.75rem; letter-spacing: -0.01em; }
+.categories .bouton { flex-direction: column; min-height: 76px; min-width: 0; padding: var(--e2); line-height: 1.25; text-align: center; overflow-wrap: anywhere; hyphens: auto; gap: var(--e1); font-size: 0.75rem; letter-spacing: -0.01em; }
 .categories .bouton[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: var(--sur-accent); }
 /* Quatre affichages de la liste, sur la même carte. */
 [data-affichage="grandes"] .tuile { width: 68px; height: 68px; border-radius: 20px; }
@@ -204,6 +204,8 @@ dialog.feuille { width: min(100%, 560px); max-width: 100%; max-height: 92%; marg
 .message { border: 2px solid var(--bord); border-radius: var(--rayon); padding: var(--e3); }
 .message.alerte { border-color: var(--alerte); color: var(--alerte); }
 .annulation { position: fixed; left: var(--e4); right: var(--e4); bottom: calc(148px + env(safe-area-inset-bottom)); max-width: 480px; margin: 0 auto; display: flex; align-items: center; justify-content: space-between; gap: var(--e3); padding: var(--e2) var(--e3); background: var(--surface); border: 2px solid var(--bord); border-radius: var(--rayon); }
+/* Sans cela, un long message écrase le bouton et « Annuler » déborde de son cadre. */
+.annulation .bouton { flex: none; }
 .apropos { display: grid; justify-items: center; text-align: center; }
 /* Logo AM.31 (le même que dans les autres applis) : trois masques colorés par l'accent, bleu d'origine au double appui. */
 .am31 { --am31-contour: color-mix(in srgb, var(--accent) 58%, black); --am31-remplissage: color-mix(in srgb, var(--accent) 72%, white);
