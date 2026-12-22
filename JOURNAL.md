@@ -381,3 +381,7 @@ Le thème clair ou sombre ne change plus que le fond ; cartes, fiches et boutons
 ### Site : icône de l'appli en carton avec ruban — 22/12/2026
 
 ### Site : logo sur une étiquette à talon, étiquette sombre de la couleur du fond — 22/12/2026
+
+### Site : écarts aux règles communes corrigés — 22/12/2026
+
+Effacement automatique seulement après export, logo à l'accent sur étiquette crème, tailles en jetons, erreurs en une phrase, contrôles du focus et de la version, Playwright 1.66.1.

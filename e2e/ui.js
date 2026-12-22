@@ -593,6 +593,11 @@ async function parcours(navigateur, url, theme) {
   await page.click('#ouvrir-reglages');
   await controler(page, `${theme}, réglages`);
   assert.match(await page.textContent('#reglages'), /Fait par AntoniMan31\/Claude Code/);
+  assert.match(await page.textContent('#version'), /^Version [0-9a-f]{7} · \d{2}\/\d{2}\/\d{4}/, 'version absente');
+  // Focus visible au clavier.
+  await page.keyboard.press('Shift+Tab'); // le bouton cliqué est le dernier de la page
+  assert.deepStrictEqual(await page.evaluate(() => { const s = getComputedStyle(document.activeElement); return [s.outlineStyle, parseFloat(s.outlineWidth) >= 2]; }), ['solid', true], 'focus invisible');
+  await page.evaluate(() => document.activeElement.blur());
   // Un vrai onglet : pas de fenêtre, le bouton reste marqué, le bouton d'ajout disparaît.
   assert.strictEqual(await page.locator('dialog[open]').count(), 0);
   assert.strictEqual(await page.getAttribute('#ouvrir-reglages', 'aria-current'), 'page');
@@ -651,7 +656,9 @@ async function parcours(navigateur, url, theme) {
   await groupe(page, '#logo');
   // Le logo est sur une étiquette à talon, intégrée au carton : aucun fond sous le logo lui-même.
   assert.deepStrictEqual(await page.evaluate(() => [getComputedStyle(document.querySelector('#logo')).backgroundColor, getComputedStyle(document.querySelector('#rg-apropos .apropos')).backgroundColor, getComputedStyle(document.querySelector('#rg-apropos .apropos p')).borderTopStyle]),
-    ['rgba(0, 0, 0, 0)', theme === 'dark' ? 'rgb(21, 15, 8)' : 'rgb(247, 236, 216)', 'dashed']);
+    ['rgba(0, 0, 0, 0)', 'rgb(247, 236, 216)', 'dashed']);
+  // Logo teinté à l'accent dans les deux thèmes.
+  assert.strictEqual(await page.evaluate(() => getComputedStyle(document.querySelector('#logo')).getPropertyValue('--accent').trim()), '#6f4a22');
   await controler(page, `${theme}, étiquette du logo`);
   await page.dblclick('#logo');
   assert.strictEqual(await page.getAttribute('#logo', 'data-couleur'), 'origine');

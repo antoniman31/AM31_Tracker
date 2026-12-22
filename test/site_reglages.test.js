@@ -18,8 +18,13 @@ test('entretien : archive les livrés anciens, n\'efface que les archives ancien
   assert.strictEqual(C.entretien(liste, C.reglages(null), T), null);
   const a = C.entretien(liste, C.reglages('{"archiverApres":7}'), T);
   assert.deepStrictEqual([a.archives, a.effaces, a.liste.filter((c) => c.archive).map((c) => c.id)], [1, 0, ['vieuxLivre', 'archive']]);
-  const e = C.entretien(liste, C.reglages('{"effacerApres":365}'), T);
+  const e = C.entretien(liste, C.reglages('{"effacerApres":365}'), T, T);
   assert.deepStrictEqual([e.effaces, e.liste.map((c) => c.id)], [1, ['vieuxLivre', 'neufLivre', 'enCours']]);
+  // Rien n'est effacé sans un export qui contient l'archive : jamais exporté, ou export plus ancien qu'elle.
+  for (const dernier of [0, T - 401 * J]) {
+    const s = C.entretien(liste, C.reglages('{"effacerApres":365}'), T, dernier);
+    assert.deepStrictEqual([s.effaces, s.attente, s.liste.length], [0, 1, 4]);
+  }
 });
 
 test('rappel de sauvegarde : délai réglable, coupé à 0', () => {

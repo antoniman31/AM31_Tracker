@@ -57,7 +57,7 @@
 
   function nettoyer_(x) {
     var nom = texte_(x.nom, 120);
-    if (!nom) throw new Error('Le nom est vide. Saisis un nom pour reconnaître le colis.');
+    if (!nom) throw new Error('Le nom est vide : saisis un nom pour reconnaître le colis.');
     return {
       nom: nom,
       numero: texte_(x.numero, 200).replace(/\s+/g, '').slice(0, 40),
@@ -97,8 +97,8 @@
 
   // Déplace un instant sur un autre jour de Paris en gardant l'heure ; près de minuit, un changement d'heure peut décaler d'un jour.
   function surLeJour_(le, jour, maintenant) {
-    if (!dateValide_(jour)) throw new Error('Date incomplète. Choisis un jour dans le calendrier.');
-    if (jour > JOUR_PARIS.format(maintenant)) throw new Error('Cette date est dans le futur. Choisis aujourd\'hui ou avant.');
+    if (!dateValide_(jour)) throw new Error('Date incomplète : choisis un jour dans le calendrier.');
+    if (jour > JOUR_PARIS.format(maintenant)) throw new Error('Cette date est dans le futur : choisis aujourd\'hui ou avant.');
     var t = le + (Date.parse(jour) - Date.parse(JOUR_PARIS.format(le)));
     for (var i = 0; i < 4 && JOUR_PARIS.format(t) !== jour; i++) t += JOUR_PARIS.format(t) < jour ? 3600000 : -3600000;
     return t;
@@ -184,7 +184,7 @@
         return assembler_(c.id, nettoyer_(c), c.archive, historique_(c.historique), Number(c.creeLe) || 0, Number(c.majLe) || 0);
       });
     } catch (e) {
-      throw new Error('Fichier ou données illisibles. Importe une sauvegarde faite par ce site.');
+      throw new Error('Fichier ou données illisibles : importe une sauvegarde faite par ce site.');
     }
   }
 
@@ -407,18 +407,21 @@
   }
 
   // Rend null quand il n'y a rien à faire, pour ne pas réécrire la liste à chaque ouverture.
-  function entretien(liste, r, maintenant) {
-    var archives = 0, effaces = 0;
+  // Effacer est définitif : une archive n'est effacée que si le dernier export la contient déjà.
+  function entretien(liste, r, maintenant, dernierExport) {
+    var archives = 0, effaces = 0, attente = 0;
     var suite = liste.filter(function (c) {
       var trop = r.effacerApres && c.archive && maintenant - c.majLe > r.effacerApres * 86400000;
-      if (trop) effaces++;
-      return !trop;
+      if (!trop) return true;
+      if (c.majLe > (dernierExport || 0)) { attente++; return true; }
+      effaces++;
+      return false;
     }).map(function (c) {
       if (!r.archiverApres || c.archive || c.statut !== 'livre' || maintenant - dateLivraison(c) <= r.archiverApres * 86400000) return c;
       archives++;
       return archiver(c, true, maintenant);
     });
-    return archives || effaces ? { liste: suite, archives: archives, effaces: effaces } : null;
+    return archives || effaces || attente ? { liste: suite, archives: archives, effaces: effaces, attente: attente } : null;
   }
 
   function joursSansSauvegarde(liste, dernierExport, maintenant, seuil) {
