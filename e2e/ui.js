@@ -95,17 +95,38 @@ async function controler(page, ou) {
   await page.evaluate((t) => { const r = document.documentElement; if (t) r.dataset.taille = t; else delete r.dataset.taille; }, avant);
   if (colles.length) { console.log('collé', ou, JSON.stringify([...new Set(colles)])); process.exitCode = 1; }
   assert.strictEqual(await page.locator('select:visible').count(), 0, `liste déroulante visible (${ou})`);
+  // Toutes les fiches du bas ont le même habillage : le contenu dans un carton, sans ruban.
+  const nues = await page.evaluate(() => [...document.querySelectorAll('dialog.feuille[open]')].filter((d) => {
+    const c = d.querySelector('.caisse');
+    return !c || getComputedStyle(c).backgroundColor !== 'rgb(185, 141, 88)' || getComputedStyle(c, '::before').content !== 'none';
+  }).map((d) => d.id));
+  assert.deepStrictEqual(nues, [], `fiche sans carton (${ou})`);
+  // Aucun libellé d'onglet coupé sur deux lignes.
+  assert.deepStrictEqual(await page.evaluate(() => [...document.querySelectorAll('dialog[open] .onglets button')].filter((b) => {
+    const r = document.createRange(); r.selectNodeContents(b);
+    return b.checkVisibility() && new Set([...r.getClientRects()].filter((x) => x.width > 1).map((x) => Math.round(x.top))).size > 1;
+  }).map((b) => b.textContent)), [], `onglet coupé (${ou})`);
   assert.deepStrictEqual(await croixAbsente(page), [], `croix de fermeture absente ou partie avec le défilement (${ou})`);
   assert.deepStrictEqual(await textesPeuLisibles(page), [], `contraste insuffisant (${ou})`);
   assert.deepStrictEqual(await ciblesTropPetites(page), [], `cible sous 48 px (${ou})`);
 }
 
 // Réglages en accordéon : on ouvre le groupe qui contient l'élément visé.
-async function groupe(page, cible) {
-  const d = page.locator('#reglages details', { has: page.locator(cible) });
-  if (!await d.evaluate((e) => e.open)) await d.locator('summary').click();
+async function fermerRubrique(page) {
+  if (await page.locator('dialog.rubrique[open]').count()) await page.click('dialog.rubrique[open] > .tete .croix');
 }
-const groupesOuverts = (page) => page.locator('#reglages details[open] > summary').allTextContents();
+// Ouvre la fiche de la rubrique qui contient la cible.
+async function groupe(page, cible) {
+  const d = page.locator('dialog.rubrique', { has: page.locator(cible) });
+  if (await d.evaluate((e) => e.open)) return;
+  await fermerRubrique(page);
+  await page.click(`[data-ouvre="${await d.getAttribute('id')}"]`);
+}
+const groupesOuverts = (page) => page.locator('dialog.rubrique[open] h2').allTextContents();
+async function aller(page, vue) {
+  await fermerRubrique(page);
+  await page.click(`nav [data-vue=${vue}]`);
+}
 
 // Plus de liste déroulante : le choix se fait dans une fiche qui monte du bas.
 async function choisir(page, liste, valeur) {
@@ -198,16 +219,16 @@ async function parcours(navigateur, url, theme) {
   for (let i = 0; i < 3; i++) await page.click('#affichage');
 
   // Chaque onglet garde sa vue : changer celle des Livrés ne touche pas à celle d'En cours.
-  await page.click('nav [data-vue=livres]');
+  await aller(page, 'livres');
   await page.click('#affichage');
   assert.match(await page.getAttribute('#affichage', 'aria-label'), /petites cartes/);
-  await page.click('nav [data-vue=encours]');
+  await aller(page, 'encours');
   assert.match(await page.getAttribute('#affichage', 'aria-label'), /grandes cartes/);
   await page.reload();
   assert.deepStrictEqual(await page.evaluate(() => [document.querySelector('#r-affichage').value, document.querySelector('#r-affichage-livres').value]), ['grandes', 'petites']);
-  await page.click('nav [data-vue=livres]');
+  await aller(page, 'livres');
   for (let i = 0; i < 3; i++) await page.click('#affichage');
-  await page.click('nav [data-vue=encours]');
+  await aller(page, 'encours');
 
   // Des cartes en carton, avec un ruban à la couleur du transporteur.
   const rubans = await page.locator('.carte').evaluateAll((l) => l.map((c) => getComputedStyle(c, '::before').backgroundImage));
@@ -225,12 +246,12 @@ async function parcours(navigateur, url, theme) {
   // Pareil dans Livrés.
   await page.locator('.carte', { hasText: 'interminable' }).locator('.plus').click();
   await page.click('#menu-actions >> text=Archiver');
-  await page.click('nav [data-vue=livres]');
+  await aller(page, 'livres');
   const titre = page.locator('.carte .titre', { hasText: 'interminable' });
   assert.strictEqual(await titre.evaluate((t) => Math.round(t.clientHeight / parseFloat(getComputedStyle(t).lineHeight))), 2, 'Livrés : deux lignes');
   await page.locator('.carte', { hasText: 'interminable' }).locator('.plus').click();
   await page.click('#menu-actions >> text=Désarchiver');
-  await page.click('nav [data-vue=encours]');
+  await aller(page, 'encours');
   await page.locator('.carte', { hasText: 'interminable' }).locator('.plus').click();
   await page.click('#menu-actions >> text=Supprimer');
 
@@ -292,10 +313,10 @@ async function parcours(navigateur, url, theme) {
   assert.match(fs.readFileSync(await agenda.path(), 'utf8'), /DTSTART;VALUE=DATE:20300102/);
   await page.click('#menu-actions >> text=Archiver');
   assert.strictEqual(await page.locator('.carte').count(), 9);
-  await page.click('nav [data-vue=livres]');
+  await aller(page, 'livres');
   assert.strictEqual(await page.locator('.carte').count(), 1);
   await controler(page, `${theme}, livrés`);
-  await page.click('nav [data-vue=encours]');
+  await aller(page, 'encours');
 
   // Suppression réversible.
   await page.locator('.plus').first().click();
@@ -402,7 +423,6 @@ async function parcours(navigateur, url, theme) {
   await page.click('#annuler');
 
   await page.click('#ouvrir-reglages');
-  assert.strictEqual(await page.locator('#reglages summary', { hasText: /^Plus$/ }).count(), 0, 'rubrique « Plus » retirée');
   await groupe(page, '#ouvrir-stats');
   await page.click('#ouvrir-stats');
   await controler(page, `${theme}, statistiques`);
@@ -423,7 +443,7 @@ async function parcours(navigateur, url, theme) {
   assert.match(await page.textContent('#stats-contenu'), /année par année/);
   await controler(page, 'statistiques des catégories');
   await page.click('#stats [data-fermer]');
-  await page.click('nav [data-vue=encours]');
+  await aller(page, 'encours');
 
   // Tout supprimer : deux confirmations, et « Annuler » ne touche à rien.
   const combien = await page.locator('.carte').count();
@@ -437,7 +457,7 @@ async function parcours(navigateur, url, theme) {
   await page.click('#vider-continuer');
   await controler(page, `${theme}, vidage 2`);
   await page.click('#vider-2 [data-fermer]');
-  await page.click('nav [data-vue=encours]');
+  await aller(page, 'encours');
   assert.strictEqual(await page.locator('.carte').count(), combien);
   await page.click('#ouvrir-reglages');
   await groupe(page, '#exporter');
@@ -447,12 +467,12 @@ async function parcours(navigateur, url, theme) {
   await page.click('#vider-continuer');
   await page.click('#vider-confirmer');
   await page.waitForFunction(() => /supprimés/.test(document.querySelector('#message-reglages').textContent));
-  await page.click('nav [data-vue=encours]');
+  await aller(page, 'encours');
   assert.strictEqual(await page.locator('.carte').count(), 0);
   await page.click('#ouvrir-reglages');
   await page.setInputFiles('#fichier', await copie.path());
   await page.waitForFunction(() => /Import terminé/.test(document.querySelector('#message-reglages').textContent));
-  await page.click('nav [data-vue=encours]');
+  await aller(page, 'encours');
 
   // Rappel de sauvegarde : dernier export vieux de 40 jours.
   await page.evaluate(() => localStorage.setItem('am31.export', String(Date.now() - 40 * 86400000)));
@@ -498,20 +518,22 @@ async function parcours(navigateur, url, theme) {
   assert.strictEqual(await page.locator('dialog[open]').count(), 0);
   assert.strictEqual(await page.getAttribute('#ouvrir-reglages', 'aria-current'), 'page');
   assert.strictEqual(await page.isVisible('#ajouter'), false);
-  // Au départ « Apparence » seul est ouvert ; en ouvrir un autre le ferme.
+  // Sept tuiles en carton, sans ruban ; chacune ouvre sa fiche par le bas et dit la valeur en cours.
   await page.reload();
   await page.click('#ouvrir-reglages');
-  assert.deepStrictEqual(await groupesOuverts(page), ['Apparence']);
-  for (const nom of ['Liste', 'Gestes', 'Nouveaux colis', 'Automatisme', 'Sauvegarde', 'À propos']) {
-    await page.click(`#reglages summary >> text=${nom}`);
+  assert.deepStrictEqual(await page.locator('#reglages .tuile-reglage b').allTextContents(), ['Apparence', 'Liste', 'Gestes', 'Nouveaux colis', 'Automatisme', 'Sauvegarde', 'À propos']);
+  assert.deepStrictEqual(await page.locator('.tuile-reglage').first().evaluate((e) => [getComputedStyle(e).backgroundColor, getComputedStyle(e, '::before').content, e.querySelector('small').textContent]), ['rgb(185, 141, 88)', 'none', 'Système · Bleu']);
+  for (const nom of ['Apparence', 'Liste', 'Gestes', 'Nouveaux colis', 'Automatisme', 'Sauvegarde', 'À propos']) {
+    await page.click(`.tuile-reglage >> text=${nom}`);
     assert.deepStrictEqual(await groupesOuverts(page), [nom]);
     await controler(page, `${theme}, réglages ${nom}`);
+    await fermerRubrique(page);
   }
   for (const couleur of ['vert', 'violet', 'rouge', 'orange']) {
     await groupe(page, '#r-couleur');
     await choisir(page, '#r-couleur', couleur);
     await controler(page, `${theme}, réglages ${couleur}`);
-    await page.click('nav [data-vue=encours]');
+    await aller(page, 'encours');
     await controler(page, `${theme}, liste ${couleur}`);
     await page.click('#ouvrir-reglages');
   }
@@ -529,7 +551,7 @@ async function parcours(navigateur, url, theme) {
   await page.waitForFunction(() => document.querySelector('nav [data-vue=livres]').getAttribute('aria-current') === 'page');
   await page.click('#ouvrir-reglages');
   assert.deepStrictEqual(await page.evaluate(() => ['#r-couleur', '#r-taille', '#r-gauche', '#r-categorie'].map((i) => document.querySelector(i).value)), ['orange', 'tresgrande', 'rien', 'film']);
-  await page.click('nav [data-vue=encours]');
+  await aller(page, 'encours');
   await page.click('#ajouter');
   await page.click('#manuel');
   assert.strictEqual(await page.inputValue('#formulaire [name=categorie]'), 'film');
@@ -540,6 +562,8 @@ async function parcours(navigateur, url, theme) {
   await choisir(page, '#r-ouverture', 'encours');
   await groupe(page, '#r-couleur');
   await choisir(page, '#r-couleur', 'bleu');
+  // Le résumé de la tuile se met à jour juste après le choix.
+  await page.waitForFunction(() => document.querySelector('[data-ouvre=rg-apparence] small').textContent === 'Système · Bleu', null, { timeout: 2000 });
   await groupe(page, '#r-taille');
   await choisir(page, '#r-taille', 'normale');
   // Logo AM.31 : trois masques chargés, et deux appuis rapprochés alternent la couleur.
@@ -550,7 +574,7 @@ async function parcours(navigateur, url, theme) {
   await groupe(page, '#logo');
   await page.dblclick('#logo');
   assert.strictEqual(await page.getAttribute('#logo', 'data-couleur'), 'origine');
-  await page.click('nav [data-vue=encours]');
+  await aller(page, 'encours');
 
   // Un colis livré : carton gris et coche devant la date, ruban du transporteur conservé.
   // Saisie directe : ajouter() exige la catégorie par défaut, changée plus haut par les réglages.
@@ -560,7 +584,7 @@ async function parcours(navigateur, url, theme) {
   await onglet(page, 'statut');
   await choisir(page, '#formulaire [name=statut]', 'livre');
   await page.click('#formulaire [type=submit]');
-  await page.click('nav [data-vue=livres]');
+  await aller(page, 'livres');
   const livre = await page.locator('.carte.livre', { hasText: 'Carton recu' }).evaluate((c) => [getComputedStyle(c).backgroundColor, !!c.querySelector('.quand svg'), getComputedStyle(c, '::before').backgroundImage.startsWith('linear-gradient')]);
   assert.deepStrictEqual(livre, ['rgb(184, 182, 178)', true, true]);
   await controler(page, `${theme}, carton livré`);
@@ -570,7 +594,7 @@ async function parcours(navigateur, url, theme) {
   assert.deepStrictEqual(tete, ['rgb(184, 182, 178)', true, true]);
   await controler(page, `${theme}, fiche en carton`);
   await page.click('#detail [aria-label=Retour]');
-  await page.click('nav [data-vue=encours]');
+  await aller(page, 'encours');
 
   await page.setViewportSize({ width: 195, height: 422 });
   assert.strictEqual(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth), 0, 'débordement à 200 %');
@@ -601,7 +625,7 @@ async function stockagePlein(navigateur, url) {
   const frequents = Array.from({ length: 3 }, (_, i) => ({ id: `f${i}`, nom: `Lettre ${i}`, categorie: 'courrier', creeLe: Date.now(), majLe: 3, historique: [] }));
   await page.setInputFiles('#fichier', { name: 'frequents.json', mimeType: 'application/json', buffer: Buffer.from(JSON.stringify({ version: 1, colis: frequents })) });
   await page.waitForFunction(() => /Import terminé/.test(document.querySelector('#message-reglages').textContent));
-  await page.click('nav [data-vue=encours]');
+  await aller(page, 'encours');
   await page.click('.tuile >> nth=0');
   assert.strictEqual(await page.locator('#categories [data-categorie=courrier]').count(), 1, 'fréquentes après import');
   await page.click('#categories [data-fermer]');

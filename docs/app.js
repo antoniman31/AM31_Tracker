@@ -39,6 +39,11 @@
 
   function dire(cible, texte, alerte) {
     var m = $(cible);
+    // Le message des réglages suit la fiche ouverte, sinon il resterait caché derrière.
+    if (cible === '#message-reglages') {
+      var ouverte = document.querySelector('dialog.rubrique[open]');
+      if (ouverte) ouverte.querySelector('.tete').after(m); else $('#reglages').prepend(m);
+    }
     m.textContent = texte || '';
     m.hidden = !texte;
     m.classList.toggle('alerte', !!alerte);
@@ -550,6 +555,7 @@
     $('#ajouter').hidden = enReglages || !!selection;
     if (enReglages) {
       $('#outils').hidden = $('#puces').hidden = $('#sauvegarde').hidden = true;
+      resumer();
       return;
     }
     $('#outils').hidden = $('#ouvrir-recherche').getAttribute('aria-expanded') !== 'true';
@@ -1017,6 +1023,28 @@
   options(form.elements.categorie, Colis.CATEGORIES, function (v) { return v; });
   options($('#filtre'), Colis.CATEGORIES, function (v) { return v; });
   document.querySelectorAll('[data-icone]').forEach(function (b) { b.prepend(icone(b.dataset.icone)); });
+  // Toutes les fiches du bas : titre et croix en haut, le reste dans un carton (sans ruban).
+  document.querySelectorAll('dialog.feuille').forEach(function (d) {
+    var boite = d.querySelector('form') || d, caisse = el('div', 'caisse');
+    Array.from(boite.children).forEach(function (x) { if (!x.matches('.tete, .apropos')) caisse.append(x); });
+    boite.append(caisse);
+  });
+  // Chaque tuile des réglages dit la valeur en cours.
+  function resumer() {
+    var choisi = function (s) { var o = $(s).selectedOptions[0]; return o ? o.textContent : ''; };
+    var textes = {
+      apparence: choisi('#theme') + ' · ' + choisi('#r-couleur'), liste: choisi('#r-affichage'),
+      gestes: choisi('#r-gauche') + ' · ' + choisi('#r-droite'), nouveaux: choisi('#r-categorie'),
+      automatisme: 'Archiver : ' + choisi('#r-archiverApres').toLowerCase(),
+      sauvegarde: 'Rappel : ' + choisi('#r-rappel').toLowerCase(), apropos: 'Version · Statistiques'
+    };
+    Object.keys(textes).forEach(function (k) { $('[data-ouvre=rg-' + k + '] small').textContent = textes[k]; });
+  }
+  document.querySelectorAll('[data-ouvre]').forEach(function (b) {
+    b.addEventListener('click', function () { dire('#message-reglages', ''); $('#' + b.dataset.ouvre).showModal(); });
+  });
+  // En différé : un effacement refusé remet l'ancienne valeur après l'évènement.
+  $('#reglages').addEventListener('change', function () { setTimeout(resumer); }, true);
   document.querySelectorAll('[data-fermer]').forEach(function (b) {
     b.addEventListener('click', function () { b.closest('dialog').close(); });
   });

@@ -36,46 +36,55 @@
   <div id="liste"></div>
   <div id="reglages" hidden>
     <p id="message-reglages" class="message" role="status" hidden></p>
-    <details name="reglages" open>
-    <summary data-icone="keyboard_arrow_down">Apparence</summary>
+    <div class="tuiles-reglages">
+      <button type="button" class="tuile-reglage" data-ouvre="rg-apparence" data-icone="palette"><b>Apparence</b><small></small></button>
+      <button type="button" class="tuile-reglage" data-ouvre="rg-liste" data-icone="view_agenda"><b>Liste</b><small></small></button>
+      <button type="button" class="tuile-reglage" data-ouvre="rg-gestes" data-icone="swipe_left"><b>Gestes</b><small></small></button>
+      <button type="button" class="tuile-reglage" data-ouvre="rg-nouveaux" data-icone="add"><b>Nouveaux colis</b><small></small></button>
+      <button type="button" class="tuile-reglage" data-ouvre="rg-automatisme" data-icone="archive"><b>Automatisme</b><small></small></button>
+      <button type="button" class="tuile-reglage" data-ouvre="rg-sauvegarde" data-icone="download"><b>Sauvegarde</b><small></small></button>
+      <button type="button" class="tuile-reglage" data-ouvre="rg-apropos" data-icone="info"><b>À propos</b><small></small></button>
+    </div>
+    <dialog id="rg-apparence" class="feuille rubrique" aria-labelledby="rg-apparence-titre">
+      <div class="tete"><h2 id="rg-apparence-titre">Apparence</h2><button type="button" class="bouton rond croix" data-fermer data-icone="close" aria-label="Fermer"></button></div>
     <div class="liste-reglages">
       <label class="reglage" data-icone="contrast"><span>Thème</span><select id="theme"><option value="">Système</option><option value="clair">Clair</option><option value="sombre">Sombre</option></select></label>
       <label class="reglage" data-icone="palette"><span>Couleur</span><select id="r-couleur"><option value="bleu">Bleu</option><option value="vert">Vert</option><option value="violet">Violet</option><option value="rouge">Rouge</option><option value="orange">Orange</option></select></label>
       <label class="reglage" data-icone="format_size"><span>Taille du texte</span><select id="r-taille"><option value="normale">Normale</option><option value="grande">Grande</option><option value="tresgrande">Très grande</option></select></label>
     </div>
-    </details>
-    <details name="reglages">
-    <summary data-icone="keyboard_arrow_down">Liste</summary>
+    </dialog>
+    <dialog id="rg-liste" class="feuille rubrique" aria-labelledby="rg-liste-titre">
+      <div class="tete"><h2 id="rg-liste-titre">Liste</h2><button type="button" class="bouton rond croix" data-fermer data-icone="close" aria-label="Fermer"></button></div>
     <div class="liste-reglages">
       <label class="reglage" data-icone="view_agenda"><span>Vue En cours</span><select id="r-affichage"><option value="grandes">Grandes cartes</option><option value="petites">Petites cartes</option><option value="liste">Liste</option><option value="grille">Grille</option></select></label>
       <label class="reglage" data-icone="view_agenda"><span>Vue Livrés</span><select id="r-affichage-livres"><option value="grandes">Grandes cartes</option><option value="petites">Petites cartes</option><option value="liste">Liste</option><option value="grille">Grille</option></select></label>
       <label class="reglage" data-icone="sort"><span>Tri</span><select id="r-tri"><option value="date">Date</option><option value="nom">Nom</option><option value="transporteur">Transporteur</option></select></label>
       <label class="reglage" data-icone="home"><span>Ouverture</span><select id="r-ouverture"><option value="encours">En cours</option><option value="livres">Livrés</option></select></label>
     </div>
-    </details>
-    <details name="reglages">
-    <summary data-icone="keyboard_arrow_down">Gestes</summary>
+    </dialog>
+    <dialog id="rg-gestes" class="feuille rubrique" aria-labelledby="rg-gestes-titre">
+      <div class="tete"><h2 id="rg-gestes-titre">Gestes</h2><button type="button" class="bouton rond croix" data-fermer data-icone="close" aria-label="Fermer"></button></div>
     <div class="liste-reglages">
       <label class="reglage" data-icone="swipe_left"><span>Glisser à gauche</span><select id="r-gauche"><option value="archiver">Archiver</option><option value="livrer">Marquer livré</option><option value="supprimer">Supprimer</option><option value="rien">Rien</option></select></label>
       <label class="reglage" data-icone="swipe_right"><span>Glisser à droite</span><select id="r-droite"><option value="livrer">Marquer livré</option><option value="archiver">Archiver</option><option value="supprimer">Supprimer</option><option value="rien">Rien</option></select></label>
     </div>
-    </details>
-    <details name="reglages">
-    <summary data-icone="keyboard_arrow_down">Nouveaux colis</summary>
+    </dialog>
+    <dialog id="rg-nouveaux" class="feuille rubrique" aria-labelledby="rg-nouveaux-titre">
+      <div class="tete"><h2 id="rg-nouveaux-titre">Nouveaux colis</h2><button type="button" class="bouton rond croix" data-fermer data-icone="close" aria-label="Fermer"></button></div>
     <div class="liste-reglages">
       <label class="reglage" data-icone="local_shipping"><span>Transporteur</span><select id="r-transporteur"><option value="">Deviner</option></select></label>
       <label class="reglage" data-icone="redeem"><span>Catégorie</span><select id="r-categorie"></select></label>
     </div>
-    </details>
-    <details name="reglages">
-    <summary data-icone="keyboard_arrow_down">Automatisme</summary>
+    </dialog>
+    <dialog id="rg-automatisme" class="feuille rubrique" aria-labelledby="rg-automatisme-titre">
+      <div class="tete"><h2 id="rg-automatisme-titre">Automatisme</h2><button type="button" class="bouton rond croix" data-fermer data-icone="close" aria-label="Fermer"></button></div>
     <div class="liste-reglages">
       <label class="reglage" data-icone="archive"><span>Archiver après</span><select id="r-archiverApres"><option value="0">Jamais</option><option value="1">1 jour</option><option value="7">7 jours</option><option value="30">30 jours</option><option value="90">90 jours</option></select></label>
       <label class="reglage" data-icone="delete"><span>Effacer les archives après</span><select id="r-effacerApres"><option value="0">Jamais</option><option value="90">3 mois</option><option value="365">1 an</option><option value="730">2 ans</option><option value="1825">5 ans</option></select></label>
     </div>
-    </details>
-    <details name="reglages">
-    <summary data-icone="keyboard_arrow_down">Sauvegarde</summary>
+    </dialog>
+    <dialog id="rg-sauvegarde" class="feuille rubrique" aria-labelledby="rg-sauvegarde-titre">
+      <div class="tete"><h2 id="rg-sauvegarde-titre">Sauvegarde</h2><button type="button" class="bouton rond croix" data-fermer data-icone="close" aria-label="Fermer"></button></div>
     <div class="liste-reglages">
       <label class="reglage" data-icone="event"><span>Rappel de sauvegarde</span><select id="r-rappel"><option value="30">30 jours</option><option value="7">7 jours</option><option value="90">90 jours</option><option value="0">Jamais</option></select></label>
       <button type="button" class="reglage " id="exporter" data-icone="download"><span>Exporter</span></button>
@@ -84,9 +93,9 @@
     </div>
     <p class="sous">Sur ce téléphone seulement : exporte.</p>
     <input type="file" id="fichier" accept="application/json,.json" hidden>
-    </details>
-    <details name="reglages">
-    <summary data-icone="keyboard_arrow_down">À propos</summary>
+    </dialog>
+    <dialog id="rg-apropos" class="feuille rubrique" aria-labelledby="rg-apropos-titre">
+      <div class="tete"><h2 id="rg-apropos-titre">À propos</h2><button type="button" class="bouton rond croix" data-fermer data-icone="close" aria-label="Fermer"></button></div>
   <div class="apropos">
     <button type="button" class="am31" id="logo" data-couleur="app" aria-label="Logo AM.31. Double appui : alterner la couleur de l'appli et le bleu d'origine.">
       <span class="am31-logo" aria-hidden="true"><i class="am31-c"></i><i class="am31-r"></i><i class="am31-l"></i></span>
@@ -96,7 +105,7 @@
     <div class="liste-reglages">
       <button type="button" class="reglage " id="ouvrir-stats" data-icone="bar_chart"><span>Statistiques</span></button>
     </div>
-    </details>
+    </dialog>
   </div>
 </main>
 <div id="annulation" class="annulation" role="status" hidden><span id="annulation-texte"></span><button type="button" class="bouton" id="annuler">Annuler</button></div>

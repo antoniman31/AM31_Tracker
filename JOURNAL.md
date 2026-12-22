@@ -361,3 +361,7 @@ Carton avec ruban et filet aux couleurs de marque du transporteur, carton gris e
 ### Site : fiche en carton avec ruban — 22/12/2026
 
 ### Site : Statistiques dans « À propos », rubrique « Plus » retirée — 22/12/2026
+
+### Site : Réglages en tuiles et fiches du bas harmonisées — 22/12/2026
+
+Les Réglages sont sept tuiles en carton sans ruban, chacune ouvre sa fiche par le bas et dit la valeur en cours. Toutes les fiches du bas (ajout, modification, menu, choix, catégories, statistiques, réglages) mettent leur contenu dans le même carton.
