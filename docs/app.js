@@ -974,7 +974,13 @@
     else delete document.documentElement.dataset.theme;
     $('#theme').value = document.documentElement.dataset.theme || '';
     etiqueter($('#theme'));
+    teinterBarre();
   }
+  // La barre d'état du téléphone prend le carton du thème affiché, choisi dans l'appli ou par le système.
+  function teinterBarre() {
+    $('meta[name=theme-color]').content = getComputedStyle(document.documentElement).getPropertyValue('--carton').trim();
+  }
+  matchMedia('(prefers-color-scheme: dark)').addEventListener('change', teinterBarre);
 
   function proposerTransporteur() {
     if (!transporteurChoisi) form.elements.transporteur.value = Colis.devinerTransporteur(form.elements.numero.value) || regles.transporteur || 'autre';

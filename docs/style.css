@@ -2,7 +2,7 @@
 :root {
   --fond: #f7ecd8; --surface: #f7ecd8; --texte: #1f1204; --texte2: #3d2a12; --bord: #8a6638;
   --accent: #6f4a22; --sur-accent: #fbf2e2; --piste: #c9ab7c; --focus: #6f4a22; --halo: #fbf2e2;
-  /* Fond « étiquette posée » : seules ces teintes suivent le thème. */
+  /* Fond « étiquette posée » : suit le thème, comme le carton (plus sombre en mode sombre). */
   --page: #d9c09a; --label: #f7ecd8; --label-texte: #1f1204; --label-panneau: #e8d3ac;
   --t-autre: #756b58; --f-autre: #f8f5ee; --t-amazon: #945900; --f-amazon: #ffedd1; --t-colissimo: #a4450d; --f-colissimo: #fbe3d4; --t-chronopost: #006998; --f-chronopost: #d1edf9; --t-mondialrelay: #ac0040; --f-mondialrelay: #f0d1dd; --t-dpd: #b9002a; --f-dpd: #f9d1da; --t-ups: #351c15; --f-ups: #dbd6d5; --t-fedex: #4d148c; --f-fedex: #dfd5ea; --t-dhl: #7f6600; --f-dhl: #fff6d1; --t-gls: #061ab1; --f-gls: #d2d6f1; --alerte: #6e0b05; --logo-contour: #2464c0; --logo-remplissage: #4aabff;
   /* Rubans adhésifs : couleurs de marque, les mêmes dans les deux thèmes. Carton et encre : idem, un carton reste un carton. */
@@ -21,10 +21,12 @@
 }
 :root[data-theme="sombre"] {
   --page: #150f08; --label: #150f08; --label-texte: #f3e3c6; --label-panneau: #2b2116;
+  --carton: #9a7244; --carton-livre: #8c8a86; --carton-vide: #634626; --livre-vide: #464440; --encre: #120a02;
 }
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="clair"]) {
     --page: #150f08; --label: #150f08; --label-texte: #f3e3c6; --label-panneau: #2b2116;
+    --carton: #9a7244; --carton-livre: #8c8a86; --carton-vide: #634626; --livre-vide: #464440; --encre: #120a02;
   }
 }
 [data-t="autre"] { --c: var(--t-autre); --f: var(--f-autre); --r: var(--r-autre); --r2: var(--r2-autre); }

@@ -389,3 +389,7 @@ Effacement automatique seulement après export, logo à l'accent sur étiquette 
 ### Version écrite à la publication, site publié par la CI — 23/12/2026
 
 `docs/version.js` sort du dépôt ; la CI le génère et publie `docs/` sur Pages après les contrôles, depuis `main` seulement.
+
+### Site : carton plus sombre en mode sombre — 23/12/2026
+
+Cartes (livrés compris), en-tête, barre du bas, fiches et feuilles ; le mode clair ne change pas. La barre d'état suit.

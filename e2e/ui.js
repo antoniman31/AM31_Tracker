@@ -24,6 +24,8 @@ const servir = () => new Promise((ok) => {
 });
 
 // Contraste de chaque texte visible avec le premier fond opaque derrière lui.
+const CARTON = { light: 'rgb(185, 141, 88)', dark: 'rgb(154, 114, 68)' }, LIVRE = { light: 'rgb(184, 182, 178)', dark: 'rgb(140, 138, 134)' };
+const cartonDe = async (page) => CARTON[await page.evaluate(() => { const t = document.documentElement.dataset.theme; return t ? (t === 'sombre' ? 'dark' : 'light') : (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'); })];
 const textesPeuLisibles = (page) => page.evaluate(() => {
   const rvb = (c) => c.match(/[\d.]+/g).map(Number);
   const lum = (c) => rvb(c).slice(0, 3).map((x) => x / 255).map((x) => (x <= 0.03928 ? x / 12.92 : ((x + 0.055) / 1.055) ** 2.4))
@@ -96,15 +98,15 @@ async function controler(page, ou) {
   if (colles.length) { console.log('collé', ou, JSON.stringify([...new Set(colles)])); process.exitCode = 1; }
   assert.strictEqual(await page.locator('select:visible').count(), 0, `liste déroulante visible (${ou})`);
   // Toutes les feuilles du bas : entièrement en carton, sans ruban, onglets en bas et aucun vide sous le contenu.
-  const fautes = await page.evaluate(() => [...document.querySelectorAll('dialog.feuille[open]')].flatMap((d) => {
+  const fautes = await page.evaluate((carton) => [...document.querySelectorAll('dialog.feuille[open]')].flatMap((d) => {
     d.getAnimations().forEach((a) => a.finish());
     const f = d.getBoundingClientRect(), c = d.querySelector('.caisse'), out = [];
-    if (getComputedStyle(d).backgroundColor !== 'rgb(185, 141, 88)' || !c || getComputedStyle(c, '::before').content !== 'none') out.push(`${d.id} : pas en carton`);
+    if (getComputedStyle(d).backgroundColor !== carton || !c || getComputedStyle(c, '::before').content !== 'none') out.push(`${d.id} : pas en carton`);
     if (c && f.bottom - c.getBoundingClientRect().bottom > 32 && d.scrollHeight <= d.clientHeight) out.push(`${d.id} : vide sous le contenu`);
     const o = [...d.querySelectorAll('.onglets')].find((x) => x.checkVisibility());
     if (o && f.bottom - o.getBoundingClientRect().bottom > 40) out.push(`${d.id} : onglets pas en bas`);
     return out;
-  }));
+  }), await cartonDe(page));
   assert.deepStrictEqual(fautes, [], ou);
   // Aucun bouton noir : tout bouton visible est clair, ou brun cuir quand il est choisi.
   assert.deepStrictEqual(await page.evaluate(() => [...document.querySelectorAll('button, a.bouton')].filter((b) => {
@@ -235,7 +237,9 @@ async function parcours(navigateur, url, theme) {
   assert.strictEqual(await page.locator('#liste .titre img').count(), 0, 'le texte saisi ne doit pas devenir du HTML');
   await controler(page, `${theme}, liste`);
   const fonds = await page.evaluate(() => ['header', 'nav'].map((s) => getComputedStyle(document.querySelector(s)).backgroundColor));
-  assert.deepStrictEqual(fonds, ['rgb(185, 141, 88)', 'rgb(185, 141, 88)'], 'en-tête et barre en carton');
+  assert.deepStrictEqual(fonds, [CARTON[theme], CARTON[theme]], 'en-tête et barre en carton');
+  // La barre d'état du téléphone suit le même carton.
+  assert.strictEqual(await page.getAttribute('meta[name=theme-color]', 'content'), theme === 'dark' ? '#9a7244' : '#b98d58');
   assert.strictEqual(await page.locator('header #puces button').count() > 1, true, 'filtres dans l\'en-tête');
   // La fiche d'un colis : carton en haut, étiquette détachable dessous, aucun mot coupé sur un bouton.
   await page.locator('.ouvrir').first().click();
@@ -244,7 +248,7 @@ async function parcours(navigateur, url, theme) {
     const fiche = await page.evaluate(() => ['#detail', '#detail .contenu'].map((s) => getComputedStyle(document.querySelector(s)).backgroundColor).concat(getComputedStyle(document.querySelector('#detail .contenu')).borderTopStyle));
     // En sombre, l'étiquette prend la couleur du fond de la page ; les boutons restent crème.
     const label = theme === 'dark' ? 'rgb(21, 15, 8)' : 'rgb(247, 236, 216)';
-    assert.deepStrictEqual(fiche, ['rgb(185, 141, 88)', label, 'dashed'], nom);
+    assert.deepStrictEqual(fiche, [CARTON[theme], label, 'dashed'], nom);
     assert.deepStrictEqual(await page.locator('#detail .contenu .bouton:not(.principal)').evaluateAll((l) => [...new Set(l.map((b) => getComputedStyle(b).backgroundColor))].filter((c) => c !== 'rgb(247, 236, 216)')), [], `boutons crème (${nom})`);
     await controler(page, `${theme}, étiquette ${nom}`);
     assert.deepStrictEqual(await page.locator('#detail .contenu .bouton').evaluateAll((l) => l.filter((b) => {
@@ -606,7 +610,7 @@ async function parcours(navigateur, url, theme) {
   await page.reload();
   await page.click('#ouvrir-reglages');
   assert.deepStrictEqual(await page.locator('#reglages .tuile-reglage b').allTextContents(), ['Apparence', 'Liste', 'Gestes', 'Nouveaux colis', 'Automatisme', 'Sauvegarde', 'À propos']);
-  assert.deepStrictEqual(await page.locator('.tuile-reglage').first().evaluate((e) => [getComputedStyle(e).backgroundColor, getComputedStyle(e, '::before').content, e.querySelector('small').textContent]), ['rgb(185, 141, 88)', 'none', 'Système · Normale']);
+  assert.deepStrictEqual(await page.locator('.tuile-reglage').first().evaluate((e) => [getComputedStyle(e).backgroundColor, getComputedStyle(e, '::before').content, e.querySelector('small').textContent]), [CARTON[theme], 'none', 'Système · Normale']);
   for (const nom of ['Apparence', 'Liste', 'Gestes', 'Nouveaux colis', 'Automatisme', 'Sauvegarde', 'À propos']) {
     await page.click(`.tuile-reglage >> text=${nom}`);
     assert.deepStrictEqual(await groupesOuverts(page), [nom]);
@@ -674,12 +678,12 @@ async function parcours(navigateur, url, theme) {
   await page.click('#formulaire [type=submit]');
   await aller(page, 'livres');
   const livre = await page.locator('.carte.livre', { hasText: 'Carton recu' }).evaluate((c) => [getComputedStyle(c).backgroundColor, !!c.querySelector('.quand svg'), getComputedStyle(c, '::before').backgroundImage.startsWith('linear-gradient')]);
-  assert.deepStrictEqual(livre, ['rgb(184, 182, 178)', true, true]);
+  assert.deepStrictEqual(livre, [LIVRE[theme], true, true]);
   await controler(page, `${theme}, carton livré`);
   // La fiche reprend le carton et son ruban.
   await page.locator('.ouvrir').first().click();
   const tete = await page.locator('#detail .entete').evaluate((e) => [getComputedStyle(e).backgroundColor, getComputedStyle(e, '::before').backgroundImage.startsWith('linear-gradient'), e.classList.contains('livre')]);
-  assert.deepStrictEqual(tete, ['rgb(184, 182, 178)', true, true]);
+  assert.deepStrictEqual(tete, [LIVRE[theme], true, true]);
   await controler(page, `${theme}, fiche en carton`);
   await page.click('#detail [aria-label=Retour]');
   await aller(page, 'encours');
