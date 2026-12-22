@@ -375,7 +375,6 @@
     var visibles = Colis.choisir(liste, filtres);
     var grille = el('div', 'grille');
     grille.dataset.affichage = affichage;
-    grille.dataset.vue = vue;
     visibles.forEach(function (c) { grille.append(carte(c)); });
     zone.replaceChildren(grille);
     var somme = Colis.total(visibles);

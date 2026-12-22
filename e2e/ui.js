@@ -126,6 +126,15 @@ async function parcours(navigateur, url, theme) {
       [Math.round(t.clientHeight / parseFloat(getComputedStyle(t).lineHeight)), t.scrollHeight > t.clientHeight]);
     assert.deepStrictEqual([lignes, coupe], [2, true], 'nom long non coupé à deux lignes');
   }
+  // Pareil dans Livrés.
+  await page.locator('.carte', { hasText: 'interminable' }).locator('.plus').click();
+  await page.click('#menu-actions >> text=Archiver');
+  await page.click('nav [data-vue=livres]');
+  const titre = page.locator('.carte .titre', { hasText: 'interminable' });
+  assert.strictEqual(await titre.evaluate((t) => Math.round(t.clientHeight / parseFloat(getComputedStyle(t).lineHeight))), 2, 'Livrés : deux lignes');
+  await page.locator('.carte', { hasText: 'interminable' }).locator('.plus').click();
+  await page.click('#menu-actions >> text=Désarchiver');
+  await page.click('nav [data-vue=encours]');
   await page.locator('.carte', { hasText: 'interminable' }).locator('.plus').click();
   await page.click('#menu-actions >> text=Supprimer');
 

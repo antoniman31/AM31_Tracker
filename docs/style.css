@@ -61,8 +61,8 @@ button.tuile { border: 0; padding: 0; pointer-events: auto; }
 .tuile img { width: 100%; height: 100%; object-fit: cover; }
 .corps { flex: 1; min-width: 0; display: flex; flex-direction: column; }
 .titre { font-weight: 700; }
-/* En cours : deux lignes au plus, puis « … » ; le nom entier reste dans la fiche. */
-.grille[data-vue="encours"] .titre { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; overflow: hidden; }
+/* Deux lignes au plus, puis « … » ; le nom entier reste dans la fiche. */
+.grille .titre { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; overflow: hidden; }
 .etat { font-size: var(--t-petit); font-weight: 600; color: var(--c); }
 .quand { display: block; font-size: 1.25rem; font-weight: 800; color: var(--c); margin-top: var(--e2); }
 .plus { position: absolute; top: var(--e3); right: var(--e1); width: var(--cible); border: 0; background: none; color: var(--c); display: grid; place-items: center; }

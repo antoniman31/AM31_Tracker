@@ -251,3 +251,5 @@ Demandé par Antoni, après maquette. Catégories ajoutées d'après les univers
 ### Site : 42 catégories, ajout et modification en panneau du bas — 22/12/2026
 
 Demandé par Antoni : les catégories de sa capture Deliveries, fusionnées avec les 16 (Électronique gardée sous « High-tech »), triées par ordre alphabétique, « Autre » en dernier.
+
+### Site : noms sur deux lignes aussi dans Livrés — 22/12/2026
