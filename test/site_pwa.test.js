@@ -24,3 +24,13 @@ test('manifeste : installable, et chaque icône a la taille annoncée', () => {
     assert.strictEqual(`${png.readUInt32BE(16)}x${png.readUInt32BE(20)}`, i.sizes);
   }
 });
+
+test('logo AM.31 : les trois masques existent et sont gardés hors ligne', () => {
+  const css = lis('style.css'), sw = lis('sw.js');
+  for (const c of ['contour', 'remplissage', 'reflets']) {
+    const f = `logo/am31-masque-${c}.png`;
+    assert.ok(css.includes(f), `${f} non utilisé`);
+    assert.ok(sw.includes(`'${f}'`), `${f} absent du cache`);
+    assert.ok(fs.existsSync(path.join(docs, f)), `${f} introuvable`);
+  }
+});

@@ -1,7 +1,7 @@
 /* Jetons : couleurs, tailles et espacements ne sont écrits qu'ici. */
 :root {
   --fond: #f7f8fa; --surface: #ffffff; --texte: #17191c; --texte2: #454a52; --bord: #878d96;
-  --accent: #0b57d0; --sur-accent: #ffffff; --piste: #d5d8de; --alerte: #b3261e; --logo-origine: #0b57d0; --fond-logo-origine: #ffffff;
+  --accent: #0b57d0; --sur-accent: #ffffff; --piste: #d5d8de; --alerte: #b3261e; --logo-contour: #2464c0; --logo-remplissage: #4aabff;
   --e1: 4px; --e2: 8px; --e3: 12px; --e4: 16px; --e5: 24px;
   --cible: 48px; --rayon: 12px; --t-petit: 0.875rem;
   color-scheme: light;
@@ -17,7 +17,7 @@
   }
 }
 * { box-sizing: border-box; }
-[hidden] { display: none !important; }
+[hidden] { display: none; }
 body { margin: 0; background: var(--fond); color: var(--texte); font-family: system-ui, sans-serif; line-height: 1.4; }
 header, main { max-width: 640px; margin: 0 auto; padding: var(--e3) max(var(--e4), env(safe-area-inset-right)) 0 max(var(--e4), env(safe-area-inset-left)); }
 header { display: flex; justify-content: space-between; align-items: center; padding-top: max(var(--e3), env(safe-area-inset-top)); }
@@ -58,7 +58,14 @@ dialog::backdrop { background: rgb(0 0 0 / 0.5); }
 dialog h2 { margin-top: 0; }
 .message { border: 2px solid var(--bord); border-radius: var(--rayon); padding: var(--e3); }
 .message.alerte { border-color: var(--alerte); color: var(--alerte); }
-.apropos { display: flex; align-items: center; gap: var(--e3); }
-.logo { user-select: none; flex: none; min-width: var(--cible); height: var(--cible); padding: 0 var(--e1); border: 2px solid currentColor; border-radius: var(--rayon); background: none; color: var(--accent); font-weight: 700; font-size: var(--t-petit); }
-.logo.bleu { color: var(--logo-origine); background: var(--fond-logo-origine); }
+.apropos { display: grid; justify-items: center; text-align: center; }
+/* Logo AM.31 (le même que dans les autres applis) : trois masques colorés par l'accent, bleu d'origine au double appui. */
+.am31 { --am31-contour: color-mix(in srgb, var(--accent) 58%, black); --am31-remplissage: color-mix(in srgb, var(--accent) 72%, white);
+  min-width: var(--cible); min-height: var(--cible); padding: var(--e2) var(--e3); border: 0; border-radius: var(--rayon); background: none; display: grid; place-items: center; user-select: none; -webkit-tap-highlight-color: transparent; }
+.am31[data-couleur="origine"] { --am31-contour: var(--logo-contour); --am31-remplissage: var(--logo-remplissage); }
+.am31-logo { position: relative; display: block; width: 106px; height: 34px; }
+.am31-logo > i { position: absolute; inset: 0; -webkit-mask-size: 100% 100%; mask-size: 100% 100%; -webkit-mask-repeat: no-repeat; mask-repeat: no-repeat; }
+.am31-c { background: var(--am31-contour); -webkit-mask-image: url('logo/am31-masque-contour.png'); mask-image: url('logo/am31-masque-contour.png'); }
+.am31-r { background: var(--am31-remplissage); -webkit-mask-image: url('logo/am31-masque-remplissage.png'); mask-image: url('logo/am31-masque-remplissage.png'); }
+.am31-l { background: color-mix(in srgb, var(--am31-remplissage) 30%, white); -webkit-mask-image: url('logo/am31-masque-reflets.png'); mask-image: url('logo/am31-masque-reflets.png'); }
 @media (prefers-reduced-motion: no-preference) { .bouton { transition: background-color .15s; } }

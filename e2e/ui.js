@@ -1,0 +1,137 @@
+// Contrôles dans un vrai navigateur (CI « lourde ») : contraste, zones tactiles, logo, hors ligne, zoom 200 %.
+// Hors du dossier test/ pour que « node --test » reste sans dépendance. Lancement : node e2e/ui.js
+'use strict';
+const assert = require('node:assert');
+const fs = require('node:fs'), http = require('node:http'), path = require('node:path');
+const { chromium } = require('playwright');
+
+const RACINE = path.join(__dirname, '..', 'docs');
+const TYPES = { '.js': 'text/javascript', '.css': 'text/css', '.html': 'text/html', '.png': 'image/png', '.webmanifest': 'application/manifest+json' };
+
+const servir = () => new Promise((ok) => {
+  const s = http.createServer((q, r) => {
+    let p = decodeURIComponent(q.url.split('?')[0]);
+    if (p.endsWith('/')) p += 'index.html';
+    try {
+      const d = fs.readFileSync(path.join(RACINE, path.normalize(p)));
+      r.setHeader('content-type', TYPES[path.extname(p)] || 'application/octet-stream');
+      r.end(d);
+    } catch { r.statusCode = 404; r.end(); }
+  }).listen(0, () => ok(s));
+});
+
+// Contraste de chaque texte visible avec le premier fond opaque derrière lui.
+const textesPeuLisibles = (page) => page.evaluate(() => {
+  const rvb = (c) => c.match(/[\d.]+/g).map(Number);
+  const lum = (c) => rvb(c).slice(0, 3).map((x) => x / 255).map((x) => (x <= 0.03928 ? x / 12.92 : ((x + 0.055) / 1.055) ** 2.4))
+    .reduce((s, x, i) => s + x * [0.2126, 0.7152, 0.0722][i], 0);
+  const fond = (n) => {
+    for (; n; n = n.parentElement) {
+      const c = getComputedStyle(n).backgroundColor;
+      if (rvb(c)[3] !== 0) return c;
+    }
+    return 'rgb(255,255,255)';
+  };
+  const racine = document.querySelector('dialog[open]') || document.body;
+  return [...racine.querySelectorAll('*')]
+    .filter((e) => e.getClientRects().length && e.tagName !== 'OPTION' && [...e.childNodes].some((n) => n.nodeType === 3 && n.textContent.trim()))
+    .map((e) => {
+      const [a, b] = [lum(getComputedStyle(e).color), lum(fond(e))];
+      return [e.textContent.trim().slice(0, 30), Math.round(((Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05)) * 100) / 100];
+    })
+    .filter(([, ratio]) => ratio < 4.5);
+});
+
+const ciblesTropPetites = (page) => page.evaluate(() => {
+  const racine = document.querySelector('dialog[open]') || document.body;
+  return [...racine.querySelectorAll('button, a[href], select, summary, input:not([type=file])')]
+    .filter((e) => e.getClientRects().length)
+    .map((e) => { const r = e.getBoundingClientRect(); return [e.id || e.textContent.trim().slice(0, 20), r.width, r.height]; })
+    .filter(([, l, h]) => l < 48 || h < 48);
+});
+
+async function controler(page, ou) {
+  assert.deepStrictEqual(await textesPeuLisibles(page), [], `contraste insuffisant (${ou})`);
+  assert.deepStrictEqual(await ciblesTropPetites(page), [], `cible sous 48 px (${ou})`);
+}
+
+async function ajouter(page, champs) {
+  await page.click('#ajouter');
+  for (const [nom, valeur] of Object.entries(champs)) await page.fill(`[name=${nom}]`, valeur);
+  await page.click('#formulaire [type=submit]');
+}
+
+async function parcours(navigateur, url, theme) {
+  const contexte = await navigateur.newContext({ viewport: { width: 390, height: 844 }, colorScheme: theme });
+  const page = await contexte.newPage();
+  const erreurs = [], dehors = [];
+  page.on('pageerror', (e) => erreurs.push(e.message));
+  page.on('console', (m) => m.type() === 'error' && erreurs.push(m.text()));
+  page.on('request', (r) => { if (!r.url().startsWith(url) && !r.url().startsWith('blob:')) dehors.push(r.url()); });
+  await page.goto(url);
+  await controler(page, `${theme}, liste vide`);
+
+  await page.click('#ajouter');
+  await controler(page, `${theme}, formulaire`);
+  await page.click('#formulaire [type=submit]');
+  assert.match(await page.textContent('#erreur-fiche'), /nom/i);
+  await page.click('#fiche [data-fermer]');
+
+  await ajouter(page, { nom: '<img src=x onerror=alert(1)> Article A', numero: 'XN 000 000 000 JB', prevue: '2030-01-02' });
+  await ajouter(page, { nom: 'Article B' });
+  assert.strictEqual(await page.locator('#liste img').count(), 0, 'le texte saisi ne doit pas devenir du HTML');
+  await page.click('.tete');
+  await controler(page, `${theme}, liste`);
+  await page.selectOption('.carte select', 'livre');
+  await page.click('summary');
+  await controler(page, `${theme}, archive`);
+
+  await page.click('#ouvrir-reglages');
+  await controler(page, `${theme}, réglages`);
+  assert.match(await page.textContent('#reglages'), /Fait par AntoniMan31\/Claude Code/);
+  // Logo AM.31 : trois masques chargés, et deux appuis rapprochés alternent la couleur.
+  assert.strictEqual(await page.locator('#logo i').count(), 3, 'logo AM.31 absent');
+  for (const f of ['contour', 'remplissage', 'reflets']) {
+    assert.ok((await page.request.get(`${url}logo/am31-masque-${f}.png`)).ok(), `masque ${f} absent`);
+  }
+  await page.dblclick('#logo');
+  assert.strictEqual(await page.getAttribute('#logo', 'data-couleur'), 'origine');
+  await page.click('#reglages [data-fermer]');
+
+  await page.setViewportSize({ width: 195, height: 422 });
+  assert.strictEqual(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth), 0, 'débordement à 200 %');
+  assert.deepStrictEqual(erreurs, []);
+  assert.deepStrictEqual(dehors, [], 'aucune requête vers un autre serveur');
+  await contexte.close();
+}
+
+async function horsLigne(navigateur, serveur, url) {
+  const page = await (await navigateur.newContext()).newPage();
+  await page.goto(url);
+  await page.evaluate(() => navigator.serviceWorker.ready.then(() => true));
+  const { installabilityErrors } = await (await page.context().newCDPSession(page)).send('Page.getInstallabilityErrors');
+  assert.deepStrictEqual(installabilityErrors, []);
+  serveur.close();
+  serveur.closeAllConnections();
+  await page.reload();
+  await ajouter(page, { nom: 'Hors ligne' });
+  await page.reload();
+  assert.match(await page.textContent('#liste'), /Hors ligne/);
+}
+
+(async () => {
+  const serveur = await servir();
+  const url = `http://localhost:${serveur.address().port}/`;
+  const navigateur = await chromium.launch();
+  try {
+    for (const theme of ['light', 'dark']) await parcours(navigateur, url, theme);
+    await horsLigne(navigateur, serveur, url);
+    console.log('Contrôles navigateur : tout est passé.');
+  } catch (e) {
+    console.error(e.message);
+    process.exitCode = 1;
+  } finally {
+    await navigateur.close();
+    serveur.close();
+  }
+})();

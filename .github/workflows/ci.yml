@@ -1,0 +1,48 @@
+name: CI
+on:
+  pull_request:
+  push:
+    branches: [main]
+permissions:
+  contents: read
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  rapide:
+    name: Syntaxe et tests
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 22
+      - run: find apps-script docs e2e lot0 test -name '*.js' -print0 | xargs -0 -n1 node --check
+      - run: node --test
+  portee:
+    name: Portée du changement
+    runs-on: ubuntu-latest
+    outputs:
+      lourd: ${{ steps.f.outputs.lourd }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+      - id: f
+        env:
+          BASE: ${{ github.event.pull_request.base.sha }}
+        run: |
+          if [ -z "$BASE" ] || git diff --name-only "$BASE"...HEAD | grep -qv '\.md$'; then echo lourd=oui; else echo lourd=non; fi >> "$GITHUB_OUTPUT"
+  lourd:
+    name: Navigateur
+    needs: portee
+    if: needs.portee.outputs.lourd == 'oui'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 22
+      # Version figée, sans package.json : le dépôt reste sans dépendance.
+      - run: npm install --no-save --no-package-lock playwright@1.63.0 && npx playwright install --with-deps chromium
+      - run: node e2e/ui.js

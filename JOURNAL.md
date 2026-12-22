@@ -211,3 +211,7 @@ Après comparaison (descriptions de Deliveries, AfterShip, PackageMate ; écrans
 ### Site : mélange compte à rebours et frise — 22/12/2026
 
 Quatre maquettes en images montrées à Antoni (il ne veut plus de schémas ASCII) : il choisit le mélange 1+2, version « barre fine ». Barre de 4 segments sous chaque colis, bouton d'ajout réduit à un « + », titres de section en petites capitales.
+
+### CI, contrôles navigateur et logo AM.31 — 22/12/2026
+
+Après le point sur les règles non respectées : CI à deux niveaux (versions d'actions reprises de `game-library`, playwright 1.63.0 figé sans `package.json`), test navigateur `e2e/ui.js` dans le dépôt (vu échouer sur l'ancien logo et sur un texte pâli exprès). Vrai logo AM.31 copié de `game-library` (trois masques, double appui).

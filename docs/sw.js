@@ -1,7 +1,8 @@
 // Réseau d'abord : une mise à jour publiée s'applique dès qu'on est en ligne ; le cache ne sert que hors ligne.
 var CACHE = 'am31-v1';
 var FICHIERS = ['./', 'index.html', 'style.css', 'version.js', 'icones.js', 'colis.js', 'app.js',
-  'manifest.webmanifest', 'icone-192.png', 'icone-512.png', 'icone-maskable-512.png'];
+  'manifest.webmanifest', 'logo/am31-masque-contour.png', 'logo/am31-masque-remplissage.png', 'logo/am31-masque-reflets.png',
+  'icone-192.png', 'icone-512.png', 'icone-maskable-512.png'];
 
 self.addEventListener('install', function (e) {
   // cache: 'reload' évite de figer une copie périmée du cache HTTP du navigateur.

@@ -11,3 +11,7 @@ Plan et ordre des lots : voir « Règles propres à ce dépôt » dans `CLAUDE.m
 ## Site (ajout manuel)
 
 `docs/` : saisie manuelle des colis (liste en compte à rebours avec barre d'avancement, ajouter, scanner un code-barres si le navigateur le permet, transporteur proposé d'après le numéro, changer le statut, modifier, supprimer, archive des livrés, lien de suivi, export et import). Colis enregistrés sur l'appareil seulement, aucune mise à jour automatique. Installable (PWA) et utilisable hors ligne. Après un commit du site, lancer `outils/version.sh` puis commiter `docs/version.js`.
+
+## Contrôles
+
+`node --test` (sans dépendance) et `node e2e/ui.js` (Playwright : contraste, zones tactiles, logo, hors ligne, zoom). La CI (`.github/workflows/ci.yml`) lance les premiers à chaque PR, le second sauf si la PR ne touche que des `.md`.

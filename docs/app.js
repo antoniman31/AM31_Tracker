@@ -244,7 +244,15 @@
   $('#ajouter').addEventListener('click', function () { ouvrirFiche(null); });
   $('#ouvrir-reglages').addEventListener('click', function () { dire('#message-reglages', ''); $('#reglages').showModal(); });
   $('#version').textContent = 'Version ' + window.VERSION.commit + ' · ' + window.VERSION.date + ' (heure de Paris)';
-  $('#logo').addEventListener('dblclick', function () { this.classList.toggle('bleu'); });
+  // Deux appuis rapprochés plutôt que « dblclick » : marche au doigt et au clavier (comme dans les autres applis AM.31).
+  var dernierAppui = 0;
+  $('#logo').addEventListener('click', function () {
+    var maintenant = performance.now();
+    if (dernierAppui > 0 && maintenant - dernierAppui < 350) {
+      this.dataset.couleur = this.dataset.couleur === 'origine' ? 'app' : 'origine';
+      dernierAppui = 0;
+    } else dernierAppui = maintenant;
+  });
 
   $('#theme').addEventListener('change', function () {
     appliquerTheme(this.value);
