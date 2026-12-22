@@ -400,6 +400,50 @@
     return bloc;
   }
 
+  var statsCategorie = '', statsTout = false;
+  function barreRang(nom, n, max, total) {
+    var ligne = el('span', 'rang-contenu'), barre = el('i');
+    barre.style.width = Math.round((n / max) * 100) + '%';
+    ligne.append(el('span', '', nom), el('strong', '', n + ' · ' + Math.round((n / total) * 100) + ' %'), barre);
+    return ligne;
+  }
+  function blocsCategories(r) {
+    var blocs = [], rangs = el('div', 'bloc');
+    rangs.append(el('strong', '', 'Classement'), el('span', 'sous', 'Touche une catégorie pour la suivre année par année.'));
+    (statsTout ? r.categories : r.categories.slice(0, 10)).forEach(function (e) {
+      var b = el('button', 'rang'), ouvert = e.cle === statsCategorie;
+      b.type = 'button';
+      b.setAttribute('aria-expanded', String(ouvert));
+      b.append(barreRang(Colis.CATEGORIES[e.cle], e.n, r.categories[0].n, r.total));
+      b.addEventListener('click', function () { statsCategorie = ouvert ? '' : e.cle; dessinerStats(); });
+      rangs.append(b);
+      if (ouvert) {
+        var annees = Colis.evolution(liste, e.cle);
+        rangs.append(histogramme(Colis.CATEGORIES[e.cle] + ', année par année', annees.map(function (a) { return a.annee.slice(2); }),
+          annees.map(function (a) { return a.n; })));
+      }
+    });
+    if (r.categories.length > 10) {
+      var tout = el('button', 'bouton', statsTout ? 'Voir les 10 premières' : 'Tout voir (' + r.categories.length + ')');
+      tout.type = 'button';
+      tout.addEventListener('click', function () { statsTout = !statsTout; dessinerStats(); });
+      rangs.append(tout);
+    }
+    var groupes = el('div', 'bloc');
+    groupes.append(el('strong', '', 'Par grand groupe'));
+    r.groupes.forEach(function (g) { groupes.append(barreRang(g.nom, g.n, r.groupes[0].n, r.total)); });
+    var tops = el('div', 'bloc');
+    tops.append(el('strong', '', 'N° 1 de chaque année'));
+    r.topAnnee.forEach(function (t) {
+      var ligne = el('div', 'palmares');
+      ligne.append(el('strong', '', t.annee), el('span', '', Colis.CATEGORIES[t.cle]), el('strong', '', String(t.n)));
+      tops.append(ligne);
+    });
+    if (r.categories.length) blocs.push(rangs, groupes, tops);
+    else blocs.push(el('p', 'vide', 'Aucun colis avec une catégorie.'));
+    return blocs;
+  }
+
   function dessinerStats() {
     var r = Colis.statistiques(liste, Date.now(), statsAnnee);
     var court = function (a) { return a.annee.slice(2); };
@@ -411,7 +455,7 @@
       return b;
     };
     $('#stats-annees').replaceChildren.apply($('#stats-annees'), [puce('Tout', '')].concat(r.annees.map(function (a) { return puce(a, a); })));
-    $('#stats-onglets').replaceChildren.apply($('#stats-onglets'), ['Résumé', 'Temps', 'Transport'].map(function (nom) {
+    $('#stats-onglets').replaceChildren.apply($('#stats-onglets'), ['Résumé', 'Temps', 'Transport', 'Catégories'].map(function (nom) {
       var b = boutonOnglet(nom, function () { statsOnglet = nom; dessinerStats(); });
       b.setAttribute('aria-selected', String(nom === statsOnglet));
       return b;
@@ -427,6 +471,8 @@
         statsAnnee ? chiffre(r.courante.precedente, 'en ' + (statsAnnee - 1)) : chiffre(r.meilleure.n, 'meilleure année : ' + r.meilleure.annee));
       if (!statsAnnee) chiffres.append(chiffre(r.courante.n, 'en ' + r.courante.annee + ' (' + r.courante.precedente + ' en ' + (r.courante.annee - 1) + ')'));
       blocs.push(chiffres, parts('Top transporteurs', r.transporteurs.slice(0, 3)));
+    } else if (statsOnglet === 'Catégories') {
+      blocs = blocsCategories(r);
     } else if (statsOnglet === 'Temps') {
       if (!statsAnnee) blocs.push(histogramme('Par année', r.parAnnee.map(court), r.parAnnee.map(function (a) { return a.n; })));
       blocs.push(histogramme(statsAnnee ? 'Par mois' : 'Par mois de l\'année', NOMS_MOIS.map(function (m) { return m.slice(0, 1).toUpperCase(); }), r.parMois),

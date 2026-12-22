@@ -273,6 +273,22 @@
 
   // En centimes pour éviter 0,1 + 0,2 = 0,30000000000000004.
   // Les dates sont celles d'ajout, en heure de Paris : la seule date que tous les colis ont.
+  // « Autre » n'est pas une catégorie à classer : il fausserait le palmarès.
+  function classement(colis) {
+    var n = new Map();
+    colis.forEach(function (c) { if (c.categorie !== 'autre') n.set(c.categorie, (n.get(c.categorie) || 0) + 1); });
+    return Array.from(n, function (e) { return { cle: e[0], n: e[1] }; })
+      .sort(function (a, b) { return b.n - a.n || CATEGORIES[a.cle].localeCompare(CATEGORIES[b.cle], 'fr'); });
+  }
+  function evolution(liste, cle) {
+    var n = new Map();
+    liste.forEach(function (c) {
+      var a = JOUR_PARIS.format(c.creeLe).slice(0, 4);
+      n.set(a, (n.get(a) || 0) + (c.categorie === cle ? 1 : 0));
+    });
+    return Array.from(n.keys()).sort().map(function (a) { return { annee: a, n: n.get(a) }; });
+  }
+
   function statistiques(liste, maintenant, annee) {
     var jours = liste.map(function (c) { return JOUR_PARIS.format(c.creeLe); });
     function compter(cles) {
@@ -305,6 +321,14 @@
       courante: { annee: courante, n: parAn.get(courante) || 0, precedente: parAn.get(String(courante - 1)) || 0 },
       parAnnee: croissant.map(function (a) { return { annee: a, n: parAn.get(a) }; }),
       parMois: parMois, parJour: parJour,
+      categories: classement(choisis),
+      groupes: GROUPES.map(function (g) {
+        return { nom: g.nom, n: choisis.filter(function (c) { return c.categorie !== 'autre' && g.cles.indexOf(c.categorie) >= 0; }).length };
+      }).filter(function (g) { return g.n; }).sort(function (a, b) { return b.n - a.n; }),
+      topAnnee: annees.filter(function (a) { return !annee || a === annee; }).map(function (a) {
+        var premiere = classement(liste.filter(function (c, i) { return jours[i].slice(0, 4) === a; }))[0];
+        return premiere ? { annee: a, cle: premiere.cle, n: premiere.n } : null;
+      }).filter(Boolean),
       transporteurs: Array.from(compter(choisis.map(function (c) { return c.transporteur; })), function (e) { return { cle: e[0], n: e[1] }; })
         .sort(function (a, b) { return b.n - a.n; }),
       partAmazon: croissant.map(function (a) {
@@ -413,7 +437,7 @@
   var api = {
     STATUTS: STATUTS, CATEGORIES: CATEGORIES, TRANSPORTEURS: TRANSPORTEURS, creerColis: creerColis, modifierColis: modifierColis, archiver: archiver,
     lienSuivi: lienSuivi, choisir: choisir, quand: quand, extraire: extraire, agenda: agenda, depuisMail: depuisMail, libelleLivraison: libelleLivraison, statistiques: statistiques, joursSansSauvegarde: joursSansSauvegarde, appliquerMail: appliquerMail, ecrire: ecrire, lire: lire, fusionner: fusionner, libellePrevue: libellePrevue,
-    devinerTransporteur: devinerTransporteur, etapes: etapes, reglages: reglages, entretien: entretien, GROUPES: GROUPES, frequentes: frequentes
+    devinerTransporteur: devinerTransporteur, etapes: etapes, reglages: reglages, entretien: entretien, GROUPES: GROUPES, frequentes: frequentes, evolution: evolution
   };
   if (typeof module !== 'undefined') module.exports = api; else racine.Colis = api;
 })(this);

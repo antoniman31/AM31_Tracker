@@ -297,3 +297,7 @@ Arrivant, Partant, Épicerie fine, Fleurs, Pêche, Peinture et Professionnel : a
 ### Site : Cuisine, Stockage, Décoration — 22/12/2026
 
 Règle d'Antoni : une nouvelle catégorie seulement à partir de 10 colis.
+
+### Site : onglet « Catégories » dans les statistiques — 22/12/2026
+
+Classement (10 puis tout), grands groupes, n° 1 de chaque année, évolution d'une catégorie au toucher. Contrôle ajouté : les « Fréquentes » suivent un import.

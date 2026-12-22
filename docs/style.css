@@ -159,6 +159,12 @@ video { display: block; width: 100%; max-height: 40vh; margin-bottom: var(--e2);
 .colonnes div { flex: 1; min-width: 0; text-align: center; font-size: 0.6875rem; }
 .colonnes i { display: block; background: var(--accent); border-radius: 6px 6px 0 0; margin: var(--e1) 0; }
 .ligne { display: grid; grid-template-columns: 7rem 1fr 3rem; align-items: center; gap: var(--e2); margin-top: var(--e3); font-size: var(--t-petit); }
+.bloc > .sous { display: block; }
+.rang { display: block; width: 100%; min-height: var(--cible); padding: var(--e1) 0; border: 0; background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; }
+.rang-contenu { display: grid; grid-template-columns: 1fr auto; gap: var(--e1) var(--e2); margin-top: var(--e2); font-size: var(--t-petit); }
+.rang-contenu i { grid-column: 1 / -1; display: block; height: 8px; border-radius: 4px; background: var(--accent); }
+.bloc .bouton { margin-top: var(--e3); }
+.palmares { display: grid; grid-template-columns: 3.5rem 1fr auto; gap: var(--e2); margin-top: var(--e3); font-size: var(--t-petit); }
 .ligne i { display: block; height: 12px; border-radius: 6px; background: var(--c); }
 .outils-tete { display: flex; gap: var(--e2); }
 dialog.feuille { width: min(100%, 560px); max-width: 100%; max-height: 92%; margin-bottom: 0; border-radius: 22px 22px 0 0; border-bottom: 0; padding-bottom: max(var(--e4), env(safe-area-inset-bottom)); }

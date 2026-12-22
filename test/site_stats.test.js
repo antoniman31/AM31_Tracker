@@ -53,3 +53,12 @@ test('« Cœur » n\'existe plus : un colis classé dedans passe en « Favori »
   assert.strictEqual(k('y', 'ups', T, { categorie: 'coeur' }).categorie, 'favori');
   assert.strictEqual(C.lire(JSON.stringify({ version: 1, colis: [{ id: 'z', nom: 'Z', categorie: 'coeur', creeLe: T, majLe: T, historique: [] }] }))[0].categorie, 'favori');
 });
+
+test('statistiques des catégories : classement, grands groupes, n° 1 par année, évolution', () => {
+  const r = C.statistiques(L, T);
+  assert.deepStrictEqual(r.categories, [{ cle: 'jeux', n: 2 }, { cle: 'film', n: 1 }]); // « Autre » n'est pas classé
+  assert.deepStrictEqual(r.groupes, [{ nom: 'Jeux', n: 2 }, { nom: 'Loisirs', n: 1 }]);
+  assert.deepStrictEqual(r.topAnnee, [{ annee: '2026', cle: 'jeux', n: 2 }]); // 2025 : un seul colis classé, film compté en 2026 à Paris
+  assert.deepStrictEqual(C.statistiques(L, T, '2025').categories, []);
+  assert.deepStrictEqual(C.evolution(L, 'jeux'), [{ annee: '2025', n: 0 }, { annee: '2026', n: 2 }]);
+});

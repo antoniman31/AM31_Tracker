@@ -309,6 +309,12 @@ async function parcours(navigateur, url, theme) {
   await page.locator('#stats-annees button').nth(1).click();
   assert.strictEqual(await page.locator('#stats-annees button[aria-pressed=true]').textContent(), String(new Date().getFullYear()));
   await controler(page, `${theme}, statistiques d'une année`);
+  await page.locator('#stats-annees button').first().click();
+  await page.click('#stats-onglets >> text=Catégories');
+  assert.match(await page.textContent('#stats-contenu'), /Par grand groupe/);
+  await page.click('#stats-contenu button.rang >> nth=0');
+  assert.match(await page.textContent('#stats-contenu'), /année par année/);
+  await controler(page, 'statistiques des catégories');
   await page.click('#stats [data-fermer]');
   await page.click('nav [data-vue=encours]');
 
@@ -464,11 +470,20 @@ async function stockagePlein(navigateur, url) {
   await page.evaluate(() => { try { localStorage.setItem('gl_reste', 'x'.repeat(1 << 16)); } catch { /* plein */ } });
   const gros = Array.from({ length: 2000 }, (_, i) => ({ id: `g${i}`, nom: `Colis ${i}`, note: 'n'.repeat(400), creeLe: 2, majLe: 2, historique: [] }));
   await page.click('#ouvrir-reglages');
+  // Les « Fréquentes » suivent un import : elles se recalculent sur les colis présents.
+  const frequents = Array.from({ length: 3 }, (_, i) => ({ id: `f${i}`, nom: `Lettre ${i}`, categorie: 'courrier', creeLe: 3, majLe: 3, historique: [] }));
+  await page.setInputFiles('#fichier', { name: 'frequents.json', mimeType: 'application/json', buffer: Buffer.from(JSON.stringify({ version: 1, colis: frequents })) });
+  await page.waitForFunction(() => /Import terminé/.test(document.querySelector('#message-reglages').textContent));
+  await page.click('nav [data-vue=encours]');
+  await page.click('.tuile >> nth=0');
+  assert.strictEqual(await page.locator('#categories [data-categorie=courrier]').count(), 1, 'fréquentes après import');
+  await page.click('#categories [data-fermer]');
+  await page.click('#ouvrir-reglages');
   await page.setInputFiles('#fichier', { name: 'gros.json', mimeType: 'application/json', buffer: Buffer.from(JSON.stringify({ version: 1, colis: gros })) });
   await page.waitForFunction(() => document.querySelector('#message-reglages').textContent);
-  assert.match(await page.textContent('#message-reglages'), /Import terminé : 2001/);
+  assert.match(await page.textContent('#message-reglages'), /Import terminé : 2004/);
   await page.reload();
-  await page.waitForFunction(() => document.querySelectorAll('.carte').length === 2001);
+  await page.waitForFunction(() => document.querySelectorAll('.carte').length === 2004);
   await contexte.close();
 }
 
