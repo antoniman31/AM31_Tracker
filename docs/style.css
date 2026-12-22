@@ -4,7 +4,7 @@
   --accent: #0b57d0; --sur-accent: #ffffff; --piste: #d5d8de; --t-autre: #756b58; --f-autre: #f8f5ee; --t-amazon: #945900; --f-amazon: #ffedd1; --t-colissimo: #a4450d; --f-colissimo: #fbe3d4; --t-chronopost: #006998; --f-chronopost: #d1edf9; --t-mondialrelay: #ac0040; --f-mondialrelay: #f0d1dd; --t-dpd: #b9002a; --f-dpd: #f9d1da; --t-ups: #351c15; --f-ups: #dbd6d5; --t-fedex: #4d148c; --f-fedex: #dfd5ea; --t-dhl: #7f6600; --f-dhl: #fff6d1; --t-gls: #061ab1; --f-gls: #d2d6f1; --alerte: #b3261e; --logo-contour: #2464c0; --logo-remplissage: #4aabff;
   /* Rubans adhésifs : couleurs de marque, les mêmes dans les deux thèmes. Carton et encre : idem, un carton reste un carton. */
   --r-autre: #D9C7A3; --r2-autre: #8d7a55; --r-amazon: #FF9900; --r2-amazon: #232F3E; --r-colissimo: #EA6212; --r2-colissimo: #FFE413; --r-chronopost: #009ADF; --r2-chronopost: #414042; --r-mondialrelay: #AC0040; --r2-mondialrelay: #FFFFFF; --r-dpd: #DC0032; --r2-dpd: #414042; --r-ups: #351C15; --r2-ups: #FFB500; --r-fedex: #4D148C; --r2-fedex: #FF6600; --r-dhl: #FFCC00; --r2-dhl: #D40511; --r-gls: #061AB1; --r2-gls: #FFD100;
-  --carton: #b98d58; --carton-livre: #b8b6b2; --encre: #1f1204; --carton-vide: #8a6638; --etiquette: #f3e3c6; --alerte-carton: #6e0b05;
+  --carton: #b98d58; --carton-livre: #b8b6b2; --encre: #1f1204; --carton-vide: #8a6638; --etiquette: #f3e3c6; --etiquette-sombre: #e8d3ac; --alerte-carton: #6e0b05;
   --e1: 4px; --e2: 8px; --e3: 12px; --e4: 16px; --e5: 24px;
   --cible: 48px; --rayon: 12px; --t-petit: 0.875rem;
   color-scheme: light;
@@ -318,3 +318,22 @@ dialog.feuille .apropos { margin-bottom: var(--e3); }
 /* Feuille ou fiche ouverte : ce qui est derrière ne bouge pas. */
 :root:has(dialog[open]) { overflow: hidden; }
 dialog { overscroll-behavior: contain; }
+
+/* En-tête et barre du bas : le même carton que les cartes. */
+header { flex-wrap: wrap; max-width: none; padding-bottom: var(--e3); padding-inline: max(var(--e4), (100% - 900px) / 2); background: var(--carton); box-shadow: inset 0 -4px 0 var(--carton-vide); color: var(--encre);
+  --surface: var(--etiquette); --texte: var(--encre); --texte2: var(--encre); --bord: var(--carton-vide); --accent: var(--encre); --sur-accent: var(--etiquette); }
+header .bouton.rond { border: 0; background: var(--etiquette); color: var(--encre); }
+header .puces { flex-basis: 100%; min-width: 0; margin-top: var(--e2); padding-bottom: 0; }
+header .puces button { border-color: var(--etiquette); }
+header .puces button[aria-pressed="true"] { border-color: var(--encre); }
+nav { background: var(--carton); border-top: 0; box-shadow: inset 0 4px 0 var(--carton-vide); gap: var(--e2); padding: var(--e2) var(--e2) max(var(--e2), env(safe-area-inset-bottom)); }
+nav button, nav button[aria-current="page"] { color: var(--encre); min-height: 56px; border-radius: var(--rayon); }
+nav button[aria-current="page"] { background: var(--etiquette); }
+
+/* La fiche d'un colis : carton en haut, étiquette détachable dessous. */
+#detail { background: var(--carton); color: var(--encre); }
+#detail:has(.entete.livre) { --carton: var(--carton-livre); --carton-vide: #6f6d69; --etiquette: #e8e6e2; --etiquette-sombre: #d6d3ce; }
+#detail .entete { background: var(--carton); }
+#detail .contenu { margin: 0 var(--e2) var(--e2); padding: var(--e3) var(--e2) var(--e4); border-top: 3px dashed var(--carton-vide); border-radius: 0 0 6px 6px; background: var(--etiquette); color: var(--encre); color-scheme: light;
+  --fond: var(--etiquette); --surface: var(--etiquette-sombre); --texte: var(--encre); --texte2: var(--encre); --bord: var(--carton-vide); --piste: var(--carton-vide); --accent: var(--encre); --sur-accent: var(--etiquette); --alerte: var(--alerte-carton); }
+#detail .onglets.pied { background: var(--carton); --texte: var(--encre); --texte2: var(--encre); --piste: var(--carton-vide); --accent: var(--encre); }

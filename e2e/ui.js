@@ -220,6 +220,27 @@ async function parcours(navigateur, url, theme) {
   assert.strictEqual(await page.locator('.carte').count(), 10);
   assert.strictEqual(await page.locator('#liste .titre img').count(), 0, 'le texte saisi ne doit pas devenir du HTML');
   await controler(page, `${theme}, liste`);
+  const fonds = await page.evaluate(() => ['header', 'nav'].map((s) => getComputedStyle(document.querySelector(s)).backgroundColor));
+  assert.deepStrictEqual(fonds, ['rgb(185, 141, 88)', 'rgb(185, 141, 88)'], 'en-tête et barre en carton');
+  assert.strictEqual(await page.locator('header #puces button').count() > 1, true, 'filtres dans l\'en-tête');
+  // La fiche d'un colis : carton en haut, étiquette détachable dessous, aucun mot coupé sur un bouton.
+  await page.locator('.ouvrir').first().click();
+  for (const nom of ['suivi', 'infos', 'notes']) {
+    await page.click(`#onglet-${nom}`);
+    const fiche = await page.evaluate(() => ['#detail', '#detail .contenu'].map((s) => getComputedStyle(document.querySelector(s)).backgroundColor).concat(getComputedStyle(document.querySelector('#detail .contenu')).borderTopStyle));
+    assert.deepStrictEqual(fiche, ['rgb(185, 141, 88)', 'rgb(243, 227, 198)', 'dashed'], nom);
+    await controler(page, `${theme}, étiquette ${nom}`);
+    assert.deepStrictEqual(await page.locator('#detail .contenu .bouton').evaluateAll((l) => l.filter((b) => {
+      const t = [...b.childNodes].find((n) => n.nodeType === 3);
+      if (!t) return false;
+      return [...t.textContent.matchAll(/\S+/g)].some((m) => {
+        const r = document.createRange(); r.setStart(t, m.index); r.setEnd(t, m.index + m[0].length);
+        return new Set([...r.getClientRects()].filter((x) => x.width > 1).map((x) => Math.round(x.top))).size > 1;
+      });
+    }).map((b) => b.textContent)), [], `mot coupé (${nom})`);
+  }
+  await page.click('#onglet-suivi');
+  await page.click('#detail [aria-label=Retour]');
 
   // Feuille ouverte : la liste derrière ne défile pas.
   await page.evaluate(() => scrollTo(0, 0));
