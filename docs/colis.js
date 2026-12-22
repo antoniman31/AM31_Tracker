@@ -14,15 +14,16 @@
   // Liens de suivi non vérifiés sur appareil : Antoni les essaie un par un.
   var CATEGORIES = {
     alimentation: 'Alimentation', animaux: 'Animaux', photo: 'Appareil photo', arrivant: 'Arrivant', auto: 'Auto',
-    beaute: 'Beauté et cosmétique', bebe: 'Bébé', bijoux: 'Bijoux', bricolage: 'Bricolage et outils', cadeau: 'Cadeau',
-    chaussures: 'Chaussures', electromenager: 'Électroménager', menage: 'Entretien ménager', epicerie: 'Épicerie fine', favori: 'Favori',
-    figurines: 'Figurines', film: 'Film', fleurs: 'Fleurs', fnac: 'Fnac', bureau: 'Fournitures de bureau',
-    funko: 'Funko Pop', tech: 'High-tech', holy: 'Holy', important: 'Important', jeux: 'Jeux vidéo',
-    jouets: 'Jouets', vapoteur: 'Le Petit Vapoteur', lego: 'LEGO', livres: 'Livres', lumiere: 'Lumière',
-    maison: 'Maison et jardin', medicaments: 'Médicaments', meubles: 'Meubles', mobile: 'Mobile', musique: 'Musique',
+    beaute: 'Beauté et cosmétique', bebe: 'Bébé', bijoux: 'Bijoux', bricolage: 'Bricolage et outils', cables: 'Câbles et chargeurs',
+    cadeau: 'Cadeau', chaussures: 'Chaussures', coques: 'Coques et protections', courrier: 'Courrier et papiers', domotique: 'Domotique et réseau',
+    electromenager: 'Électroménager', menage: 'Entretien ménager', epicerie: 'Épicerie fine', favori: 'Favori', figurines: 'Figurines',
+    film: 'Film', fleurs: 'Fleurs', fnac: 'Fnac', bureau: 'Fournitures de bureau', funko: 'Funko Pop',
+    tech: 'High-tech', holy: 'Holy', important: 'Important', jeux: 'Jeux vidéo', jouets: 'Jouets',
+    vapoteur: 'Le Petit Vapoteur', lego: 'LEGO', livres: 'Livres', lumiere: 'Lumière', maison: 'Maison et jardin',
+    medicaments: 'Médicaments', meubles: 'Meubles', mobile: 'Mobile', montres: 'Montres et bracelets', musique: 'Musique',
     collection: 'Objets de collection', ordinateur: 'Ordinateur', partant: 'Partant', passetemps: 'Passe-temps', peche: 'Pêche',
-    peinture: 'Peinture', pro: 'Professionnel', retours: 'Retours', sdb: 'Salle de bain', sport: 'Sport',
-    tv: 'TV', vetements: 'Vêtements', autre: 'Autre' };
+    peinture: 'Peinture', piles: 'Piles et batteries', pro: 'Professionnel', retours: 'Retours', retro: 'Rétro et modding',
+    sdb: 'Salle de bain', sport: 'Sport', tv: 'TV', vetements: 'Vêtements', autre: 'Autre' };
 
   var TRANSPORTEURS = {
     autre: { nom: 'Autre', lien: null },
@@ -316,10 +317,10 @@
   var GROUPES = [
     { nom: 'Mode', cles: ['beaute', 'bebe', 'bijoux', 'chaussures', 'vetements'] },
     { nom: 'Maison', cles: ['alimentation', 'animaux', 'auto', 'bricolage', 'electromenager', 'menage', 'epicerie', 'fleurs', 'lumiere', 'maison', 'meubles', 'sdb'] },
-    { nom: 'Tech', cles: ['photo', 'tech', 'mobile', 'ordinateur', 'tv'] },
-    { nom: 'Loisirs', cles: ['collection', 'figurines', 'film', 'funko', 'jeux', 'jouets', 'lego', 'livres', 'musique', 'passetemps', 'peche', 'peinture', 'sport'] },
+    { nom: 'Tech', cles: ['photo', 'coques', 'cables', 'domotique', 'tech', 'mobile', 'montres', 'ordinateur', 'piles', 'tv'] },
+    { nom: 'Loisirs', cles: ['figurines', 'film', 'funko', 'jeux', 'jouets', 'lego', 'livres', 'musique', 'collection', 'passetemps', 'peinture', 'peche', 'retro', 'sport'] },
     { nom: 'Boutiques', cles: ['fnac', 'holy', 'vapoteur'] },
-    { nom: 'Divers', cles: ['arrivant', 'cadeau', 'favori', 'bureau', 'important', 'medicaments', 'partant', 'pro', 'retours', 'autre'] }
+    { nom: 'Divers', cles: ['arrivant', 'cadeau', 'courrier', 'favori', 'bureau', 'important', 'medicaments', 'partant', 'pro', 'retours', 'autre'] }
   ];
   function frequentes(liste) {
     var n = {};

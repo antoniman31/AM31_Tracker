@@ -15,8 +15,8 @@ test('catégories reprises de Deliveries, sans doublon de nom', () => {
     'important', 'lumiere', 'mobile', 'musique', 'medicaments', 'ordinateur', 'passetemps', 'peinture', 'pro', 'peche', 'retours',
     'sdb', 'tv', 'epicerie', 'bureau']) assert.ok(C.CATEGORIES[cle], cle);
   const noms = Object.values(C.CATEGORIES).map((n) => n.toLowerCase());
-  assert.strictEqual(new Set(noms).size, 48);
-  assert.strictEqual(noms.length, 48);
+  assert.strictEqual(new Set(noms).size, 55);
+  assert.strictEqual(noms.length, 55);
   assert.strictEqual(noms.at(-1), 'autre');
 });
 
@@ -37,4 +37,10 @@ test('figurines et objets de collection, à part des Funko Pop', () => {
   assert.deepStrictEqual([C.CATEGORIES.figurines, C.CATEGORIES.collection], ['Figurines', 'Objets de collection']);
   const loisirs = C.GROUPES.find((g) => g.nom === 'Loisirs').cles;
   assert.ok(loisirs.includes('figurines') && loisirs.includes('collection'));
+});
+
+test('sept catégories tirées des anciens colis, chacune dans un onglet', () => {
+  const cles = ['cables', 'coques', 'piles', 'montres', 'domotique', 'retro', 'courrier'];
+  assert.deepStrictEqual(cles.map((k) => C.CATEGORIES[k]), ['Câbles et chargeurs', 'Coques et protections', 'Piles et batteries', 'Montres et bracelets', 'Domotique et réseau', 'Rétro et modding', 'Courrier et papiers']);
+  cles.forEach((k) => assert.strictEqual(C.GROUPES.filter((g) => g.cles.includes(k)).length, 1, k));
 });

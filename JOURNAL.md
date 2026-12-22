@@ -281,3 +281,7 @@ Demandée par Antoni pour ses figurines et objets de collection.
 ### Site : catégories Figurines et Objets de collection — 22/12/2026
 
 Demandées par Antoni. La version précédente (Funko Pop) avait été poussée avec un test d'ordre alphabétique en échec : seul le contrôle navigateur conditionnait le commit. Ordre corrigé ; les deux suites conditionnent le commit.
+
+### Site : sept catégories d'après les anciens colis — 22/12/2026
+
+Câbles et chargeurs, Coques et protections, Piles et batteries, Montres et bracelets, Domotique et réseau, Rétro et modding, Courrier et papiers. Proposées d'après les noms des colis, choisies par Antoni.
