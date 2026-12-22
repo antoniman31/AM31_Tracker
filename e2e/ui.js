@@ -288,8 +288,10 @@ async function horsLigne(navigateur, serveur, url) {
   assert.strictEqual(await page.inputValue('#formulaire [name=nom]'), 'Partage');
   await page.click('#fiche [data-fermer]');
   await ajouter(page, { nom: 'Hors ligne' });
+  // L'écriture est asynchrone : recharger dans la même milliseconde l'interromprait, ce qu'un doigt ne peut pas faire.
+  await page.waitForFunction(async () => (await window.Stockage.lire() || '').includes('Hors ligne'));
   await page.reload();
-  assert.match(await page.textContent('#liste'), /Hors ligne/);
+  await page.locator('.carte', { hasText: 'Hors ligne' }).waitFor();
 }
 
 (async () => {
