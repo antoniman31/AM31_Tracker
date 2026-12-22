@@ -15,7 +15,7 @@
 <header>
   <div>
     <p class="date" id="aujourdhui"></p>
-    <h1>Mes colis</h1>
+    <h1 id="titre-page">Mes colis</h1>
   </div>
   <div class="outils-tete">
     <button type="button" class="bouton rond" id="affichage"></button>
@@ -35,6 +35,57 @@
   <div id="puces" class="puces" role="group" aria-label="Filtrer par transporteur" hidden></div>
   <p id="resume" class="sous resume"></p>
   <div id="liste"></div>
+  <div id="reglages" hidden>
+    <h2 class="groupe">Apparence</h2>
+    <div class="liste-reglages">
+      <label class="reglage" data-icone="contrast"><span>Thème</span><select id="theme"><option value="">Système</option><option value="clair">Clair</option><option value="sombre">Sombre</option></select></label>
+      <label class="reglage" data-icone="palette"><span>Couleur principale</span><select id="r-couleur"><option value="bleu">Bleu</option><option value="vert">Vert</option><option value="violet">Violet</option><option value="rouge">Rouge</option><option value="orange">Orange</option></select></label>
+      <label class="reglage" data-icone="format_size"><span>Taille du texte</span><select id="r-taille"><option value="normale">Normale</option><option value="grande">Grande</option><option value="tresgrande">Très grande</option></select></label>
+    </div>
+    <h2 class="groupe">Liste</h2>
+    <div class="liste-reglages">
+      <label class="reglage" data-icone="view_agenda"><span>Affichage</span><select id="r-affichage"><option value="grandes">Grandes cartes</option><option value="petites">Petites cartes</option><option value="liste">Liste</option><option value="grille">Grille</option></select></label>
+      <label class="reglage" data-icone="sort"><span>Trier par défaut</span><select id="r-tri"><option value="date">Date</option><option value="nom">Nom</option><option value="transporteur">Transporteur</option></select></label>
+      <label class="reglage" data-icone="home"><span>Écran à l'ouverture</span><select id="r-ouverture"><option value="encours">En cours</option><option value="livres">Livrés</option></select></label>
+    </div>
+    <h2 class="groupe">Gestes</h2>
+    <div class="liste-reglages">
+      <label class="reglage" data-icone="swipe_left"><span>Glisser à gauche</span><select id="r-gauche"><option value="archiver">Archiver</option><option value="livrer">Marquer livré</option><option value="supprimer">Supprimer</option><option value="rien">Rien</option></select></label>
+      <label class="reglage" data-icone="swipe_right"><span>Glisser à droite</span><select id="r-droite"><option value="livrer">Marquer livré</option><option value="archiver">Archiver</option><option value="supprimer">Supprimer</option><option value="rien">Rien</option></select></label>
+    </div>
+    <h2 class="groupe">Nouveaux colis</h2>
+    <div class="liste-reglages">
+      <label class="reglage" data-icone="local_shipping"><span>Transporteur si non reconnu</span><select id="r-transporteur"><option value="">Deviner</option></select></label>
+      <label class="reglage" data-icone="redeem"><span>Catégorie par défaut</span><select id="r-categorie"></select></label>
+      <label class="reglage" data-icone="undo"><span>Délai de retour après livraison</span><select id="r-retour"><option value="0">Aucun</option><option value="14">14 jours</option><option value="30">30 jours</option><option value="60">60 jours</option><option value="100">100 jours</option></select></label>
+    </div>
+    <h2 class="groupe">Automatisme</h2>
+    <div class="liste-reglages">
+      <label class="reglage" data-icone="archive"><span>Archiver les livrés après</span><select id="r-archiverApres"><option value="0">Jamais</option><option value="1">1 jour</option><option value="7">7 jours</option><option value="30">30 jours</option><option value="90">90 jours</option></select></label>
+      <label class="reglage" data-icone="delete"><span>Effacer les archives après</span><select id="r-effacerApres"><option value="0">Jamais</option><option value="90">3 mois</option><option value="365">1 an</option><option value="730">2 ans</option><option value="1825">5 ans</option></select></label>
+    </div>
+    <h2 class="groupe">Sauvegarde</h2>
+    <div class="liste-reglages">
+      <label class="reglage" data-icone="event"><span>Rappel de sauvegarde</span><select id="r-rappel"><option value="30">30 jours</option><option value="7">7 jours</option><option value="90">90 jours</option><option value="0">Jamais</option></select></label>
+      <button type="button" class="reglage " id="exporter" data-icone="download"><span>Exporter</span></button>
+      <button type="button" class="reglage " id="importer" data-icone="upload"><span>Importer</span></button>
+      <button type="button" class="reglage danger" id="vider" data-icone="delete"><span>Supprimer tous les colis</span></button>
+    </div>
+    <p class="sous">Les colis sont enregistrés sur cet appareil seulement. Exporte de temps en temps.</p>
+    <input type="file" id="fichier" accept="application/json,.json" hidden>
+    <p id="message-reglages" class="message" role="status" hidden></p>
+    <h2 class="groupe">Plus</h2>
+    <div class="liste-reglages">
+      <button type="button" class="reglage " id="ouvrir-stats" data-icone="bar_chart"><span>Statistiques</span></button>
+    </div>
+  <h2 class="groupe">À propos</h2>
+  <div class="apropos">
+    <button type="button" class="am31" id="logo" data-couleur="app" aria-label="Logo AM.31. Double appui : alterner la couleur de l'appli et le bleu d'origine.">
+      <span class="am31-logo" aria-hidden="true"><i class="am31-c"></i><i class="am31-r"></i><i class="am31-l"></i></span>
+    </button>
+    <p>Fait par AntoniMan31/Claude Code<br><span id="version"></span></p>
+  </div>
+  </div>
 </main>
 <div id="annulation" class="annulation" role="status" hidden><span id="annulation-texte"></span><button type="button" class="bouton" id="annuler">Annuler</button></div>
 <div id="barre-selection" class="barre-selection" hidden>
@@ -49,11 +100,11 @@
 <nav>
   <button type="button" data-vue="encours" aria-current="page" data-icone="local_shipping">En cours</button>
   <button type="button" data-vue="livres" data-icone="package_2">Livrés</button>
-  <button type="button" id="ouvrir-reglages" data-icone="settings">Réglages</button>
+  <button type="button" id="ouvrir-reglages" data-vue="reglages" data-icone="settings">Réglages</button>
 </nav>
 
 <dialog id="ajout" class="feuille" aria-labelledby="ajout-titre">
-  <h2 id="ajout-titre">Ajouter un colis</h2>
+  <div class="tete"><h2 id="ajout-titre">Ajouter un colis</h2><button type="button" class="bouton rond croix" data-fermer data-icone="close" aria-label="Fermer"></button></div>
   <label>Colle un numéro, un lien de suivi ou le texte d'un mail<textarea id="colle" rows="3"></textarea></label>
   <div class="choix">
     <button type="button" class="bouton" id="utiliser" data-icone="add">Utiliser ce texte</button>
@@ -63,25 +114,22 @@
     <a class="bouton" href="https://www.amazon.fr/gp/css/order-history" target="_blank" rel="noopener noreferrer" data-icone="open_in_new">Mes commandes Amazon</a>
   </div>
   <p id="erreur-ajout" class="message alerte" role="alert" hidden></p>
-  <div class="barre fin"><button type="button" class="bouton" data-fermer data-icone="close">Fermer</button></div>
 </dialog>
 
 <dialog id="detail" class="plein" aria-labelledby="detail-titre"></dialog>
 
-<dialog id="menu" aria-labelledby="menu-titre">
-  <h2 id="menu-titre"></h2>
+<dialog id="menu" class="feuille" aria-labelledby="menu-titre">
+  <div class="tete"><h2 id="menu-titre"></h2><button type="button" class="bouton rond croix" data-fermer data-icone="close" aria-label="Fermer"></button></div>
   <div class="choix" id="menu-actions"></div>
-  <div class="barre fin"><button type="button" class="bouton" data-fermer data-icone="close">Fermer</button></div>
 </dialog>
 
 <dialog id="stats" aria-labelledby="stats-titre">
-  <h2 id="stats-titre">Statistiques</h2>
+  <div class="tete"><h2 id="stats-titre">Statistiques</h2><button type="button" class="bouton rond croix" data-fermer data-icone="close" aria-label="Fermer"></button></div>
   <div id="stats-contenu"></div>
-  <div class="barre fin"><button type="button" class="bouton" data-fermer data-icone="close">Fermer</button></div>
 </dialog>
 
 <dialog id="vidage" aria-labelledby="vider-titre">
-  <h2 id="vider-titre"></h2>
+  <div class="tete"><h2 id="vider-titre"></h2><button type="button" class="bouton rond croix" data-fermer data-icone="close" aria-label="Fermer"></button></div>
   <div id="vider-1">
     <p>Exporte d'abord : sans sauvegarde, rien ne permet de les retrouver.</p>
     <div class="choix">
@@ -100,34 +148,41 @@
 </dialog>
 
 <dialog id="categories" class="feuille" aria-labelledby="categories-titre">
-  <h2 id="categories-titre"></h2>
+  <div class="tete"><h2 id="categories-titre"></h2><button type="button" class="bouton rond croix" data-fermer data-icone="close" aria-label="Fermer"></button></div>
   <div class="categories" id="categories-choix"></div>
-  <div class="barre fin"><button type="button" class="bouton" data-fermer data-icone="close">Fermer</button></div>
 </dialog>
 
 <dialog id="photo" aria-label="Photo du colis">
+  <div class="tete"><span></span><button type="button" class="bouton rond croix" data-fermer data-icone="close" aria-label="Fermer"></button></div>
   <img id="photo-grande" class="grande-photo" alt="">
-  <div class="barre fin"><button type="button" class="bouton" data-fermer data-icone="close">Fermer</button></div>
 </dialog>
 
 <dialog id="fiche" class="feuille" aria-labelledby="fiche-titre">
   <form id="formulaire" novalidate>
-    <h2 id="fiche-titre">Ajouter un colis</h2>
+    <div class="tete"><h2 id="fiche-titre">Ajouter un colis</h2><button type="button" class="bouton rond croix" data-fermer data-icone="close" aria-label="Fermer"></button></div>
+    <div class="onglets" role="tablist"><button type="button" role="tab" data-onglet="colis">Colis</button><button type="button" role="tab" data-onglet="livraison">Livraison</button><button type="button" role="tab" data-onglet="achat">Achat</button><button type="button" role="tab" data-onglet="note">Note</button></div>
+    <div data-volet="colis" role="tabpanel" aria-label="Colis">
     <label>Nom (obligatoire)<input name="nom" maxlength="120" autocomplete="off" required></label>
+    <label>Catégorie<select name="categorie"></select></label>
+    <label>Transporteur<select name="transporteur"></select></label>
     <label>Numéro de suivi<input name="numero" maxlength="60" autocomplete="off" autocapitalize="characters"></label>
     <button type="button" class="bouton" id="scanner" data-icone="qr_code_scanner" hidden>Scanner le code-barres</button>
     <div id="camera" hidden><video id="video" playsinline muted></video><button type="button" class="bouton" id="arreter-scan">Arrêter le scan</button></div>
-    <label>Transporteur<select name="transporteur"></select></label>
-    <label>Lien de suivi (pour le transporteur « Autre »)<input type="url" name="lien" maxlength="500" autocomplete="off" placeholder="https://"></label>
-    <label>Livraison prévue<input type="date" name="prevue"></label>
-    <label>Prix (€)<input name="prix" inputmode="decimal" maxlength="12" autocomplete="off"></label>
+    </div>
+    <div data-volet="livraison" role="tabpanel" aria-label="Livraison">
     <label>Statut<select name="statut"></select></label>
-    <label>Catégorie<select name="categorie"></select></label>
-    <label>N° de commande<input name="commande" maxlength="40" autocomplete="off"></label>
+    <label>Livraison prévue<input type="date" name="prevue"></label>
     <label>Date limite de retrait (point relais)<input type="date" name="retrait"></label>
+    <label>Lien de suivi (pour le transporteur « Autre »)<input type="url" name="lien" maxlength="500" autocomplete="off" placeholder="https://"></label>
+    </div>
+    <div data-volet="achat" role="tabpanel" aria-label="Achat">
+    <label>Prix (€)<input name="prix" inputmode="decimal" maxlength="12" autocomplete="off"></label>
+    <label>N° de commande<input name="commande" maxlength="40" autocomplete="off"></label>
     <label>Retour possible jusqu'au<input type="date" name="retour"></label>
     <label class="case"><input type="checkbox" name="rembourse">Retourné et remboursé</label>
     <label>Fin de garantie<input type="date" name="garantie"></label>
+    </div>
+    <div data-volet="note" role="tabpanel" aria-label="Note">
     <label>Note<textarea name="note" rows="2" maxlength="500"></textarea></label>
     <input type="hidden" name="photo">
     <div class="photo-champ">
@@ -135,6 +190,7 @@
       <button type="button" class="bouton" id="choisir-photo" data-icone="photo_camera">Ajouter une photo</button>
       <button type="button" class="bouton" id="retirer-photo" hidden>Retirer la photo</button>
       <input type="file" id="fichier-photo" accept="image/*" hidden>
+    </div>
     </div>
     <p id="erreur-fiche" class="message alerte" role="alert" hidden></p>
     <div class="barre fin">
@@ -144,30 +200,6 @@
   </form>
 </dialog>
 
-<dialog id="reglages" aria-labelledby="reglages-titre">
-  <h2 id="reglages-titre">Réglages</h2>
-  <label>Thème<select id="theme">
-    <option value="">Système</option><option value="clair">Clair</option><option value="sombre">Sombre</option>
-  </select></label>
-  <div class="choix"><button type="button" class="bouton" id="ouvrir-stats">Statistiques</button></div>
-  <h3>Sauvegarde</h3>
-  <p class="sous">Les colis sont enregistrés sur cet appareil seulement. Exporte de temps en temps.</p>
-  <div class="barre">
-    <button class="bouton" id="exporter" data-icone="download">Exporter</button>
-    <button class="bouton" id="importer" data-icone="upload">Importer</button>
-    <input type="file" id="fichier" accept="application/json,.json" hidden>
-  </div>
-  <div class="choix"><button type="button" class="bouton danger" id="vider" data-icone="delete">Supprimer tous les colis</button></div>
-  <p id="message-reglages" class="message" role="status" hidden></p>
-  <h3>À propos</h3>
-  <div class="apropos">
-    <button type="button" class="am31" id="logo" data-couleur="app" aria-label="Logo AM.31. Double appui : alterner la couleur de l'appli et le bleu d'origine.">
-      <span class="am31-logo" aria-hidden="true"><i class="am31-c"></i><i class="am31-r"></i><i class="am31-l"></i></span>
-    </button>
-    <p>Fait par AntoniMan31/Claude Code<br><span id="version"></span></p>
-  </div>
-  <div class="barre fin"><button class="bouton" data-fermer data-icone="close">Fermer</button></div>
-</dialog>
 
 <script src="version.js"></script>
 <script src="icones.js"></script>

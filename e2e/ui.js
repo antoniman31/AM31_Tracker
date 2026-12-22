@@ -53,9 +53,30 @@ const ciblesTropPetites = (page) => page.evaluate(() => {
     .filter(([, l, h]) => l < 48 || h < 48);
 });
 
+// Toute fenêtre a sa croix en haut à droite, encore là après avoir tout fait défiler.
+const croixAbsente = (page) => page.evaluate(() => [...document.querySelectorAll('dialog[open]:not(.plein)')].filter((d) => {
+  d.getAnimations().forEach((a) => a.finish());
+  const avant = d.scrollTop;
+  d.scrollTop = d.scrollHeight;
+  const x = d.querySelector('.croix');
+  let ok = false;
+  if (x) {
+    const r = x.getBoundingClientRect(), f = d.getBoundingClientRect();
+    ok = r.top - f.top < 40 && f.right - r.right < 40 && r.top >= f.top && x.contains(document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2));
+  }
+  d.scrollTop = avant;
+  return !ok;
+}).map((d) => d.id));
+
 async function controler(page, ou) {
+  assert.deepStrictEqual(await croixAbsente(page), [], `croix de fermeture absente ou partie avec le défilement (${ou})`);
   assert.deepStrictEqual(await textesPeuLisibles(page), [], `contraste insuffisant (${ou})`);
   assert.deepStrictEqual(await ciblesTropPetites(page), [], `cible sous 48 px (${ou})`);
+}
+
+async function onglet(page, nom) {
+  const volet = await page.locator(`#formulaire [name=${nom}]`).evaluate((e) => e.closest('[data-volet]').dataset.volet);
+  await page.click(`#fiche [data-onglet=${volet}]`);
 }
 
 async function ajouter(page, champs) {
@@ -65,6 +86,7 @@ async function ajouter(page, champs) {
   await page.click('#manuel');
   assert.strictEqual(await page.inputValue('#formulaire [name=categorie]'), 'autre', 'catégorie par défaut');
   for (const [nom, valeur] of Object.entries(champs)) {
+    await onglet(page, nom);
     const champ = page.locator(`#formulaire [name=${nom}]`);
     if (await champ.evaluate((x) => x.tagName === 'SELECT')) await champ.selectOption(valeur); else await champ.fill(valeur);
   }
@@ -99,7 +121,10 @@ async function parcours(navigateur, url, theme) {
   // Photo : réduite sur place et affichée sans requête extérieure.
   await page.locator('.plus').first().click();
   await controler(page, `${theme}, menu`);
+  // Le menu « ⋮ » monte du bas, comme les catégories.
+  await page.waitForFunction(() => Math.abs(document.querySelector('#menu').getBoundingClientRect().bottom - innerHeight) < 1);
   await page.click('#menu-actions >> text=Modifier');
+  await page.click('#fiche [data-onglet=note]');
   await page.setInputFiles('#fichier-photo', path.join(RACINE, 'icone-512.png'));
   await page.locator('#apercu').waitFor();
   await page.click('#formulaire [type=submit]');
@@ -198,6 +223,8 @@ async function parcours(navigateur, url, theme) {
   // Prix, filtre par transporteur, sélection multiple, glissement, statistiques.
   await page.locator('.plus').first().click();
   await page.click('#menu-actions >> text=Modifier');
+  await onglet(page, 'prix');
+  await controler(page, `${theme}, modification, onglet achat`);
   await page.fill('#formulaire [name=prix]', '12,50');
   await page.fill('#formulaire [name=retour]', '2030-02-01');
   await page.click('#formulaire [type=submit]');
@@ -240,7 +267,7 @@ async function parcours(navigateur, url, theme) {
   await controler(page, `${theme}, statistiques`);
   assert.match(await page.textContent('#stats-contenu'), /Par transporteur/);
   await page.click('#stats [data-fermer]');
-  await page.click('#reglages [data-fermer]');
+  await page.click('nav [data-vue=encours]');
 
   // Tout supprimer : deux confirmations, et « Annuler » ne touche à rien.
   const combien = await page.locator('.carte').count();
@@ -252,16 +279,20 @@ async function parcours(navigateur, url, theme) {
   await page.click('#vider-continuer');
   await controler(page, `${theme}, vidage 2`);
   await page.click('#vider-2 [data-fermer]');
+  await page.click('nav [data-vue=encours]');
   assert.strictEqual(await page.locator('.carte').count(), combien);
+  await page.click('#ouvrir-reglages');
   const [copie] = await Promise.all([page.waitForEvent('download'), page.click('#exporter')]);
   await page.click('#vider');
   await page.click('#vider-continuer');
   await page.click('#vider-confirmer');
   await page.waitForFunction(() => /supprimés/.test(document.querySelector('#message-reglages').textContent));
+  await page.click('nav [data-vue=encours]');
   assert.strictEqual(await page.locator('.carte').count(), 0);
+  await page.click('#ouvrir-reglages');
   await page.setInputFiles('#fichier', await copie.path());
   await page.waitForFunction(() => /Import terminé/.test(document.querySelector('#message-reglages').textContent));
-  await page.click('#reglages [data-fermer]');
+  await page.click('nav [data-vue=encours]');
 
   // Rappel de sauvegarde : dernier export vieux de 40 jours.
   await page.evaluate(() => localStorage.setItem('am31.export', String(Date.now() - 40 * 86400000)));
@@ -303,6 +334,37 @@ async function parcours(navigateur, url, theme) {
   await page.click('#ouvrir-reglages');
   await controler(page, `${theme}, réglages`);
   assert.match(await page.textContent('#reglages'), /Fait par AntoniMan31\/Claude Code/);
+  // Un vrai onglet : pas de fenêtre, le bouton reste marqué, le bouton d'ajout disparaît.
+  assert.strictEqual(await page.locator('dialog[open]').count(), 0);
+  assert.strictEqual(await page.getAttribute('#ouvrir-reglages', 'aria-current'), 'page');
+  assert.strictEqual(await page.isVisible('#ajouter'), false);
+  for (const couleur of ['vert', 'violet', 'rouge', 'orange']) {
+    await page.selectOption('#r-couleur', couleur);
+    await controler(page, `${theme}, réglages ${couleur}`);
+    await page.click('nav [data-vue=encours]');
+    await controler(page, `${theme}, liste ${couleur}`);
+    await page.click('#ouvrir-reglages');
+  }
+  await page.selectOption('#r-taille', 'tresgrande');
+  await controler(page, `${theme}, très grand texte`);
+  assert.strictEqual(await page.evaluate(() => getComputedStyle(document.documentElement).fontSize), '20px');
+  await page.selectOption('#r-gauche', 'rien');
+  await page.selectOption('#r-categorie', 'film');
+  await page.selectOption('#r-ouverture', 'livres');
+  await page.reload();
+  await page.waitForFunction(() => document.querySelector('nav [data-vue=livres]').getAttribute('aria-current') === 'page');
+  await page.click('#ouvrir-reglages');
+  assert.deepStrictEqual(await page.evaluate(() => ['#r-couleur', '#r-taille', '#r-gauche', '#r-categorie'].map((i) => document.querySelector(i).value)), ['orange', 'tresgrande', 'rien', 'film']);
+  await page.click('nav [data-vue=encours]');
+  await page.click('#ajouter');
+  await page.click('#manuel');
+  assert.strictEqual(await page.inputValue('#formulaire [name=categorie]'), 'film');
+  await page.click('#fiche [data-fermer]');
+  await page.click('#ouvrir-reglages');
+  // Retour aux valeurs d'origine pour la suite des contrôles.
+  await page.selectOption('#r-ouverture', 'encours');
+  await page.selectOption('#r-couleur', 'bleu');
+  await page.selectOption('#r-taille', 'normale');
   // Logo AM.31 : trois masques chargés, et deux appuis rapprochés alternent la couleur.
   assert.strictEqual(await page.locator('#logo i').count(), 3, 'logo AM.31 absent');
   for (const f of ['contour', 'remplissage', 'reflets']) {
@@ -310,7 +372,7 @@ async function parcours(navigateur, url, theme) {
   }
   await page.dblclick('#logo');
   assert.strictEqual(await page.getAttribute('#logo', 'data-couleur'), 'origine');
-  await page.click('#reglages [data-fermer]');
+  await page.click('nav [data-vue=encours]');
 
   await page.setViewportSize({ width: 195, height: 422 });
   assert.strictEqual(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth), 0, 'débordement à 200 %');
@@ -379,7 +441,7 @@ async function horsLigne(navigateur, serveur, url) {
     await horsLigne(navigateur, serveur, url);
     console.log('Contrôles navigateur : tout est passé.');
   } catch (e) {
-    console.error(e.message);
+    console.error(e.message, (e.stack || '').split('\n').filter((l) => l.includes('ui.js:')).join(' '));
     process.exitCode = 1;
   } finally {
     await navigateur.close();

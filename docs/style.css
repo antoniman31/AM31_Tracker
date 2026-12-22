@@ -84,7 +84,12 @@ input, select, textarea { display: block; width: 100%; margin-top: var(--e1); pa
 textarea { padding: var(--e2) var(--e3); resize: vertical; }
 dialog { width: min(100% - var(--e5), 480px); background: var(--fond); color: var(--texte); border: 1px solid var(--bord); border-radius: 22px; padding: var(--e4); overflow-wrap: anywhere; }
 dialog::backdrop { background: rgb(0 0 0 / 0.5); }
-dialog h2 { margin-top: 0; }
+dialog h2 { margin: 0; }
+/* Titre et croix restent en haut pendant que le contenu défile. */
+.tete { position: sticky; top: calc(-1 * var(--e4)); z-index: 2; display: flex; justify-content: space-between; align-items: center; gap: var(--e2); margin: calc(-1 * var(--e4)) 0 var(--e2); padding: var(--e4) 0 var(--e2); background: var(--fond); }
+.tete h2 { min-width: 0; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; overflow: hidden; }
+.croix { flex: none; margin-left: auto; }
+#formulaire .onglets { top: calc(var(--cible) + var(--e2)); }
 dialog.plein { width: min(100%, 560px); max-width: 100%; height: 100%; max-height: 100%; padding: 0; border: 0; border-radius: 0; }
 .entete { background: var(--f); color: var(--c); padding: max(var(--e3), env(safe-area-inset-top)) var(--e4) var(--e4); }
 .entete .rangee { display: flex; justify-content: space-between; align-items: center; margin-bottom: var(--e3); }
@@ -207,3 +212,24 @@ dialog.feuille { width: min(100%, 560px); max-width: 100%; max-height: 92%; marg
 .am31-r { background: var(--am31-remplissage); -webkit-mask-image: url('logo/am31-masque-remplissage.png'); mask-image: url('logo/am31-masque-remplissage.png'); }
 .am31-l { background: color-mix(in srgb, var(--am31-remplissage) 30%, white); -webkit-mask-image: url('logo/am31-masque-reflets.png'); mask-image: url('logo/am31-masque-reflets.png'); }
 @media (prefers-reduced-motion: no-preference) { .bouton { transition: background-color .15s; } }
+
+/* Fiche à onglets : hauteur fixe pour que les boutons ne sautent pas d'un onglet à l'autre. */
+#fiche[open] { height: 92%; }
+#formulaire { min-height: 100%; display: flex; flex-direction: column; }
+#formulaire .barre.fin { position: sticky; bottom: calc(-1 * var(--e4)); background: var(--fond); padding: var(--e2) 0 var(--e3); margin-top: auto; }
+#formulaire .barre.fin .bouton { flex: 1; }
+/* Réglages : une ligne par réglage, groupées. */
+h2.groupe { font-size: var(--t-petit); color: var(--accent); margin: var(--e5) 0 var(--e2); }
+.liste-reglages { background: var(--surface); border-radius: 18px; padding: 0 var(--e3); }
+.reglage { display: flex; flex-wrap: wrap; align-items: center; gap: var(--e1) var(--e3); width: 100%; min-height: 56px; margin: 0; padding: var(--e1) 0; border: 0; border-bottom: 1px solid var(--piste); background: none; color: var(--texte); font-size: 1rem; text-align: left; }
+.reglage:last-child { border-bottom: 0; }
+.reglage span { flex: 1 1 6rem; }
+.reglage select { width: auto; max-width: 100%; margin: 0 0 0 auto; }
+.reglage.danger { color: var(--alerte); }
+/* Couleur principale : une paire clair / sombre par choix, après les thèmes pour les remplacer. */
+:root[data-couleur="vert"] { --accent: light-dark(#146c2e, #8fd8a0); --sur-accent: light-dark(#ffffff, #00391a); }
+:root[data-couleur="violet"] { --accent: light-dark(#6b2fb3, #d7bbff); --sur-accent: light-dark(#ffffff, #38006b); }
+:root[data-couleur="rouge"] { --accent: light-dark(#a8242f, #ffb3b3); --sur-accent: light-dark(#ffffff, #68000c); }
+:root[data-couleur="orange"] { --accent: light-dark(#8a4b00, #ffb86b); --sur-accent: light-dark(#ffffff, #3f2000); }
+:root[data-taille="grande"] { font-size: 112.5%; }
+:root[data-taille="tresgrande"] { font-size: 125%; }

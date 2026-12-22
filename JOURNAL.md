@@ -253,3 +253,7 @@ Demandé par Antoni, après maquette. Catégories ajoutées d'après les univers
 Demandé par Antoni : les catégories de sa capture Deliveries, fusionnées avec les 16 (Électronique gardée sous « High-tech »), triées par ordre alphabétique, « Autre » en dernier.
 
 ### Site : noms sur deux lignes aussi dans Livrés — 22/12/2026
+
+### Site : Réglages en onglet, fiche à onglets, croix de fermeture, menu en panneau du bas — 22/12/2026
+
+Demandé par Antoni, après maquette pour les onglets et les Réglages. Rien ne s'archive, ne s'efface ni ne se remplit tout seul par défaut ; l'effacement des archives demande confirmation avec le nombre. Le contrôle « tout supprimer » compte désormais les cartes sur l'écran En cours (les cartes cachées derrière Réglages faussaient le compte). Les fenêtres sont vérifiées : croix présente en haut à droite même après défilement.

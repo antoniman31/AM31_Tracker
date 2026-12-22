@@ -302,11 +302,57 @@
   }
 
   // Jours depuis le dernier export (ou depuis le premier colis), signalés seulement au-delà de 30.
-  function joursSansSauvegarde(liste, dernierExport, maintenant) {
-    if (!liste.length) return 0;
+  // Rien ne s'archive, ne s'efface ni ne se remplit tout seul tant qu'on ne l'a pas demandé.
+  var REGLAGES = {
+    couleur: ['bleu', 'vert', 'violet', 'rouge', 'orange'], taille: ['normale', 'grande', 'tresgrande'],
+    tri: ['date', 'nom', 'transporteur'], ouverture: ['encours', 'livres'],
+    gauche: ['archiver', 'livrer', 'supprimer', 'rien'], droite: ['livrer', 'archiver', 'supprimer', 'rien'],
+    transporteur: [''].concat(Object.keys(TRANSPORTEURS)), categorie: ['autre'].concat(Object.keys(CATEGORIES)),
+    retour: [0, 14, 30, 60, 100], archiverApres: [0, 1, 7, 30, 90], effacerApres: [0, 90, 365, 730, 1825], rappel: [30, 7, 90, 0]
+  };
+
+  // Lu dans le stockage : chaque valeur hors liste retombe sur la première, celle par défaut.
+  function reglages(texte) {
+    var lu = null, r = {};
+    try { lu = JSON.parse(texte); } catch (e) { lu = null; }
+    Object.keys(REGLAGES).forEach(function (k) {
+      r[k] = lu && REGLAGES[k].indexOf(lu[k]) >= 0 ? lu[k] : REGLAGES[k][0];
+    });
+    return r;
+  }
+
+  // Rend null quand il n'y a rien à faire, pour ne pas réécrire la liste à chaque ouverture.
+  function entretien(liste, r, maintenant) {
+    var archives = 0, effaces = 0;
+    var suite = liste.filter(function (c) {
+      var trop = r.effacerApres && c.archive && maintenant - c.majLe > r.effacerApres * 86400000;
+      if (trop) effaces++;
+      return !trop;
+    }).map(function (c) {
+      if (!r.archiverApres || c.archive || c.statut !== 'livre' || maintenant - dateLivraison(c) <= r.archiverApres * 86400000) return c;
+      archives++;
+      return archiver(c, true, maintenant);
+    });
+    return archives || effaces ? { liste: suite, archives: archives, effaces: effaces } : null;
+  }
+
+  // La date limite de retour part de la livraison, et ne remplace jamais une date saisie.
+  function avecRetour(avant, apres, jours, maintenant) {
+    if (!jours) return apres;
+    var statuts = new Map(avant.map(function (c) { return [c.id, c.statut]; }));
+    var fin = new Intl.DateTimeFormat('sv-SE', { timeZone: 'Europe/Paris' }).format(maintenant + jours * 86400000);
+    return apres.map(function (c) {
+      var livreMaintenant = c.statut === 'livre' && statuts.has(c.id) && statuts.get(c.id) !== 'livre';
+      return livreMaintenant && !c.retour ? Object.assign({}, c, { retour: fin }) : c;
+    });
+  }
+
+  function joursSansSauvegarde(liste, dernierExport, maintenant, seuil) {
+    if (seuil === undefined) seuil = 30;
+    if (!liste.length || !seuil) return 0;
     var depuis = dernierExport || Math.min.apply(null, liste.map(function (c) { return c.creeLe; }));
     var jours = Math.floor((maintenant - depuis) / 86400000);
-    return jours > 30 ? jours : 0;
+    return jours > seuil ? jours : 0;
   }
 
   // Sorte « retrait » : événement à la date limite, avec une alarme la veille à 9 h.
@@ -349,7 +395,7 @@
   var api = {
     STATUTS: STATUTS, CATEGORIES: CATEGORIES, TRANSPORTEURS: TRANSPORTEURS, creerColis: creerColis, modifierColis: modifierColis, archiver: archiver,
     lienSuivi: lienSuivi, choisir: choisir, quand: quand, extraire: extraire, agenda: agenda, depuisMail: depuisMail, libelleLivraison: libelleLivraison, total: total, statistiques: statistiques, joursSansSauvegarde: joursSansSauvegarde, appliquerMail: appliquerMail, ecrire: ecrire, lire: lire, fusionner: fusionner, libellePrevue: libellePrevue,
-    devinerTransporteur: devinerTransporteur, etapes: etapes
+    devinerTransporteur: devinerTransporteur, etapes: etapes, reglages: reglages, entretien: entretien, avecRetour: avecRetour
   };
   if (typeof module !== 'undefined') module.exports = api; else racine.Colis = api;
 })(this);
