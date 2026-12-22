@@ -16,12 +16,13 @@
     alimentation: 'Alimentation', animaux: 'Animaux', photo: 'Appareil photo', arrivant: 'Arrivant', auto: 'Auto',
     beaute: 'Beauté et cosmétique', bebe: 'Bébé', bijoux: 'Bijoux', bricolage: 'Bricolage et outils', cadeau: 'Cadeau',
     chaussures: 'Chaussures', electromenager: 'Électroménager', menage: 'Entretien ménager', epicerie: 'Épicerie fine', favori: 'Favori',
-    film: 'Film', fleurs: 'Fleurs', fnac: 'Fnac', funko: 'Funko Pop', bureau: 'Fournitures de bureau', tech: 'High-tech',
-    holy: 'Holy', important: 'Important', jeux: 'Jeux vidéo', jouets: 'Jouets', vapoteur: 'Le Petit Vapoteur',
-    lego: 'LEGO', livres: 'Livres', lumiere: 'Lumière', maison: 'Maison et jardin', medicaments: 'Médicaments',
-    meubles: 'Meubles', mobile: 'Mobile', musique: 'Musique', ordinateur: 'Ordinateur', partant: 'Partant',
-    passetemps: 'Passe-temps', peche: 'Pêche', peinture: 'Peinture', pro: 'Professionnel', retours: 'Retours',
-    sdb: 'Salle de bain', sport: 'Sport', tv: 'TV', vetements: 'Vêtements', autre: 'Autre' };
+    figurines: 'Figurines', film: 'Film', fleurs: 'Fleurs', fnac: 'Fnac', bureau: 'Fournitures de bureau',
+    funko: 'Funko Pop', tech: 'High-tech', holy: 'Holy', important: 'Important', jeux: 'Jeux vidéo',
+    jouets: 'Jouets', vapoteur: 'Le Petit Vapoteur', lego: 'LEGO', livres: 'Livres', lumiere: 'Lumière',
+    maison: 'Maison et jardin', medicaments: 'Médicaments', meubles: 'Meubles', mobile: 'Mobile', musique: 'Musique',
+    collection: 'Objets de collection', ordinateur: 'Ordinateur', partant: 'Partant', passetemps: 'Passe-temps', peche: 'Pêche',
+    peinture: 'Peinture', pro: 'Professionnel', retours: 'Retours', sdb: 'Salle de bain', sport: 'Sport',
+    tv: 'TV', vetements: 'Vêtements', autre: 'Autre' };
 
   var TRANSPORTEURS = {
     autre: { nom: 'Autre', lien: null },
@@ -316,7 +317,7 @@
     { nom: 'Mode', cles: ['beaute', 'bebe', 'bijoux', 'chaussures', 'vetements'] },
     { nom: 'Maison', cles: ['alimentation', 'animaux', 'auto', 'bricolage', 'electromenager', 'menage', 'epicerie', 'fleurs', 'lumiere', 'maison', 'meubles', 'sdb'] },
     { nom: 'Tech', cles: ['photo', 'tech', 'mobile', 'ordinateur', 'tv'] },
-    { nom: 'Loisirs', cles: ['film', 'funko', 'jeux', 'jouets', 'lego', 'livres', 'musique', 'passetemps', 'peche', 'peinture', 'sport'] },
+    { nom: 'Loisirs', cles: ['collection', 'figurines', 'film', 'funko', 'jeux', 'jouets', 'lego', 'livres', 'musique', 'passetemps', 'peche', 'peinture', 'sport'] },
     { nom: 'Boutiques', cles: ['fnac', 'holy', 'vapoteur'] },
     { nom: 'Divers', cles: ['arrivant', 'cadeau', 'favori', 'bureau', 'important', 'medicaments', 'partant', 'pro', 'retours', 'autre'] }
   ];

@@ -15,8 +15,8 @@ test('catégories reprises de Deliveries, sans doublon de nom', () => {
     'important', 'lumiere', 'mobile', 'musique', 'medicaments', 'ordinateur', 'passetemps', 'peinture', 'pro', 'peche', 'retours',
     'sdb', 'tv', 'epicerie', 'bureau']) assert.ok(C.CATEGORIES[cle], cle);
   const noms = Object.values(C.CATEGORIES).map((n) => n.toLowerCase());
-  assert.strictEqual(new Set(noms).size, 46);
-  assert.strictEqual(noms.length, 46);
+  assert.strictEqual(new Set(noms).size, 48);
+  assert.strictEqual(noms.length, 48);
   assert.strictEqual(noms.at(-1), 'autre');
 });
 
@@ -31,4 +31,10 @@ test('catégories ajoutées à la demande : LEGO et trois boutiques', () => {
 test('catégorie Funko Pop, dans « Loisirs »', () => {
   assert.strictEqual(C.CATEGORIES.funko, 'Funko Pop');
   assert.ok(C.GROUPES.find((g) => g.nom === 'Loisirs').cles.includes('funko'));
+});
+
+test('figurines et objets de collection, à part des Funko Pop', () => {
+  assert.deepStrictEqual([C.CATEGORIES.figurines, C.CATEGORIES.collection], ['Figurines', 'Objets de collection']);
+  const loisirs = C.GROUPES.find((g) => g.nom === 'Loisirs').cles;
+  assert.ok(loisirs.includes('figurines') && loisirs.includes('collection'));
 });
