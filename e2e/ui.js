@@ -60,7 +60,10 @@ async function controler(page, ou) {
 
 async function ajouter(page, champs) {
   await page.click('#ajouter');
+  // Panneau du bas : collé au bord inférieur, comme la modification.
+  await page.waitForFunction(() => Math.abs(document.querySelector('#ajout').getBoundingClientRect().bottom - innerHeight) < 1);
   await page.click('#manuel');
+  assert.strictEqual(await page.inputValue('#formulaire [name=categorie]'), 'autre', 'catégorie par défaut');
   for (const [nom, valeur] of Object.entries(champs)) {
     const champ = page.locator(`#formulaire [name=${nom}]`);
     if (await champ.evaluate((x) => x.tagName === 'SELECT')) await champ.selectOption(valeur); else await champ.fill(valeur);

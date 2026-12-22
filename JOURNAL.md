@@ -247,3 +247,7 @@ Demandé par Antoni. Livrés classés par date de livraison (dernier passage à 
 ### Site : catégorie au toucher de l'icône, plus de catégories, noms sur deux lignes — 22/12/2026
 
 Demandé par Antoni, après maquette. Catégories ajoutées d'après les univers les plus achetés en ligne selon la Fevad (chaussures, beauté, jouets, sport, électroménager, alimentation), plus bricolage, animaux et auto (choix libre). La carte n'est plus un seul bouton : un bouton transparent la couvre et l'icône a le sien. Contrôles vus échouer avant.
+
+### Site : 42 catégories, ajout et modification en panneau du bas — 22/12/2026
+
+Demandé par Antoni : les catégories de sa capture Deliveries, fusionnées avec les 16 (Électronique gardée sous « High-tech »), triées par ordre alphabétique, « Autre » en dernier.

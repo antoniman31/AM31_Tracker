@@ -116,9 +116,16 @@
     Object.keys(table).forEach(function (k) { select.add(new Option(lib(table[k]), k)); });
   }
 
-  var ICONE_CATEGORIE = { autre: 'package_2', tech: 'devices', jeux: 'sports_esports', maison: 'home', vetements: 'checkroom', livres: 'menu_book', cadeau: 'redeem',
-    chaussures: 'footprint', beaute: 'spa', electromenager: 'kitchen', jouets: 'toys', sport: 'sports_soccer', alimentation: 'restaurant',
-    bricolage: 'handyman', animaux: 'pets', auto: 'directions_car' };
+  var ICONE_CATEGORIE = {
+    alimentation: 'restaurant', animaux: 'pets', photo: 'photo_camera', arrivant: 'move_to_inbox', auto: 'directions_car',
+    beaute: 'spa', bebe: 'stroller', bijoux: 'diamond', bricolage: 'handyman', cadeau: 'redeem',
+    chaussures: 'footprint', coeur: 'favorite', electromenager: 'kitchen', menage: 'cleaning_services', epicerie: 'local_bar',
+    favori: 'star', film: 'movie', fleurs: 'local_florist', bureau: 'attach_file', tech: 'devices',
+    important: 'warning', jeux: 'sports_esports', jouets: 'toys', livres: 'menu_book', lumiere: 'lightbulb',
+    maison: 'home', medicaments: 'pill', meubles: 'chair', mobile: 'mobile', musique: 'music_note',
+    ordinateur: 'laptop_mac', partant: 'outbox', passetemps: 'casino', peche: 'phishing', peinture: 'palette',
+    pro: 'work', retours: 'undo', sdb: 'bathtub', sport: 'sports_soccer', tv: 'tv',
+    vetements: 'checkroom', autre: 'package_2' };
 
   // En bouton : un toucher change la catégorie, ou agrandit la photo s'il y en a une.
   function tuile(c, inerte) {
@@ -613,6 +620,8 @@
     var valeurs = c || propose || {};
     CHAMPS.forEach(function (k) { if (valeurs[k]) form.elements[k].value = k === 'prix' ? valeurs[k].replace('.', ',') : valeurs[k]; });
     form.elements.rembourse.checked = !!valeurs.rembourse;
+    // La liste est alphabétique : sans ce choix, un nouveau colis partirait dans la première catégorie.
+    form.elements.categorie.value = valeurs.categorie || 'autre';
     // Un transporteur déjà connu ne doit pas être remplacé par une supposition.
     transporteurChoisi = !!valeurs.transporteur && valeurs.transporteur !== 'autre';
     montrerPhoto();

@@ -157,7 +157,11 @@ video { display: block; width: 100%; max-height: 40vh; margin-bottom: var(--e2);
 .ligne { display: grid; grid-template-columns: 7rem 1fr 2rem; align-items: center; gap: var(--e2); margin-top: var(--e3); font-size: var(--t-petit); }
 .ligne i { display: block; height: 12px; border-radius: 6px; background: var(--c); }
 .outils-tete { display: flex; gap: var(--e2); }
-dialog.feuille { width: min(100%, 560px); max-width: 100%; margin-bottom: 0; border-radius: 22px 22px 0 0; }
+dialog.feuille { width: min(100%, 560px); max-width: 100%; max-height: 92%; margin-bottom: 0; border-radius: 22px 22px 0 0; border-bottom: 0; padding-bottom: max(var(--e4), env(safe-area-inset-bottom)); }
+@media (prefers-reduced-motion: no-preference) {
+  dialog.feuille[open] { animation: monter .2s ease-out; }
+  @keyframes monter { from { transform: translateY(100%); } }
+}
 .categories { display: grid; grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); gap: var(--e2); }
 .categories .bouton { flex-direction: column; min-height: 76px; padding: var(--e2) 0; gap: var(--e1); font-size: 0.75rem; letter-spacing: -0.01em; }
 .categories .bouton[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: var(--sur-accent); }

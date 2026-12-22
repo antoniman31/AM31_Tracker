@@ -12,9 +12,16 @@
   function etapes(statut) { return ETAPES[statut]; }
 
   // Liens de suivi non vérifiés sur appareil : Antoni les essaie un par un.
-  var CATEGORIES = { tech: 'High-tech', vetements: 'Vêtements', chaussures: 'Chaussures', beaute: 'Beauté', maison: 'Maison',
-    electromenager: 'Électroménager', jouets: 'Jouets', jeux: 'Jeux vidéo', sport: 'Sport', livres: 'Livres', alimentation: 'Alimentation',
-    bricolage: 'Bricolage', animaux: 'Animaux', auto: 'Auto', cadeau: 'Cadeau', autre: 'Autre' };
+  var CATEGORIES = {
+    alimentation: 'Alimentation', animaux: 'Animaux', photo: 'Appareil photo', arrivant: 'Arrivant', auto: 'Auto',
+    beaute: 'Beauté et cosmétique', bebe: 'Bébé', bijoux: 'Bijoux', bricolage: 'Bricolage et outils', cadeau: 'Cadeau',
+    chaussures: 'Chaussures', coeur: 'Cœur', electromenager: 'Électroménager', menage: 'Entretien ménager', epicerie: 'Épicerie fine',
+    favori: 'Favori', film: 'Film', fleurs: 'Fleurs', bureau: 'Fournitures de bureau', tech: 'High-tech',
+    important: 'Important', jeux: 'Jeux vidéo', jouets: 'Jouets', livres: 'Livres', lumiere: 'Lumière',
+    maison: 'Maison et jardin', medicaments: 'Médicaments', meubles: 'Meubles', mobile: 'Mobile', musique: 'Musique',
+    ordinateur: 'Ordinateur', partant: 'Partant', passetemps: 'Passe-temps', peche: 'Pêche', peinture: 'Peinture',
+    pro: 'Professionnel', retours: 'Retours', sdb: 'Salle de bain', sport: 'Sport', tv: 'TV',
+    vetements: 'Vêtements', autre: 'Autre' };
 
   var TRANSPORTEURS = {
     autre: { nom: 'Autre', lien: null },
