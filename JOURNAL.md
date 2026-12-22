@@ -365,3 +365,7 @@ Carton avec ruban et filet aux couleurs de marque du transporteur, carton gris e
 ### Site : Réglages en tuiles et fiches du bas harmonisées — 22/12/2026
 
 Les Réglages sont sept tuiles en carton sans ruban, chacune ouvre sa fiche par le bas et dit la valeur en cours. Toutes les fiches du bas (ajout, modification, menu, choix, catégories, statistiques, réglages) mettent leur contenu dans le même carton.
+
+### Site : feuilles du bas entières en carton, onglets en bas, fermeture au toucher dehors — 22/12/2026
+
+La hauteur suit le contenu. La croix, « Annuler », le retour du téléphone et le toucher en dehors ferment ; une saisie modifiée demande confirmation. La fiche d'un colis a aussi ses onglets en bas.

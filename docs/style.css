@@ -91,7 +91,6 @@ dialog h2 { margin: 0; }
 .tete { position: sticky; top: calc(-1 * var(--e4)); z-index: 2; display: flex; justify-content: space-between; align-items: center; gap: var(--e2); margin: calc(-1 * var(--e4)) 0 var(--e2); padding: var(--e4) 0 var(--e2); background: var(--fond); }
 .tete h2 { min-width: 0; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; overflow: hidden; }
 .croix { flex: none; margin-left: auto; }
-#formulaire .onglets { top: calc(var(--cible) + var(--e2)); }
 dialog.plein { width: min(100%, 560px); max-width: 100%; height: 100%; max-height: 100%; padding: 0; border: 0; border-radius: 0; }
 .entete { background: var(--f); color: var(--c); padding: max(var(--e3), env(safe-area-inset-top)) var(--e4) var(--e4); }
 .entete .rangee { display: flex; justify-content: space-between; align-items: center; margin-bottom: var(--e3); }
@@ -221,10 +220,6 @@ dialog.feuille { width: min(100%, 560px); max-width: 100%; max-height: 92%; marg
 .am31-l { background: color-mix(in srgb, var(--am31-remplissage) 30%, white); -webkit-mask-image: url('logo/am31-masque-reflets.png'); mask-image: url('logo/am31-masque-reflets.png'); }
 @media (prefers-reduced-motion: no-preference) { .bouton { transition: background-color .15s; } }
 
-/* Fiche à onglets : hauteur fixe pour que les boutons ne sautent pas d'un onglet à l'autre. */
-#fiche[open] { height: 92%; }
-#formulaire { min-height: 100%; display: flex; flex-direction: column; }
-#formulaire .barre.fin { position: sticky; bottom: calc(-1 * var(--e4)); background: var(--fond); padding: var(--e2) 0 var(--e3); margin-top: auto; }
 #formulaire .barre.fin .bouton { flex: 1; }
 /* Réglages : une ligne par réglage, groupées. */
 .liste-reglages { padding: 0 var(--e3); }
@@ -242,8 +237,6 @@ dialog.feuille { width: min(100%, 560px); max-width: 100%; max-height: 92%; marg
 :root[data-taille="tresgrande"] { font-size: 125%; }
 
 /* Choix de catégorie et statistiques : hauteur fixe, les onglets restent sous le titre. */
-#categories[open], #stats[open] { height: 85%; }
-#categories .onglets, #stats .onglets { top: calc(var(--cible) + var(--e2)); margin-bottom: var(--e3); }
 #categories .onglets button { flex: 1 0 auto; min-width: var(--cible); font-size: 0.75rem; padding: 0 2px; white-space: nowrap; }
 #categories .onglets { overflow-x: auto; }
 
@@ -288,18 +281,37 @@ dialog.feuille { width: min(100%, 560px); max-width: 100%; max-height: 92%; marg
 .tuile-reglage svg, .caisse .reglage > svg { width: 44px; height: 44px; flex: none; padding: 10px; border-radius: 12px; background: var(--etiquette); color: var(--encre); fill: currentColor; }
 .tuile-reglage b { margin-top: var(--e1); font-size: 1rem; }
 .tuile-reglage small { font-size: var(--t-petit); }
-.caisse { margin-top: var(--e3); padding: var(--e1) var(--e3) var(--e4); border-radius: 6px; background: var(--carton); box-shadow: inset 0 -4px 0 var(--carton-vide); color: var(--encre); color-scheme: light;
+.caisse { padding-bottom: var(--e2); color: var(--encre); color-scheme: light; }
+.caisse, dialog.feuille > .tete, dialog.feuille form > .tete {
   --fond: var(--etiquette); --surface: var(--etiquette); --texte: var(--encre); --texte2: var(--encre); --bord: var(--carton-vide); --piste: var(--carton-vide); --accent: var(--encre); --sur-accent: var(--etiquette); --alerte: var(--alerte-carton); }
-.caisse .onglets, .caisse .barre { background: var(--carton); }
 .caisse .liste-reglages { padding: 0; }
 .caisse .message.alerte, .caisse .bouton.danger, .caisse .reglage.danger { background: var(--etiquette); border-radius: var(--rayon); padding-inline: var(--e2); }
 /* Barres des statistiques : la couleur de marque, cernée pour rester visible sur le kraft. */
 .caisse .ligne i { background: var(--r, var(--encre)); box-shadow: 0 0 0 1px var(--encre); }
-.apropos + .caisse { margin-top: var(--e4); }
 #categories { padding-inline: var(--e2); }
 #categories .caisse { padding-inline: var(--e1); }
 #stats .onglets { overflow-x: auto; }
 #stats .onglets button { flex: 1 0 auto; padding: 0 var(--e1); white-space: nowrap; font-size: var(--t-petit); }
-#fiche .caisse .barre { background: var(--carton); }
 #formulaire .onglets { overflow-x: auto; }
 #formulaire .onglets button { flex: 1 0 auto; padding: 0 var(--e1); white-space: nowrap; font-size: var(--t-petit); }
+
+/* Toute la feuille est un carton : plus de cadre sombre, et sa hauteur suit son contenu. */
+dialog.feuille { background: var(--carton); border-color: var(--carton-vide); color: var(--encre); }
+dialog.feuille .tete { background: var(--carton); color: var(--encre); }
+dialog.feuille.a-pied { padding-bottom: 0; }
+dialog.feuille.a-pied .caisse { padding-bottom: 0; }
+.caisse .barre.fin { margin: 0 0 var(--e2); }
+.caisse .pied { position: sticky; top: auto; bottom: 0; z-index: 1; margin: var(--e3) 0 0; padding-bottom: max(var(--e2), env(safe-area-inset-bottom)); background: var(--carton); }
+.caisse .pied .onglets { position: static; background: var(--carton); }
+/* Onglets en bas : le repère passe au-dessus du libellé. */
+.pied button, .onglets.pied button { border-bottom: 0; border-top: 3px solid var(--piste); }
+.pied button[aria-selected="true"], .onglets.pied button[aria-selected="true"] { border-top-color: var(--accent); }
+.pied .barre button { border: 2px solid var(--bord); }
+.pied .barre button.principal { border-color: var(--accent); }
+/* La fiche d'un colis : mêmes onglets en bas, même quand le contenu est court. */
+#detail[open] { display: flex; flex-direction: column; }
+#detail .contenu { flex: 1 0 auto; }
+#detail .onglets.pied { position: sticky; top: auto; bottom: 0; flex: none; padding-bottom: env(safe-area-inset-bottom); background: var(--fond); }
+/* Le logo garde la couleur de l'appli : un fond sombre derrière lui seul pour qu'il se voie sur le carton. */
+dialog.feuille .apropos .am31 { background: var(--encre); border-radius: var(--rayon); }
+dialog.feuille .apropos { margin-bottom: var(--e3); }

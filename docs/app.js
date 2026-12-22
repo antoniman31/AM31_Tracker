@@ -784,7 +784,8 @@
       onglets.append(t);
     });
     panneau.append.apply(panneau, PANNEAUX[onglet](c));
-    zone.replaceChildren(tete, onglets, panneau);
+    onglets.classList.add('pied');
+    zone.replaceChildren(tete, panneau, onglets);
   }
 
   var form = $('#formulaire');
@@ -797,6 +798,8 @@
     $('#retirer-photo').hidden = !p;
   }
 
+  var depart = '';
+  function empreinte() { return JSON.stringify(Array.from(new FormData(form))); }
   function ouvrirFiche(c, propose) {
     enCours = c;
     form.reset();
@@ -815,6 +818,7 @@
     remplirDates(c);
     montrerVolet('colis');
     etiqueterTout();
+    depart = empreinte();
     $('#fiche').showModal();
   }
 
@@ -1028,6 +1032,33 @@
     var boite = d.querySelector('form') || d, caisse = el('div', 'caisse');
     Array.from(boite.children).forEach(function (x) { if (!x.matches('.tete, .apropos')) caisse.append(x); });
     boite.append(caisse);
+    // Les onglets passent en bas, sous le pouce ; dans le formulaire, sous Annuler et Enregistrer.
+    var onglets = d.querySelector('.onglets');
+    if (!onglets) return;
+    d.classList.add('a-pied');
+    var barre = d.querySelector('.barre.fin');
+    if (!barre) { onglets.classList.add('pied'); caisse.append(onglets); return; }
+    var pied = el('div', 'pied');
+    pied.append(barre, onglets);
+    caisse.append(pied);
+  });
+  // Croix, « Annuler », retour du téléphone ou toucher dehors : une saisie ne se perd pas sans le dire.
+  function abandonner(d) {
+    var modifie = d.id === 'fiche' ? empreinte() !== depart : d.id === 'ajout' && !!$('#colle').value.trim();
+    return !modifie || confirm('Abandonner les changements ?');
+  }
+  function quitter(d) { if (abandonner(d)) d.close(); }
+  document.querySelectorAll('dialog.feuille').forEach(function (d) {
+    // La marge intérieure de la feuille a aussi la feuille pour cible : seule la position tranche.
+    var dehors = function (e) {
+      var r = d.getBoundingClientRect();
+      return e.target === d && (e.clientY < r.top || e.clientY > r.bottom || e.clientX < r.left || e.clientX > r.right);
+    };
+    // Un glissement parti de l'intérieur et fini dehors ne ferme rien.
+    var parti = false;
+    d.addEventListener('pointerdown', function (e) { parti = dehors(e); });
+    d.addEventListener('click', function (e) { if (parti && dehors(e)) quitter(d); parti = false; });
+    d.addEventListener('cancel', function (e) { if (!abandonner(d)) e.preventDefault(); });
   });
   // Chaque tuile des réglages dit la valeur en cours.
   function resumer() {
@@ -1046,7 +1077,7 @@
   // En différé : un effacement refusé remet l'ancienne valeur après l'évènement.
   $('#reglages').addEventListener('change', function () { setTimeout(resumer); }, true);
   document.querySelectorAll('[data-fermer]').forEach(function (b) {
-    b.addEventListener('click', function () { b.closest('dialog').close(); });
+    b.addEventListener('click', function () { quitter(b.closest('dialog')); });
   });
   $('#ajouter').addEventListener('click', function () { $('#colle').value = ''; dire('#erreur-ajout', ''); $('#ajout').showModal(); });
   $('#scanner-ajout').addEventListener('click', function () { fermer('#ajout'); ouvrirFiche(null); scanner(); });

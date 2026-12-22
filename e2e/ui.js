@@ -95,12 +95,17 @@ async function controler(page, ou) {
   await page.evaluate((t) => { const r = document.documentElement; if (t) r.dataset.taille = t; else delete r.dataset.taille; }, avant);
   if (colles.length) { console.log('collé', ou, JSON.stringify([...new Set(colles)])); process.exitCode = 1; }
   assert.strictEqual(await page.locator('select:visible').count(), 0, `liste déroulante visible (${ou})`);
-  // Toutes les fiches du bas ont le même habillage : le contenu dans un carton, sans ruban.
-  const nues = await page.evaluate(() => [...document.querySelectorAll('dialog.feuille[open]')].filter((d) => {
-    const c = d.querySelector('.caisse');
-    return !c || getComputedStyle(c).backgroundColor !== 'rgb(185, 141, 88)' || getComputedStyle(c, '::before').content !== 'none';
-  }).map((d) => d.id));
-  assert.deepStrictEqual(nues, [], `fiche sans carton (${ou})`);
+  // Toutes les feuilles du bas : entièrement en carton, sans ruban, onglets en bas et aucun vide sous le contenu.
+  const fautes = await page.evaluate(() => [...document.querySelectorAll('dialog.feuille[open]')].flatMap((d) => {
+    d.getAnimations().forEach((a) => a.finish());
+    const f = d.getBoundingClientRect(), c = d.querySelector('.caisse'), out = [];
+    if (getComputedStyle(d).backgroundColor !== 'rgb(185, 141, 88)' || !c || getComputedStyle(c, '::before').content !== 'none') out.push(`${d.id} : pas en carton`);
+    if (c && f.bottom - c.getBoundingClientRect().bottom > 32 && d.scrollHeight <= d.clientHeight) out.push(`${d.id} : vide sous le contenu`);
+    const o = [...d.querySelectorAll('.onglets')].find((x) => x.checkVisibility());
+    if (o && f.bottom - o.getBoundingClientRect().bottom > 40) out.push(`${d.id} : onglets pas en bas`);
+    return out;
+  }));
+  assert.deepStrictEqual(fautes, [], ou);
   // Aucun libellé d'onglet coupé sur deux lignes.
   assert.deepStrictEqual(await page.evaluate(() => [...document.querySelectorAll('dialog[open] .onglets button')].filter((b) => {
     const r = document.createRange(); r.selectNodeContents(b);
@@ -185,6 +190,29 @@ async function parcours(navigateur, url, theme) {
   await page.click('#formulaire [type=submit]');
   assert.match(await page.textContent('#erreur-fiche'), /nom/i);
   await page.click('#fiche [data-fermer]');
+
+  // Toucher en dehors ferme la feuille ; une saisie en cours demande d'abord confirmation.
+  const ouverte = (id) => page.evaluate((i) => document.querySelector(i).open, id);
+  await page.click('#ajouter');
+  await page.mouse.click(195, 5);
+  assert.strictEqual(await ouverte('#ajout'), false, 'toucher dehors ferme');
+  await page.click('#ajouter');
+  await page.click('#manuel');
+  await page.mouse.click(195, 5);
+  assert.strictEqual(await ouverte('#fiche'), false, 'rien de saisi : fermeture directe');
+  await page.click('#ajouter');
+  await page.click('#manuel');
+  await page.fill('#formulaire [name=nom]', 'Brouillon');
+  const questions = [];
+  const repondre = async (d) => { questions.push(d.message()); await (questions.length > 2 ? d.accept() : d.dismiss()); };
+  page.on('dialog', repondre);
+  await page.mouse.click(195, 5);
+  await page.click('#fiche .croix');
+  assert.strictEqual(await ouverte('#fiche'), true, 'refus : la saisie reste');
+  await page.click('#fiche .croix');
+  assert.strictEqual(await ouverte('#fiche'), false);
+  assert.deepStrictEqual(questions, Array(3).fill('Abandonner les changements ?'));
+  page.off('dialog', repondre);
 
   // Un colis par transporteur : chaque couleur doit rester lisible.
   const transporteurs = ['autre', 'amazon', 'colissimo', 'chronopost', 'mondialrelay', 'dpd', 'ups', 'fedex', 'dhl', 'gls'];
@@ -308,6 +336,7 @@ async function parcours(navigateur, url, theme) {
   }
   await page.keyboard.press('ArrowRight');
   assert.strictEqual(await page.getAttribute('#onglet-suivi', 'aria-selected'), 'true');
+  assert.ok(await page.locator('#detail .onglets').evaluate((o) => innerHeight - o.getBoundingClientRect().bottom < 2), 'onglets de la fiche en bas');
   await page.click('#detail [aria-label=Actions]');
   const [agenda] = await Promise.all([page.waitForEvent('download'), page.click('#menu-actions >> text=agenda')]);
   assert.match(fs.readFileSync(await agenda.path(), 'utf8'), /DTSTART;VALUE=DATE:20300102/);
