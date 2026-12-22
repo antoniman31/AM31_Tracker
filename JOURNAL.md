@@ -359,3 +359,5 @@ Cigarette électronique dessinée à la main (variante « stylo » choisie par A
 Carton avec ruban et filet aux couleurs de marque du transporteur, carton gris et coche pour un colis livré. Les teintes d'écriture par transporteur sont dérivées de ces couleurs. Vue des cartes réglable séparément pour En cours et Livrés. Sources des couleurs : officielles pour Amazon et l'orange Colissimo, Pantone de la charte converti pour Mondial Relay, sites tiers pour le reste.
 
 ### Site : fiche en carton avec ruban — 22/12/2026
+
+### Site : Statistiques dans « À propos », rubrique « Plus » retirée — 22/12/2026

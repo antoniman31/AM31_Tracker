@@ -402,6 +402,7 @@ async function parcours(navigateur, url, theme) {
   await page.click('#annuler');
 
   await page.click('#ouvrir-reglages');
+  assert.strictEqual(await page.locator('#reglages summary', { hasText: /^Plus$/ }).count(), 0, 'rubrique « Plus » retirée');
   await groupe(page, '#ouvrir-stats');
   await page.click('#ouvrir-stats');
   await controler(page, `${theme}, statistiques`);
@@ -501,7 +502,7 @@ async function parcours(navigateur, url, theme) {
   await page.reload();
   await page.click('#ouvrir-reglages');
   assert.deepStrictEqual(await groupesOuverts(page), ['Apparence']);
-  for (const nom of ['Liste', 'Gestes', 'Nouveaux colis', 'Automatisme', 'Sauvegarde', 'Plus', 'À propos']) {
+  for (const nom of ['Liste', 'Gestes', 'Nouveaux colis', 'Automatisme', 'Sauvegarde', 'À propos']) {
     await page.click(`#reglages summary >> text=${nom}`);
     assert.deepStrictEqual(await groupesOuverts(page), [nom]);
     await controler(page, `${theme}, réglages ${nom}`);
