@@ -80,6 +80,25 @@
   <div class="barre fin"><button type="button" class="bouton" data-fermer data-icone="close">Fermer</button></div>
 </dialog>
 
+<dialog id="vidage" aria-labelledby="vider-titre">
+  <h2 id="vider-titre"></h2>
+  <div id="vider-1">
+    <p>Exporte d'abord : sans sauvegarde, rien ne permet de les retrouver.</p>
+    <div class="choix">
+      <button type="button" class="bouton principal" id="vider-exporter" data-icone="download">Exporter</button>
+      <button type="button" class="bouton" data-fermer data-icone="close">Annuler</button>
+      <button type="button" class="bouton danger" id="vider-continuer" data-icone="delete">Continuer</button>
+    </div>
+  </div>
+  <div id="vider-2" hidden>
+    <p><strong>Dernière confirmation.</strong> La suppression est définitive.</p>
+    <div class="choix">
+      <button type="button" class="bouton danger" id="vider-confirmer" data-icone="delete">Oui, tout supprimer</button>
+      <button type="button" class="bouton principal" data-fermer data-icone="close">Non, garder mes colis</button>
+    </div>
+  </div>
+</dialog>
+
 <dialog id="fiche" aria-labelledby="fiche-titre">
   <form id="formulaire" novalidate>
     <h2 id="fiche-titre">Ajouter un colis</h2>
@@ -127,6 +146,7 @@
     <button class="bouton" id="importer" data-icone="upload">Importer</button>
     <input type="file" id="fichier" accept="application/json,.json" hidden>
   </div>
+  <div class="choix"><button type="button" class="bouton danger" id="vider" data-icone="delete">Supprimer tous les colis</button></div>
   <p id="message-reglages" class="message" role="status" hidden></p>
   <h3>À propos</h3>
   <div class="apropos">

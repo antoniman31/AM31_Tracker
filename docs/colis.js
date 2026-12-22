@@ -93,8 +93,21 @@
     return assembler_(colis.id, c, colis.archive, h, colis.creeLe, maintenant);
   }
 
+  // Désarchiver un colis livré le remet en route : il reprend son statut d'avant la livraison.
   function archiver(colis, oui, maintenant) {
-    return Object.assign({}, colis, { archive: oui === true, majLe: maintenant });
+    var c = Object.assign({}, colis, { archive: oui === true, majLe: maintenant });
+    if (oui !== true && c.statut === 'livre') {
+      var avant = c.historique.filter(function (e) { return e.statut !== 'livre'; }).pop();
+      c.statut = avant ? avant.statut : 'expedie';
+      c.historique = c.historique.concat({ statut: c.statut, le: maintenant }).slice(-50);
+    }
+    return c;
+  }
+
+  // Le passage à « livré » ; à défaut (archivé sans avoir été livré), la dernière modification.
+  function dateLivraison(c) {
+    var e = c.historique.filter(function (x) { return x.statut === 'livre'; }).pop();
+    return e ? e.le : c.majLe;
   }
 
   function lienSuivi(colis) {
@@ -121,7 +134,7 @@
         (a.prevue || '9999').localeCompare(b.prevue || '9999') || b.majLe - a.majLe;
     };
     var tris = {
-      date: o.vue === 'livres' ? function (a, b) { return b.majLe - a.majLe; } : parDate,
+      date: o.vue === 'livres' ? function (a, b) { return dateLivraison(b) - dateLivraison(a); } : parDate,
       nom: function (a, b) { return a.nom.localeCompare(b.nom, 'fr'); },
       transporteur: function (a, b) { return TRANSPORTEURS[a.transporteur].nom.localeCompare(TRANSPORTEURS[b.transporteur].nom, 'fr') || parDate(a, b); }
     };
@@ -162,6 +175,14 @@
 
   var JOUR_SEMAINE = new Intl.DateTimeFormat('fr-FR', { timeZone: 'UTC', weekday: 'long' });
   var JOUR_MOIS = new Intl.DateTimeFormat('fr-FR', { timeZone: 'UTC', day: 'numeric', month: 'long' });
+
+  var LIVRAISON = new Intl.DateTimeFormat('fr-FR', { timeZone: 'Europe/Paris', day: 'numeric', month: 'short' });
+  var LIVRAISON_AN = new Intl.DateTimeFormat('fr-FR', { timeZone: 'Europe/Paris', day: 'numeric', month: 'short', year: 'numeric' });
+  function libelleLivraison(colis, maintenant) {
+    var le = dateLivraison(colis);
+    var memeAnnee = JOUR_PARIS.format(le).slice(0, 4) === JOUR_PARIS.format(maintenant).slice(0, 4);
+    return 'Livré le ' + (memeAnnee ? LIVRAISON : LIVRAISON_AN).format(le);
+  }
 
   function quand(colis, maintenant) {
     if (colis.statut === 'livre') return 'Livré';
@@ -318,7 +339,7 @@
 
   var api = {
     STATUTS: STATUTS, CATEGORIES: CATEGORIES, TRANSPORTEURS: TRANSPORTEURS, creerColis: creerColis, modifierColis: modifierColis, archiver: archiver,
-    lienSuivi: lienSuivi, choisir: choisir, quand: quand, extraire: extraire, agenda: agenda, depuisMail: depuisMail, total: total, statistiques: statistiques, joursSansSauvegarde: joursSansSauvegarde, appliquerMail: appliquerMail, ecrire: ecrire, lire: lire, fusionner: fusionner, libellePrevue: libellePrevue,
+    lienSuivi: lienSuivi, choisir: choisir, quand: quand, extraire: extraire, agenda: agenda, depuisMail: depuisMail, libelleLivraison: libelleLivraison, total: total, statistiques: statistiques, joursSansSauvegarde: joursSansSauvegarde, appliquerMail: appliquerMail, ecrire: ecrire, lire: lire, fusionner: fusionner, libellePrevue: libellePrevue,
     devinerTransporteur: devinerTransporteur, etapes: etapes
   };
   if (typeof module !== 'undefined') module.exports = api; else racine.Colis = api;

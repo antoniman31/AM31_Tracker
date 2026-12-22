@@ -302,7 +302,7 @@
       haut.append(coche);
     }
     haut.append(tuile(c), corps);
-    ouvrir.append(haut, el('span', 'quand', Colis.quand(c, Date.now())), route(c));
+    ouvrir.append(haut, el('span', 'quand', c.statut === 'livre' ? Colis.libelleLivraison(c, Date.now()) : Colis.quand(c, Date.now())), route(c));
     if (c.prix) ouvrir.append(el('span', 'prix', euros(c.prix)));
     var b = badgeRetrait(c) || badgeRetour(c);
     if (b) ouvrir.append(b);
@@ -526,7 +526,7 @@
     var titre = el('h2', '', c.nom);
     titre.id = 'detail-titre';
     tete.append(rangee, tuile(c), titre, el('span', 'etat', Colis.TRANSPORTEURS[c.transporteur].nom + ', ' + Colis.STATUTS[c.statut].toLowerCase()),
-      el('span', 'quand', Colis.quand(c, Date.now())));
+      el('span', 'quand', c.statut === 'livre' ? Colis.libelleLivraison(c, Date.now()) : Colis.quand(c, Date.now())));
     var b = badgeRetrait(c) || badgeRetour(c);
     if (b) tete.append(b);
 
@@ -769,6 +769,29 @@
     catch (e) { dire('#message-reglages', 'Thème non mémorisé : le stockage est bloqué.', true); }
   });
 
+  // Deux écrans, et le bouton qui efface n'est pas sous le doigt au même endroit : pas de double appui accidentel.
+  function etapeVidage(n) {
+    $('#vider-1').hidden = n !== 1;
+    $('#vider-2').hidden = n !== 2;
+  }
+  $('#vider').addEventListener('click', function () {
+    if (!liste.length) return dire('#message-reglages', 'Il n\'y a aucun colis à supprimer.', true);
+    $('#vider-titre').textContent = 'Supprimer les ' + liste.length + ' colis ?';
+    etapeVidage(1);
+    $('#vidage').showModal();
+  });
+  $('#vider-exporter').addEventListener('click', exporter);
+  $('#vider-continuer').addEventListener('click', function () { etapeVidage(2); });
+  $('#vider-confirmer').addEventListener('click', function () {
+    var n = liste.length;
+    fermer('#vidage');
+    enregistrer([]).then(function (ok) {
+      if (!ok) return dire('#message-reglages', 'Suppression impossible : stockage bloqué.', true);
+      avantAnnulation = [];
+      $('#annulation').hidden = true;
+      dire('#message-reglages', n + ' colis supprimés.');
+    });
+  });
   $('#exporter').addEventListener('click', exporter);
   $('#sauvegarder').addEventListener('click', exporter);
   $('#ouvrir-stats').addEventListener('click', function () { dessinerStats(); $('#stats').showModal(); });

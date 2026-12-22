@@ -239,3 +239,7 @@ Sur le S26, l'import de 824 colis échouait (« stockage plein ») et deux versi
 ### Site : l'action du glissement écrite derrière la carte — 22/12/2026
 
 Demandé par Antoni ; la maquette le montrait et le code l'avait oublié. Contrôle navigateur vu échouer avant.
+
+### Site : ordre des livrés, désarchivage, tout supprimer — 22/12/2026
+
+Demandé par Antoni. Livrés classés par date de livraison (dernier passage à « livré »), la plus récente en haut ; désarchiver un livré reprend le statut d'avant ; suppression de tous les colis en deux écrans. Tests vus échouer (3 sur 3).

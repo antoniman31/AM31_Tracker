@@ -196,6 +196,27 @@ async function parcours(navigateur, url, theme) {
   await page.click('#stats [data-fermer]');
   await page.click('#reglages [data-fermer]');
 
+  // Tout supprimer : deux confirmations, et « Annuler » ne touche à rien.
+  const combien = await page.locator('.carte').count();
+  await page.click('#ouvrir-reglages');
+  await page.click('#vider');
+  await controler(page, `${theme}, vidage 1`);
+  await page.click('#vider-1 [data-fermer]');
+  await page.click('#vider');
+  await page.click('#vider-continuer');
+  await controler(page, `${theme}, vidage 2`);
+  await page.click('#vider-2 [data-fermer]');
+  assert.strictEqual(await page.locator('.carte').count(), combien);
+  const [copie] = await Promise.all([page.waitForEvent('download'), page.click('#exporter')]);
+  await page.click('#vider');
+  await page.click('#vider-continuer');
+  await page.click('#vider-confirmer');
+  await page.waitForFunction(() => /supprimés/.test(document.querySelector('#message-reglages').textContent));
+  assert.strictEqual(await page.locator('.carte').count(), 0);
+  await page.setInputFiles('#fichier', await copie.path());
+  await page.waitForFunction(() => /Import terminé/.test(document.querySelector('#message-reglages').textContent));
+  await page.click('#reglages [data-fermer]');
+
   // Rappel de sauvegarde : dernier export vieux de 40 jours.
   await page.evaluate(() => localStorage.setItem('am31.export', String(Date.now() - 40 * 86400000)));
   await page.reload();
