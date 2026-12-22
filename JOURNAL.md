@@ -199,3 +199,7 @@ Antoni choisit de charger les images de contenu (photos d'articles, logos de tra
 ### Site : ajout manuel des colis — 22/12/2026
 
 Demandé par Antoni avant le premier passage réel, donc avant l'ordre prévu des lots. Choix : stockage sur le téléphone, formulaire court, statut, modification, suppression, lien de suivi. Icônes Material Symbols Rounded (Apache 2.0) copiées en SVG. Mesuré dans Chromium (390×844, clair et sombre) : aucune requête externe, aucune erreur JS, aucune cible sous 48 px, aucun texte contrôlé sous 4,5:1, pas de débordement à la largeur équivalente à 200 %. Non vérifié sur le S26.
+
+### Site installable et hors ligne — 22/12/2026
+
+Icône choisie par Antoni : « colis » (blanc sur bleu). Manifeste, service worker réseau d'abord avec repli sur le cache. Vu dans Chromium : aucune erreur d'installabilité, rechargement et ajout d'un colis avec le serveur coupé. Non vérifié sur le S26.

@@ -197,4 +197,10 @@
   window.addEventListener('storage', function () { charger(); afficher(); });
   charger();
   afficher();
+
+  if ('serviceWorker' in navigator) {
+    navigator.serviceWorker.register('sw.js').catch(function () {
+      dire('#message-reglages', 'Mode hors ligne indisponible. Recharge la page avec du réseau.', true);
+    });
+  }
 })();

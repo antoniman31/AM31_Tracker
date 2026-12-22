@@ -10,4 +10,4 @@ Plan et ordre des lots : voir « Règles propres à ce dépôt » dans `CLAUDE.m
 
 ## Site (ajout manuel)
 
-`docs/` : saisie manuelle des colis (ajouter, changer le statut, modifier, supprimer, lien de suivi, export et import). Colis enregistrés sur l'appareil seulement, aucune mise à jour automatique. Pas encore installable ni hors ligne. Après un commit du site, lancer `outils/version.sh` puis commiter `docs/version.js`.
+`docs/` : saisie manuelle des colis (ajouter, changer le statut, modifier, supprimer, lien de suivi, export et import). Colis enregistrés sur l'appareil seulement, aucune mise à jour automatique. Installable (PWA) et utilisable hors ligne. Après un commit du site, lancer `outils/version.sh` puis commiter `docs/version.js`.
