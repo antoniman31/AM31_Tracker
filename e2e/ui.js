@@ -272,6 +272,16 @@ async function parcours(navigateur, url, theme) {
   assert.strictEqual(await page.locator('.route').first().locator('.ici').count(), 1);
   assert.strictEqual(await page.locator('.route > span > span').evaluateAll((e) => e.filter((x) => x.scrollWidth > x.clientWidth).length), 0, 'nom d\'étape coupé');
 
+  // De l'air autour de la barre, dans les trois affichages qui la montrent.
+  for (const nom of ['grandes', 'petites']) {
+    const air = await page.locator('.carte').first().evaluate((c) => {
+      const r = c.querySelector('.route'), i = r.querySelector('i'), avant = Array.from(c.querySelectorAll('.haut, .quand')).map((e) => e.getBoundingClientRect().bottom);
+      return [i.getBoundingClientRect().top - Math.max(...avant), r.querySelector(':scope > span > span').getBoundingClientRect().top - i.getBoundingClientRect().bottom];
+    });
+    assert.ok(air[0] >= 12 && air[1] >= 8, `barre collée (${nom}) : ${air}`);
+    for (let k = 0; k < (nom === 'grandes' ? 1 : 3); k++) await page.click('#affichage');
+  }
+
   await page.click('#ouvrir-recherche');
   await page.fill('#recherche', 'chronopost');
   assert.strictEqual(await page.locator('.carte').count(), 1);
