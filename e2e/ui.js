@@ -287,6 +287,9 @@ async function parcours(navigateur, url, theme) {
   // Pas de date du jour au-dessus du titre : le téléphone l'affiche déjà.
   assert.strictEqual(await page.locator('header p').count(), 0);
 
+  // Textes courts : le compte sans redire le nom de l'onglet, et pas de phrase d'explication.
+  assert.match(await page.textContent('#resume'), /^\d+ colis$/);
+
   await page.click('#ouvrir-recherche');
   await page.fill('#recherche', 'chronopost');
   assert.strictEqual(await page.locator('.carte').count(), 1);

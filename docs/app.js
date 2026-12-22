@@ -411,7 +411,7 @@
   }
   function blocsCategories(r) {
     var blocs = [], rangs = el('div', 'bloc');
-    rangs.append(el('strong', '', 'Classement'), el('span', 'sous', 'Touche une catégorie pour la suivre année par année.'));
+    rangs.append(el('strong', '', 'Classement'));
     (statsTout ? r.categories : r.categories.slice(0, 10)).forEach(function (e) {
       var b = el('button', 'rang'), ouvert = e.cle === statsCategorie;
       b.type = 'button';
@@ -549,14 +549,14 @@
     visibles.forEach(function (c) { grille.append(carte(c)); });
     zone.replaceChildren(grille);
     $('#resume').textContent = visibles.length
-      ? (vue === 'encours' ? 'En cours : ' : 'Livrés : ') + visibles.length + ' colis' : '';
+      ? visibles.length + ' colis' : '';
     var jours = Colis.joursSansSauvegarde(liste, dernierExport(), Date.now(), regles.rappel);
     $('#sauvegarde').hidden = !jours || vue === 'reglages';
     $('#sauvegarde-texte').textContent = 'Sauvegarde : ' + jours + ' jours';
     if (selection) $('#selection-texte').textContent = selection.size + ' sélectionné(s)';
     if (!visibles.length && !illisible) {
       zone.append(el('p', 'vide', filtres.recherche || filtres.categorie ? 'Aucun colis ne correspond.'
-        : vue === 'livres' ? 'Aucun colis livré ou archivé.' : 'Aucun colis. Appuie sur « Ajouter ».'));
+        : vue === 'livres' ? 'Aucun colis livré ou archivé.' : 'Aucun colis.'));
     }
     etiqueterTout();
     if ($('#detail').open) dessinerDetail();
@@ -710,7 +710,7 @@
       img.alt = 'Photo de ' + c.nom;
       p.push(img);
     }
-    if (!p.length) p.push(el('p', 'vide', 'Aucune note ni photo. Ajoute-les avec Modifier.'));
+    if (!p.length) p.push(el('p', 'vide', 'Aucune note ni photo.'));
     var barre = el('div', 'barre boutons');
     barre.append(bouton('Modifier', 'edit', '', function () { ouvrirFiche(c); }));
     p.push(barre);

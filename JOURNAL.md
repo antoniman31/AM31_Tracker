@@ -319,3 +319,7 @@ Variante D choisie par Antoni parmi six : quatre segments (Cmd, Expédié, Livra
 En grandes et petites cartes il n'apparaît que sous les segments ; en liste et en grille, faute de noms sous la barre, il reste à côté du transporteur.
 
 ### Site : date du jour retirée de l'en-tête — 22/12/2026
+
+### Site : textes de l'interface raccourcis — 22/12/2026
+
+22 libellés raccourcis ou supprimés (tableau avant/après validé par Antoni). Les messages d'erreur ne changent pas.
