@@ -323,9 +323,22 @@
   });
 
   function depuisTexte(texte, nom) {
-    var trouve = Colis.extraire(texte);
+    var mail = Colis.depuisMail(texte, Date.now());
     fermer('#ajout');
+    if (mail) return ajouterMail(mail);
+    var trouve = Colis.extraire(texte);
     ouvrirFiche(null, Object.assign({ nom: (nom || '').slice(0, 120) }, trouve));
+  }
+
+  // Un mail reconnu s'enregistre sans formulaire ; la même commande est mise à jour, pas dupliquée.
+  function ajouterMail(mail) {
+    if (illisible) return dire('#message', 'Données illisibles : importe d\'abord une sauvegarde dans Réglages.', true);
+    var ancien = liste.find(function (c) { return c.commande === mail.commande; });
+    var c = Colis.appliquerMail(ancien || null, mail, Date.now(), crypto.randomUUID());
+    var ok = enregistrer(ancien ? liste.map(function (x) { return x.id === c.id ? c : x; }) : liste.concat(c));
+    if (!ok) return;
+    dire('#message', (ancien ? 'Mis à jour : ' : 'Ajouté : ') + c.nom + ', ' + Colis.STATUTS[c.statut].toLowerCase() + '.');
+    ouvrirDetail(c.id);
   }
 
   $('#utiliser').addEventListener('click', function () {

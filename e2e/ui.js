@@ -126,6 +126,20 @@ async function parcours(navigateur, url, theme) {
   await controler(page, `${theme}, recherche`);
   await page.click('#ouvrir-recherche');
 
+  // Mail Amazon collé : enregistré sans formulaire, puis mis à jour sans doublon.
+  const mail = (n) => fs.readFileSync(path.join(__dirname, '..', 'test', 'fixtures', 'amazon', 'reel', `${n}.txt`), 'utf8')
+    .split('\n').filter((l) => !/^(De|Objet|Jour \(Paris\))\s*:/.test(l)).join('\n');
+  const avant = await page.locator('.carte').count();
+  for (const n of ['reel_commande', 'reel_expedie']) {
+    await page.click('#ajouter');
+    await page.fill('#colle', mail(n));
+    await page.click('#utiliser');
+    await controler(page, `${theme}, mail ${n}`);
+    await page.click('#detail [aria-label=Retour]');
+  }
+  assert.strictEqual(await page.locator('.carte').count(), avant + 1);
+  assert.match(await page.textContent('#message'), /Mis à jour/);
+
   // Texte collé, puis texte « partagé » par une autre appli.
   await page.click('#ajouter');
   await page.fill('#colle', 'Commande 123-4567890-1234567');
@@ -165,7 +179,10 @@ async function horsLigne(navigateur, serveur, url) {
   assert.deepStrictEqual(installabilityErrors, []);
   serveur.close();
   serveur.closeAllConnections();
-  await page.reload();
+  // Un partage est servi par le cache : le texte partagé ne quitte pas le téléphone.
+  await page.goto(`${url}?titre=Partage`);
+  assert.strictEqual(await page.inputValue('#formulaire [name=nom]'), 'Partage');
+  await page.click('#fiche [data-fermer]');
   await ajouter(page, { nom: 'Hors ligne' });
   await page.reload();
   assert.match(await page.textContent('#liste'), /Hors ligne/);

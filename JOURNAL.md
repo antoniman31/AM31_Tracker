@@ -219,3 +219,7 @@ Après le point sur les règles non respectées : CI à deux niveaux (versions d
 ### Site : design A « couleurs transporteur » et fonctions des applis Deliveries — 22/12/2026
 
 Antoni choisit la maquette A, les fonctions de Deliveries (Junecloud et oRRs), la note, le n° de commande, la photo et le rappel de retrait. Les groupes et le compte à rebours de l'écran précédent sont retirés, leurs tests avec. Nouveaux tests vus échouer sur l'ancien code (8 sur 8). Contrôles navigateur passés en clair et sombre, avec un colis par transporteur. Non vérifié sur le S26.
+
+### Site : mails Amazon collés ou partagés — 22/12/2026
+
+Choix d'Antoni. Le parseur du script est copié dans `docs/mail/`. Tests vus échouer (6 sur 6). Corrigé au passage : le texte d'un partage partait dans l'adresse vers le serveur de GitHub ; le service worker le sert maintenant depuis le cache. 17TRACK écarté pour l'instant (200 numéros une seule fois).

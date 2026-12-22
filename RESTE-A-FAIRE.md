@@ -7,6 +7,7 @@
 - Mise à jour automatique du suivi (demandée par Antoni) : impossible depuis le téléphone seul (clé La Poste secrète, statuts Amazon par mail). Passe par le script Google (lots 1 et 4), puis synchro du site avec la Sheet.
 
 ## Site : repris de Deliveries, pas fait (22/12/2026)
+- Antoni : copier un vrai mail Amazon depuis Gmail sur le S26 et le coller ; dire ce qui est mal lu. Non vérifié : ce que Gmail laisse copier ou partager. Limite : une commande en plusieurs colis suit le mail le plus avancé.
 - Demande le script Google : suivi automatique et historique des transporteurs, notifications, synchro PC / téléphone, import des commandes.
 - Impossible en PWA : widget d'écran d'accueil, montre. Carte écartée (positions et fonds de carte d'un tiers).
 - À vérifier sur le S26 : « Partager vers AM31 » (réinstaller l'appli), appui long, fichier agenda, partage, photo, coller depuis le presse-papiers.

@@ -170,6 +170,64 @@
     return { numero: '', transporteur: commande ? 'amazon' : 'autre', commande: commande };
   }
 
+  // Sans objet ni expéditeur fiables, la nature du mail se lit dans son texte. L'ordre compte :
+  // la frise « Commandé, Expédié, En cours de livraison, Livré » est présente dans tous les mails.
+  var SIGNES = [
+    [/commande a été annulée|article (a été )?annulé/i, 'Article annulé'],
+    [/tentative de livraison/i, 'Tentative de livraison'],
+    [/colis a été livré|^\s*Livré aujourd['’]hui/im, 'Livraison : x'],
+    [/date de livraison estimée|votre expédition est retardée/i, 'Mise à jour de la date de livraison estimée'],
+    [/tranche horaire suivante|colis est en cours de livraison|en cours d['’]acheminement vers vous/i, 'En cours de livraison : x'],
+    [/colis a été expédié|votre commande a été expédiée/i, 'Expédié : x'],
+    [/merci pour votre commande/i, 'Commandé : x']
+  ];
+  var DATE_MAIL = /\b(\d{1,2})(?:er)?\s+(janvier|février|mars|avril|mai|juin|juillet|août|septembre|octobre|novembre|décembre)\s+(\d{4})\s+à\s+\d{1,2}:\d{2}/i;
+
+  function lecteurs_() {
+    return typeof module !== 'undefined'
+      ? { parse: require('./mail/parsers/amazon.js').parseAmazon, jour: require('./mail/dates.js').jourMoisAnneeVersISO }
+      : { parse: racine.parseAmazon, jour: racine.jourMoisAnneeVersISO };
+  }
+
+  function depuisMail(texte, maintenant) {
+    var t = String(texte || '').slice(0, 60000);
+    var signe = SIGNES.find(function (s) { return s[0].test(t); });
+    if (!signe) return null;
+    var lu = lecteurs_(), d = t.match(DATE_MAIL);
+    var recu = (d && lu.jour(d[1], d[2], d[3])) || JOUR_PARIS.format(maintenant);
+    var r = lu.parse({ from: 'order-update@amazon.fr', subject: signe[1], jourReception: recu, body: t });
+    if (!r.numeroCommande) return null;
+    var articles = r.articles || [];
+    var tentative = r.statut === 'tentative_echouee';
+    return {
+      nom: articles.length ? articles[0] + (articles.length > 1 ? ' et ' + (articles.length - 1) + ' autre(s)' : '') : 'Commande Amazon',
+      transporteur: 'amazon', commande: r.numeroCommande,
+      statut: tentative ? 'en_livraison' : connu_(STATUTS, r.statut) ? r.statut : '',
+      prevue: r.livraisonPrevue || '',
+      note: tentative ? 'Tentative de livraison échouée.' : r.statut === 'annule' ? 'Commande ou article annulé.' : '',
+      annule: r.statut === 'annule'
+    };
+  }
+
+  var RANG = { commande: 0, expedie: 1, en_livraison: 2, a_retirer: 3, livre: 4 };
+
+  // Un mail ancien collé après un plus récent ne doit ni faire reculer le statut ni changer la date.
+  function appliquerMail(colis, mail, maintenant, id) {
+    if (!colis) {
+      var neuf = creerColis(Object.assign({}, mail, { statut: mail.statut || 'commande' }), maintenant, id);
+      return mail.annule ? archiver(neuf, true, maintenant) : neuf;
+    }
+    var retard = mail.statut && RANG[mail.statut] < RANG[colis.statut];
+    var champs = Object.assign({}, colis);
+    if (!retard) {
+      if (mail.statut) champs.statut = mail.statut;
+      if (mail.prevue) champs.prevue = mail.prevue;
+      if (mail.note && champs.note.indexOf(mail.note) < 0) champs.note = (champs.note + ' ' + mail.note).trim();
+    }
+    var maj = modifierColis(colis, champs, maintenant);
+    return mail.annule ? archiver(maj, true, maintenant) : maj;
+  }
+
   function agenda(colis, maintenant) {
     if (!colis.prevue) return null;
     var jour = function (ms) { return new Date(ms).toISOString().slice(0, 10).replace(/-/g, ''); };
@@ -204,7 +262,7 @@
 
   var api = {
     STATUTS: STATUTS, CATEGORIES: CATEGORIES, TRANSPORTEURS: TRANSPORTEURS, creerColis: creerColis, modifierColis: modifierColis, archiver: archiver,
-    lienSuivi: lienSuivi, choisir: choisir, quand: quand, extraire: extraire, agenda: agenda, ecrire: ecrire, lire: lire, fusionner: fusionner, libellePrevue: libellePrevue,
+    lienSuivi: lienSuivi, choisir: choisir, quand: quand, extraire: extraire, agenda: agenda, depuisMail: depuisMail, appliquerMail: appliquerMail, ecrire: ecrire, lire: lire, fusionner: fusionner, libellePrevue: libellePrevue,
     devinerTransporteur: devinerTransporteur, etapes: etapes
   };
   if (typeof module !== 'undefined') module.exports = api; else racine.Colis = api;
