@@ -563,6 +563,12 @@ async function parcours(navigateur, url, theme) {
   const livre = await page.locator('.carte.livre', { hasText: 'Carton recu' }).evaluate((c) => [getComputedStyle(c).backgroundColor, !!c.querySelector('.quand svg'), getComputedStyle(c, '::before').backgroundImage.startsWith('linear-gradient')]);
   assert.deepStrictEqual(livre, ['rgb(184, 182, 178)', true, true]);
   await controler(page, `${theme}, carton livré`);
+  // La fiche reprend le carton et son ruban.
+  await page.locator('.ouvrir').first().click();
+  const tete = await page.locator('#detail .entete').evaluate((e) => [getComputedStyle(e).backgroundColor, getComputedStyle(e, '::before').backgroundImage.startsWith('linear-gradient'), e.classList.contains('livre')]);
+  assert.deepStrictEqual(tete, ['rgb(184, 182, 178)', true, true]);
+  await controler(page, `${theme}, fiche en carton`);
+  await page.click('#detail [aria-label=Retour]');
   await page.click('nav [data-vue=encours]');
 
   await page.setViewportSize({ width: 195, height: 422 });

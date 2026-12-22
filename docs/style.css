@@ -279,3 +279,13 @@ dialog.feuille { width: min(100%, 560px); max-width: 100%; max-height: 92%; marg
 #liste [data-affichage="liste"] .carte::after { display: none; }
 #liste [data-affichage="liste"] .dedans { padding-top: var(--e2); padding-left: var(--e4); }
 #liste [data-affichage="liste"] .plus { top: 50%; }
+
+/* La fiche est le même carton, ruban compris. Les boutons retour et menu gardent les couleurs du thème. */
+.entete { position: relative; background: var(--carton); }
+.entete.livre { background: var(--carton-livre); --carton-vide: #6f6d69; --etiquette: #e8e6e2; }
+.entete::before, .entete::after { content: ''; position: absolute; top: 0; pointer-events: none; }
+.entete::before { left: 0; right: 0; height: 14px; background: linear-gradient(var(--r) 0 70%, var(--r2) 70%); }
+.entete::after { left: 50%; width: 44px; margin-left: -22px; height: 30px; background: var(--r); opacity: .85; }
+.entete { padding-top: calc(max(var(--e3), env(safe-area-inset-top)) + var(--e4)); }
+.entete h2, .entete .etat, .entete .quand { color: var(--encre); }
+.entete .tuile { background: var(--etiquette); color: var(--encre); }

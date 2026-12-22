@@ -737,7 +737,7 @@
     var c = liste.find(function (x) { return x.id === idDetail; });
     if (!c) return fermer('#detail');
     zone.dataset.t = c.transporteur;
-    var tete = el('div', 'entete');
+    var tete = el('div', 'entete' + (c.statut === 'livre' ? ' livre' : ''));
     var rangee = el('div', 'rangee');
     var retour = bouton('', 'arrow_back', 'rond', function () { fermer('#detail'); });
     retour.setAttribute('aria-label', 'Retour');
