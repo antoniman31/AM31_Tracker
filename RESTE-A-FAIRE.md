@@ -16,14 +16,14 @@
 - Impossible en PWA : widget d'écran d'accueil, montre. Carte écartée (positions et fonds de carte d'un tiers).
 - À vérifier sur le S26 : « Partager vers AM31 » (réinstaller l'appli), appui long, fichier agenda, partage, photo, coller depuis le presse-papiers.
 
-## Reprise : par où recommencer (mis à jour le 22/12/2026)
-État : PR #1 (brouillon, non fusionnée) contient le lot 0, le parseur Amazon, le code Apps Script du lot 1 et tout le site (`docs/`), publié depuis la branche de la PR. Rien n'a encore tourné chez Google. La PR #2 (règles communes) crée aussi `CLAUDE.md`, `JOURNAL.md` et `RESTE-A-FAIRE.md` : conflit à résoudre sur la seconde fusionnée.
-0. **Antoni** : exporter les colis, vérifier le site sur le S26, puis donner le « go » de fusion de la PR #1 ; ensuite repointer Pages sur `main`, dossier `/docs`.
+## Reprise : par où recommencer (mis à jour le 23/12/2026)
+État : PR #1 fusionnée le 23/12/2026 : lot 0, parseur Amazon, code Apps Script du lot 1 et site (`docs/`) sont sur `main`. Rien n'a encore tourné chez Google.
+0. **Antoni** : vérifier le site sur le S26 (colis présents, mode avion, thème sombre, export).
 1. **Antoni** : premier passage réel. Créer le projet Apps Script, coller les fichiers de `apps-script/` (ordre indifférent, dont `parsers/amazon.js`) et le manifeste `apps-script/appsscript.json` ; ajouter `DISCORD_WEBHOOK` dans Paramètres du projet > Propriétés du script (jamais dans le chat) ; lancer `verifierConfiguration`, puis `passage` (autoriser Gmail, Sheets, requêtes externes), puis `installerDeclencheur`. Attendu : une Sheet à 5 onglets (URL dans le journal) et un seul message Discord de bilan (« Premier passage : N mail(s) lu(s)… »), l'historique n'étant pas notifié ligne par ligne ; les changements suivants sont notifiés normalement (fenêtre de lecture : 3 jours). Coller ici le journal d'exécution ou l'erreur éventuelle.
 2. **Claude** : corriger d'après ce premier passage réel (c'est la première fois que le câblage tourne chez Google), puis afficher la liste « à vérifier sur le S26 ou le PC » du lot 1.
 3. **Antoni, quand l'un de ces mails arrive** : annulation, tentative de livraison, mise à jour de date, livraison du jour. Relancer `extraireMailsAmazon` (`lot0/d_extraction.js`) et coller le journal : ces 4 types ne sont pas revérifiés sur le vrai `getPlainBody()`.
 4. **Claude, lot 2** : import des 60 jours, découpé en plusieurs passages (budget de 4 min), fenêtre `FENETRE_JOURS` à élargir.
-5. Après la fusion : retirer `lot0/` et `docs/lot0/` dans une PR séparée, en gardant `d_extraction.js` déplacé dans un dossier d'outils.
+5. **Claude** : retirer `lot0/` et `docs/lot0/` dans une PR séparée, en gardant `d_extraction.js` déplacé dans un dossier d'outils.
 6. **Claude, lot 3** : fixtures anonymisées des transporteurs d'après le journal du 16/12/2026 (Chronopost ×4 types, FedEx ×4, Pickup/Chronopost, Pickup/Colissimo-Amazon, Mondial Relay), puis Paack, Fnac, AliExpress, eBay ; parseurs de retrait en relais ; table de transporteurs en données.
 7. **À vérifier dans la doc officielle** : nombre maximal de fils de `GmailApp.search` (non documenté, 50 par passage en attendant) ; La Poste Suivi v2 (URL de base, points d'accès, `X-Okapi-Key`, nombre de numéros par appel, format de réponse : inaccessibles sans connexion) ; version actuelle de `clasp` si on l'adopte.
 8. **En début de session** : `git fetch origin` puis relire le bloc « Règles communes » de `CLAUDE.md` sur `origin/main` ; sauvegarder (exporter la Sheet) avant toute opération destructive.

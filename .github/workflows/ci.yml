@@ -7,7 +7,8 @@ permissions:
   contents: read
 concurrency:
   group: ci-${{ github.ref }}
-  cancel-in-progress: true
+  # Sur main, on ne coupe pas une publication en cours.
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 jobs:
   rapide:
     name: Syntaxe et tests
@@ -18,6 +19,8 @@ jobs:
         with:
           node-version: 22
       - run: find apps-script docs e2e lot0 test -name '*.js' -print0 | xargs -0 -n1 node --check
+      # Les tests lisent docs/version.js, qui n'est plus dans le dépôt.
+      - run: sh outils/version.sh
       - run: node --test
   portee:
     name: Portée du changement
@@ -45,4 +48,26 @@ jobs:
           node-version: 22
       # Version figée, sans package.json : le dépôt reste sans dépendance.
       - run: npm install --no-save --no-package-lock playwright@1.66.1 && npx playwright install --with-deps chromium
+      - run: sh outils/version.sh
       - run: node e2e/ui.js
+  publier:
+    name: Publication du site
+    needs: [rapide, lourd]
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deploiement.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      # La version affichée dans « À propos » : le commit de main publié et l'heure de cette publication.
+      - run: sh outils/version.sh
+      - uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5.0.1
+        with:
+          path: docs
+      - id: deploiement
+        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1

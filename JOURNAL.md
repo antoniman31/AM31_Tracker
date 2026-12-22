@@ -385,3 +385,7 @@ Le thème clair ou sombre ne change plus que le fond ; cartes, fiches et boutons
 ### Site : écarts aux règles communes corrigés — 22/12/2026
 
 Effacement automatique seulement après export, logo à l'accent sur étiquette crème, tailles en jetons, erreurs en une phrase, contrôles du focus et de la version, Playwright 1.66.1.
+
+### Version écrite à la publication, site publié par la CI — 23/12/2026
+
+`docs/version.js` sort du dépôt ; la CI le génère et publie `docs/` sur Pages après les contrôles, depuis `main` seulement.
