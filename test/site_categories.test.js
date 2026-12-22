@@ -11,12 +11,12 @@ test('catégories des achats en ligne courants, et les anciennes conservées', (
 });
 
 test('catégories reprises de Deliveries, sans doublon de nom', () => {
-  for (const cle of ['arrivant', 'partant', 'favori', 'photo', 'bijoux', 'bebe', 'menage', 'film', 'fleurs', 'meubles',
-    'important', 'lumiere', 'mobile', 'musique', 'medicaments', 'ordinateur', 'passetemps', 'peinture', 'pro', 'peche', 'retours',
-    'sdb', 'tv', 'epicerie', 'bureau']) assert.ok(C.CATEGORIES[cle], cle);
+  for (const cle of ['favori', 'photo', 'bijoux', 'bebe', 'menage', 'film', 'meubles',
+    'important', 'lumiere', 'mobile', 'musique', 'medicaments', 'ordinateur', 'passetemps', 'retours',
+    'sdb', 'tv', 'bureau']) assert.ok(C.CATEGORIES[cle], cle);
   const noms = Object.values(C.CATEGORIES).map((n) => n.toLowerCase());
-  assert.strictEqual(new Set(noms).size, 60);
-  assert.strictEqual(noms.length, 60);
+  assert.strictEqual(new Set(noms).size, 53);
+  assert.strictEqual(noms.length, 53);
   assert.strictEqual(noms.at(-1), 'autre');
 });
 
@@ -50,4 +50,11 @@ test('une catégorie par console, réunies dans l\'onglet « Jeux »', () => {
   const jeux = C.GROUPES.find((g) => g.nom === 'Jeux').cles.slice().sort();
   assert.deepStrictEqual(jeux, ['gaming', 'jeux', 'retro', 'switch', 'switch2', 'xone', 'xsx']);
   assert.ok(!C.GROUPES.find((g) => g.nom === 'Loisirs').cles.some((k) => k === 'jeux' || k === 'retro'));
+});
+
+test('catégories jamais utilisées, retirées', () => {
+  ['arrivant', 'partant', 'epicerie', 'fleurs', 'peche', 'peinture', 'pro'].forEach((k) => {
+    assert.strictEqual(C.CATEGORIES[k], undefined, k);
+    assert.ok(C.GROUPES.every((g) => !g.cles.includes(k)), k);
+  });
 });

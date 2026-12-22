@@ -123,15 +123,15 @@
   }
 
   var ICONE_CATEGORIE = {
-    alimentation: 'restaurant', animaux: 'pets', photo: 'photo_camera', arrivant: 'move_to_inbox', auto: 'directions_car',
+    alimentation: 'restaurant', animaux: 'pets', photo: 'photo_camera', auto: 'directions_car',
     beaute: 'spa', bebe: 'stroller', bijoux: 'diamond', bricolage: 'handyman', cadeau: 'redeem',
-    chaussures: 'footprint', electromenager: 'kitchen', menage: 'cleaning_services', epicerie: 'local_bar',
-    favori: 'star', film: 'movie', fleurs: 'local_florist', bureau: 'attach_file', tech: 'devices',
+    chaussures: 'footprint', electromenager: 'kitchen', menage: 'cleaning_services', 
+    favori: 'star', film: 'movie', bureau: 'attach_file', tech: 'devices',
     important: 'warning', jeux: 'sports_esports', jouets: 'toys', livres: 'menu_book', lumiere: 'lightbulb',
     maison: 'home', medicaments: 'pill', meubles: 'chair', mobile: 'mobile', musique: 'music_note',
-    ordinateur: 'laptop_mac', partant: 'outbox', passetemps: 'casino', peche: 'phishing', peinture: 'palette',
+    ordinateur: 'laptop_mac', passetemps: 'casino', 
     fnac: 'storefront', funko: 'smart_toy', xsx: 'sports_esports', xone: 'sports_esports', switch: 'gamepad', switch2: 'gamepad', gaming: 'stadia_controller', cables: 'cable', coques: 'shield', piles: 'battery_full', montres: 'watch', domotique: 'router', retro: 'videogame_asset', courrier: 'mail', figurines: 'accessibility_new', collection: 'trophy', holy: 'local_drink', lego: 'extension', vapoteur: 'vaping_rooms',
-    pro: 'work', retours: 'undo', sdb: 'bathtub', sport: 'sports_soccer', tv: 'tv',
+    retours: 'undo', sdb: 'bathtub', sport: 'sports_soccer', tv: 'tv',
     vetements: 'checkroom', autre: 'package_2' };
 
   // En bouton : un toucher change la catégorie, ou agrandit la photo s'il y en a une.

@@ -289,3 +289,7 @@ Câbles et chargeurs, Coques et protections, Piles et batteries, Montres et brac
 ### Site : une catégorie par console — 22/12/2026
 
 Jeux Xbox Series X, Xbox One, Switch 2, Switch et Accessoires gaming, dans un onglet « Jeux » avec « Jeux vidéo » (autres supports) et « Rétro et modding ».
+
+### Site : sept catégories inutilisées retirées — 22/12/2026
+
+Arrivant, Partant, Épicerie fine, Fleurs, Pêche, Peinture et Professionnel : aucun colis, retirées à la demande d'Antoni.

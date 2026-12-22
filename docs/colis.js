@@ -13,17 +13,17 @@
 
   // Liens de suivi non vérifiés sur appareil : Antoni les essaie un par un.
   var CATEGORIES = {
-    gaming: 'Accessoires gaming', alimentation: 'Alimentation', animaux: 'Animaux', photo: 'Appareil photo', arrivant: 'Arrivant',
+    gaming: 'Accessoires gaming', alimentation: 'Alimentation', animaux: 'Animaux', photo: 'Appareil photo', 
     auto: 'Auto', beaute: 'Beauté et cosmétique', bebe: 'Bébé', bijoux: 'Bijoux', bricolage: 'Bricolage et outils',
     cables: 'Câbles et chargeurs', cadeau: 'Cadeau', chaussures: 'Chaussures', coques: 'Coques et protections', courrier: 'Courrier et papiers',
-    domotique: 'Domotique et réseau', electromenager: 'Électroménager', menage: 'Entretien ménager', epicerie: 'Épicerie fine', favori: 'Favori',
-    figurines: 'Figurines', film: 'Film', fleurs: 'Fleurs', fnac: 'Fnac', bureau: 'Fournitures de bureau',
+    domotique: 'Domotique et réseau', electromenager: 'Électroménager', menage: 'Entretien ménager', favori: 'Favori',
+    figurines: 'Figurines', film: 'Film', fnac: 'Fnac', bureau: 'Fournitures de bureau',
     funko: 'Funko Pop', tech: 'High-tech', holy: 'Holy', important: 'Important', switch: 'Jeux Switch',
     switch2: 'Jeux Switch 2', jeux: 'Jeux vidéo', xone: 'Jeux Xbox One', xsx: 'Jeux Xbox Series X', jouets: 'Jouets',
     vapoteur: 'Le Petit Vapoteur', lego: 'LEGO', livres: 'Livres', lumiere: 'Lumière', maison: 'Maison et jardin',
     medicaments: 'Médicaments', meubles: 'Meubles', mobile: 'Mobile', montres: 'Montres et bracelets', musique: 'Musique',
-    collection: 'Objets de collection', ordinateur: 'Ordinateur', partant: 'Partant', passetemps: 'Passe-temps', peche: 'Pêche',
-    peinture: 'Peinture', piles: 'Piles et batteries', pro: 'Professionnel', retours: 'Retours', retro: 'Rétro et modding',
+    collection: 'Objets de collection', ordinateur: 'Ordinateur', passetemps: 'Passe-temps', 
+    piles: 'Piles et batteries', retours: 'Retours', retro: 'Rétro et modding',
     sdb: 'Salle de bain', sport: 'Sport', tv: 'TV', vetements: 'Vêtements', autre: 'Autre' };
 
   var TRANSPORTEURS = {
@@ -317,12 +317,12 @@
   // Les onglets du choix de catégorie.
   var GROUPES = [
     { nom: 'Mode', cles: ['beaute', 'bebe', 'bijoux', 'chaussures', 'vetements'] },
-    { nom: 'Maison', cles: ['alimentation', 'animaux', 'auto', 'bricolage', 'electromenager', 'menage', 'epicerie', 'fleurs', 'lumiere', 'maison', 'meubles', 'sdb'] },
+    { nom: 'Maison', cles: ['alimentation', 'animaux', 'auto', 'bricolage', 'electromenager', 'menage', 'lumiere', 'maison', 'meubles', 'sdb'] },
     { nom: 'Tech', cles: ['photo', 'coques', 'cables', 'domotique', 'tech', 'mobile', 'montres', 'ordinateur', 'piles', 'tv'] },
     { nom: 'Jeux', cles: ['gaming', 'switch', 'switch2', 'jeux', 'xone', 'xsx', 'retro'] },
-    { nom: 'Loisirs', cles: ['figurines', 'film', 'funko', 'jouets', 'lego', 'livres', 'musique', 'collection', 'passetemps', 'peinture', 'peche', 'sport'] },
+    { nom: 'Loisirs', cles: ['figurines', 'film', 'funko', 'jouets', 'lego', 'livres', 'musique', 'collection', 'passetemps', 'sport'] },
     { nom: 'Boutiques', cles: ['fnac', 'holy', 'vapoteur'] },
-    { nom: 'Divers', cles: ['arrivant', 'cadeau', 'courrier', 'favori', 'bureau', 'important', 'medicaments', 'partant', 'pro', 'retours', 'autre'] }
+    { nom: 'Divers', cles: ['cadeau', 'courrier', 'favori', 'bureau', 'important', 'medicaments', 'retours', 'autre'] }
   ];
   function frequentes(liste) {
     var n = {};
