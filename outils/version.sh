@@ -1,6 +1,6 @@
 #!/bin/sh
-# Pages sert la branche sans étape de build : la version est écrite ici, après le commit du code qu'elle désigne.
+# docs/version.js n'est pas dans le dépôt : la CI l'écrit avant les tests et la publication (à lancer soi-même en local).
 set -e
 cd "$(dirname "$0")/.."
 printf "// Généré par outils/version.sh : ne pas modifier à la main.\nwindow.VERSION = { commit: '%s', date: '%s' };\n" \
-  "$(git log -1 --format=%h)" "$(TZ=Europe/Paris date '+%d/%m/%Y %H:%M')" > docs/version.js
+  "$(git log -1 --abbrev=7 --format=%h)" "$(TZ=Europe/Paris date '+%d/%m/%Y %H:%M')" > docs/version.js
