@@ -279,6 +279,8 @@ async function parcours(navigateur, url, theme) {
       return [i.getBoundingClientRect().top - Math.max(...avant), r.querySelector(':scope > span > span').getBoundingClientRect().top - i.getBoundingClientRect().bottom];
     });
     assert.ok(air[0] >= 12 && air[1] >= 8, `barre collée (${nom}) : ${air}`);
+    // Le statut ne s'écrit qu'une fois : sous les segments, pas à côté du transporteur.
+    assert.strictEqual(await page.locator('.carte .statut').first().evaluate((e) => e.getBoundingClientRect().width <= 1), true, `statut en double (${nom})`);
     for (let k = 0; k < (nom === 'grandes' ? 1 : 3); k++) await page.click('#affichage');
   }
 

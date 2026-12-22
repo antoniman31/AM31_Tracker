@@ -497,7 +497,9 @@
     ouvrir.setAttribute('aria-describedby', dedans.id);
     var haut = el('span', 'haut');
     var corps = el('span', 'corps');
-    corps.append(el('span', 'titre', c.nom), el('span', 'etat', Colis.TRANSPORTEURS[c.transporteur].nom + ', ' + Colis.STATUTS[c.statut].toLowerCase()));
+    var etat = el('span', 'etat', Colis.TRANSPORTEURS[c.transporteur].nom);
+    etat.append(el('span', 'statut', ', ' + Colis.STATUTS[c.statut].toLowerCase()));
+    corps.append(el('span', 'titre', c.nom), etat);
     if (selection) {
       var coche = el('span', 'coche' + (selection.has(c.id) ? ' oui' : ''));
       if (selection.has(c.id)) coche.append(icone('check'));

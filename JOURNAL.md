@@ -313,3 +313,7 @@ Variante D choisie par Antoni parmi six : quatre segments (Cmd, Expédié, Livra
 ### Site : noms des étapes centrés, « Cmdé » — 22/12/2026
 
 ### Site : de l'air autour de la barre des cartes — 22/12/2026
+
+### Site : statut écrit une seule fois sur les cartes — 22/12/2026
+
+En grandes et petites cartes il n'apparaît que sous les segments ; en liste et en grille, faute de noms sous la barre, il reste à côté du transporteur.
