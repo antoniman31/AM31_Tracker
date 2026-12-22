@@ -37,6 +37,19 @@
     return !isNaN(d) && d.toISOString().slice(0, 10) === s ? s : '';
   }
 
+  function prix_(v) {
+    var t = String(v == null ? '' : v).replace(/[\s€]/g, '').replace(',', '.');
+    if (!t) return '';
+    if (!/^\d{1,7}(\.\d{1,2})?$/.test(t)) throw new Error('Le prix n\'est pas un nombre. Saisis par exemple 12,50.');
+    return Number(t).toFixed(2);
+  }
+
+  // Seule une adresse web est acceptée : un « javascript: » venu d'un fichier importé s'exécuterait au clic.
+  function lienPerso_(v) {
+    var t = texte_(v, 500);
+    return /^https?:\/\/[^\s]+$/i.test(t) ? t : '';
+  }
+
   function nettoyer_(x) {
     var nom = texte_(x.nom, 120);
     if (!nom) throw new Error('Le nom est vide. Saisis un nom pour reconnaître le colis.');
@@ -50,6 +63,11 @@
       note: texte_(x.note, 500),
       categorie: connu_(CATEGORIES, x.categorie) ? x.categorie : 'autre',
       retrait: dateValide_(texte_(x.retrait, 10)),
+      prix: prix_(x.prix),
+      retour: dateValide_(texte_(x.retour, 10)),
+      garantie: dateValide_(texte_(x.garantie, 10)),
+      rembourse: x.rembourse === true || x.rembourse === 'on',
+      lien: lienPerso_(x.lien),
       // Seule une image réduite par l'appli elle-même est acceptée : jamais d'adresse distante venue d'un fichier importé.
       photo: /^data:image\/jpeg;base64,[A-Za-z0-9+\/=]{1,200000}$/.test(x.photo || '') ? x.photo : ''
     };
@@ -81,7 +99,8 @@
 
   function lienSuivi(colis) {
     var t = connu_(TRANSPORTEURS, colis.transporteur) ? TRANSPORTEURS[colis.transporteur] : null;
-    if (!t || !t.lien) return null;
+    if (!t) return null;
+    if (!t.lien) return lienPerso_(colis.lien) || null;
     if (t.sansNumero) return t.lien;
     return colis.numero ? t.lien + encodeURIComponent(colis.numero) : null;
   }
@@ -94,6 +113,7 @@
       var fini = c.archive || c.statut === 'livre';
       return fini === (o.vue === 'livres') &&
         (!o.categorie || c.categorie === o.categorie) &&
+        (!o.transporteur || c.transporteur === o.transporteur) &&
         (!mot || simple_([c.nom, c.numero, c.commande, c.note, TRANSPORTEURS[c.transporteur].nom].join(' ')).indexOf(mot) >= 0);
     });
     var parDate = function (a, b) {
@@ -228,15 +248,51 @@
     return mail.annule ? archiver(maj, true, maintenant) : maj;
   }
 
-  function agenda(colis, maintenant) {
-    if (!colis.prevue) return null;
+  // En centimes pour éviter 0,1 + 0,2 = 0,30000000000000004.
+  function total(liste) {
+    return liste.reduce(function (somme, c) { return somme + Math.round(Number(c.prix || 0) * 100); }, 0) / 100;
+  }
+
+  function statistiques(liste, maintenant) {
+    var auj = JOUR_PARIS.format(maintenant), annee = auj.slice(0, 4);
+    var mois = [];
+    for (var i = 5; i >= 0; i--) {
+      mois.push({ mois: new Date(Date.UTC(+annee, +auj.slice(5, 7) - 1 - i, 1)).toISOString().slice(0, 7), n: 0 });
+    }
+    var duMois = liste.map(function (c) { return JOUR_PARIS.format(c.creeLe).slice(0, 7); });
+    mois.forEach(function (m) { m.n = duMois.filter(function (d) { return d === m.mois; }).length; });
+    var cetteAnnee = liste.filter(function (c, j) { return duMois[j].slice(0, 4) === annee; });
+    var comptes = new Map();
+    liste.forEach(function (c) { comptes.set(c.transporteur, (comptes.get(c.transporteur) || 0) + 1); });
+    return {
+      annee: annee, colisAnnee: cetteAnnee.length, mois: mois,
+      depense: total(cetteAnnee.filter(function (c) { return !c.rembourse; })),
+      transporteurs: Array.from(comptes, function (e) { return { cle: e[0], n: e[1] }; }).sort(function (a, b) { return b.n - a.n; })
+    };
+  }
+
+  // Jours depuis le dernier export (ou depuis le premier colis), signalés seulement au-delà de 30.
+  function joursSansSauvegarde(liste, dernierExport, maintenant) {
+    if (!liste.length) return 0;
+    var depuis = dernierExport || Math.min.apply(null, liste.map(function (c) { return c.creeLe; }));
+    var jours = Math.floor((maintenant - depuis) / 86400000);
+    return jours > 30 ? jours : 0;
+  }
+
+  // Sorte « retrait » : événement à la date limite, avec une alarme la veille à 9 h.
+  function agenda(colis, maintenant, sorte) {
+    var date = sorte === 'retrait' ? colis.retrait : colis.prevue;
+    if (!date) return null;
+    var titre = (sorte === 'retrait' ? 'Retrait : ' : 'Livraison : ') + colis.nom;
     var jour = function (ms) { return new Date(ms).toISOString().slice(0, 10).replace(/-/g, ''); };
-    var debut = Date.parse(colis.prevue);
+    var debut = Date.parse(date);
     var propre = function (v) { return String(v).replace(/[\\;,]/g, '\\$&').replace(/\r?\n/g, '\\n'); };
     return ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//AM31//Tracker//FR', 'BEGIN:VEVENT',
       'UID:' + colis.id + '@am31', 'DTSTAMP:' + new Date(maintenant).toISOString().replace(/[-:]|\.\d{3}/g, ''),
       'DTSTART;VALUE=DATE:' + jour(debut), 'DTEND;VALUE=DATE:' + jour(debut + 86400000),
-      'SUMMARY:' + propre('Livraison : ' + colis.nom), 'END:VEVENT', 'END:VCALENDAR', ''].join('\r\n');
+      'SUMMARY:' + propre(titre)]
+      .concat(sorte === 'retrait' ? ['BEGIN:VALARM', 'ACTION:DISPLAY', 'DESCRIPTION:' + propre(titre), 'TRIGGER:-PT15H', 'END:VALARM'] : [])
+      .concat('END:VEVENT', 'END:VCALENDAR', '').join('\r\n');
   }
 
   // Formats vus dans les mails d'Antoni ou publics (UPS, La Poste) : une proposition, toujours corrigeable.
@@ -262,7 +318,7 @@
 
   var api = {
     STATUTS: STATUTS, CATEGORIES: CATEGORIES, TRANSPORTEURS: TRANSPORTEURS, creerColis: creerColis, modifierColis: modifierColis, archiver: archiver,
-    lienSuivi: lienSuivi, choisir: choisir, quand: quand, extraire: extraire, agenda: agenda, depuisMail: depuisMail, appliquerMail: appliquerMail, ecrire: ecrire, lire: lire, fusionner: fusionner, libellePrevue: libellePrevue,
+    lienSuivi: lienSuivi, choisir: choisir, quand: quand, extraire: extraire, agenda: agenda, depuisMail: depuisMail, total: total, statistiques: statistiques, joursSansSauvegarde: joursSansSauvegarde, appliquerMail: appliquerMail, ecrire: ecrire, lire: lire, fusionner: fusionner, libellePrevue: libellePrevue,
     devinerTransporteur: devinerTransporteur, etapes: etapes
   };
   if (typeof module !== 'undefined') module.exports = api; else racine.Colis = api;

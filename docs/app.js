@@ -4,6 +4,8 @@
   var CLE = 'am31.colis', CLE_THEME = 'am31.theme';
   var $ = function (s) { return document.querySelector(s); };
   var liste = [], enCours = null, illisible = false, vue = 'encours';
+  var transporteurFiltre = '', selection = null, avantAnnulation = [];
+  var CLE_EXPORT = 'am31.export';
   var transporteurChoisi = false, flux = null;
 
   function icone(nom) {
@@ -109,10 +111,131 @@
   }
 
   var COURT = new Intl.DateTimeFormat('fr-FR', { timeZone: 'UTC', day: '2-digit', month: '2-digit' });
+  var JOUR = new Intl.DateTimeFormat('fr-FR', { timeZone: 'UTC', day: '2-digit', month: '2-digit', year: 'numeric' });
   var HEURE = new Intl.DateTimeFormat('fr-FR', { timeZone: 'Europe/Paris', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
 
   function badgeRetrait(c) {
     return c.retrait && c.statut !== 'livre' ? el('span', 'retrait', 'À retirer avant le ' + COURT.format(Date.parse(c.retrait))) : null;
+  }
+
+  var EUROS = new Intl.NumberFormat('fr-FR', { style: 'currency', currency: 'EUR' });
+  function euros(v) { return EUROS.format(Number(v)); }
+
+  function badgeRetour(c) {
+    if (c.rembourse) return el('span', 'retrait', 'Remboursé');
+    if (c.statut !== 'livre' || !c.retour) return null;
+    return el('span', 'retrait', 'Retour jusqu\'au ' + COURT.format(Date.parse(c.retour)));
+  }
+
+  // Glisser à gauche archive, à droite marque livré ; les mêmes actions restent dans le menu.
+  function glissable(a, c) {
+    var depart = null, ecart = 0, aGlisse = false;
+    a.classList.add('glisse');
+    a.addEventListener('pointerdown', function (e) { depart = [e.clientX, e.clientY]; ecart = 0; aGlisse = false; });
+    a.addEventListener('pointermove', function (e) {
+      if (!depart) return;
+      var x = e.clientX - depart[0], y = e.clientY - depart[1];
+      if (!aGlisse && (Math.abs(x) < 12 || Math.abs(x) < Math.abs(y))) return;
+      if (!aGlisse) { aGlisse = true; a.setPointerCapture(e.pointerId); a.classList.add('suit'); }
+      ecart = x;
+      a.style.transform = 'translateX(' + x + 'px)';
+      a.style.opacity = String(Math.max(0.4, 1 - Math.abs(x) / 300));
+    });
+    function fin(e) {
+      if (!depart) return;
+      depart = null;
+      a.classList.remove('suit');
+      a.style.transform = '';
+      a.style.opacity = '';
+      if (e.type === 'pointercancel' || Math.abs(ecart) < 100) return;
+      if (ecart < 0) appliquer([c], function (x) { return Colis.archiver(x, !c.archive, Date.now()); }, c.archive ? 'désarchivé' : 'archivé');
+      else if (c.statut !== 'livre') appliquer([c], livrer, 'marqué livré');
+    }
+    a.addEventListener('pointerup', fin);
+    a.addEventListener('pointercancel', fin);
+    return function () { return aGlisse; };
+  }
+
+  function livrer(c) { return Colis.modifierColis(c, Object.assign({}, c, { statut: 'livre' }), Date.now()); }
+
+  // Change ou supprime (transformation nulle) un lot de colis, en gardant de quoi annuler.
+  function appliquer(colis, transformer, verbe) {
+    var ids = new Set(colis.map(function (c) { return c.id; }));
+    var nouvelle = liste.map(function (c) { return ids.has(c.id) ? (transformer ? transformer(c) : null) : c; }).filter(Boolean);
+    if (!enregistrer(nouvelle)) return false;
+    avantAnnulation = colis;
+    $('#annulation-texte').textContent = (colis.length === 1 ? '« ' + colis[0].nom + ' » ' + verbe : colis.length + ' colis ' + verbe + 's') + '.';
+    $('#annulation').hidden = false;
+    return true;
+  }
+
+  function basculer(id) {
+    if (selection.has(id)) selection.delete(id); else selection.add(id);
+    afficher();
+  }
+
+  function selectionner(ids) {
+    selection = ids;
+    $('#barre-selection').hidden = !selection;
+    $('nav').hidden = $('#ajouter').hidden = !!selection;
+    afficher();
+  }
+
+  function puces() {
+    var presents = Array.from(new Set(Colis.choisir(liste, { vue: vue }).map(function (c) { return c.transporteur; })));
+    if (transporteurFiltre && presents.indexOf(transporteurFiltre) < 0) transporteurFiltre = '';
+    $('#puces').hidden = presents.length < 2;
+    $('#puces').replaceChildren.apply($('#puces'), [''].concat(presents).map(function (t) {
+      var b = el('button', '', t ? Colis.TRANSPORTEURS[t].nom : 'Tous');
+      b.type = 'button';
+      b.setAttribute('aria-pressed', String(t === transporteurFiltre));
+      b.addEventListener('click', function () { transporteurFiltre = t; afficher(); });
+      return b;
+    }));
+  }
+
+  function dernierExport() {
+    try { return Number(localStorage.getItem(CLE_EXPORT)) || 0; } catch (e) { return 0; }
+  }
+
+  function exporter() {
+    // Si le stockage est illisible, on exporte le texte brut pour pouvoir le réparer.
+    fichier('am31-colis.json', 'application/json', illisible ? localStorage.getItem(CLE) : Colis.ecrire(liste));
+    try { localStorage.setItem(CLE_EXPORT, String(Date.now())); }
+    catch (e) { dire('#message', 'Date d\'export non mémorisée : le stockage est bloqué.', true); }
+    afficher();
+  }
+
+  function dessinerStats() {
+    var r = Colis.statistiques(liste, Date.now());
+    var chiffres = el('div', 'chiffres');
+    [[String(r.colisAnnee), 'colis en ' + r.annee], [euros(r.depense), 'dépensés (hors remboursés)']].forEach(function (p) {
+      var d = el('div');
+      d.append(el('strong', '', p[0]), el('span', 'sous', p[1]));
+      chiffres.append(d);
+    });
+    var MOIS = new Intl.DateTimeFormat('fr-FR', { timeZone: 'UTC', month: 'short' });
+    var parMois = el('div', 'bloc');
+    var colonnes = el('div', 'colonnes');
+    var max = Math.max.apply(null, r.mois.map(function (m) { return m.n; }).concat(1));
+    r.mois.forEach(function (m) {
+      var col = el('div'), barre = el('i');
+      barre.style.height = Math.round((m.n / max) * 120) + 'px';
+      col.append(el('strong', '', String(m.n)), barre, el('span', '', MOIS.format(Date.parse(m.mois + '-01'))));
+      colonnes.append(col);
+    });
+    parMois.append(el('strong', '', 'Colis par mois'), colonnes);
+    var parTransporteur = el('div', 'bloc');
+    parTransporteur.append(el('strong', '', 'Par transporteur'));
+    r.transporteurs.forEach(function (t) {
+      var ligne = el('div', 'ligne'), piste = el('span'), barre = el('i');
+      ligne.dataset.t = t.cle;
+      barre.style.width = Math.round((t.n / r.transporteurs[0].n) * 100) + '%';
+      piste.append(barre);
+      ligne.append(el('span', '', Colis.TRANSPORTEURS[t.cle].nom), piste, el('span', '', String(t.n)));
+      parTransporteur.append(ligne);
+    });
+    $('#stats-contenu').replaceChildren(chiffres, parMois, parTransporteur);
   }
 
   function carte(c, vedette) {
@@ -123,11 +246,25 @@
     var haut = el('span', 'haut');
     var corps = el('span', 'corps');
     corps.append(el('span', 'titre', c.nom), el('span', 'etat', Colis.TRANSPORTEURS[c.transporteur].nom + ', ' + Colis.STATUTS[c.statut].toLowerCase()));
+    if (selection) {
+      var coche = el('span', 'coche' + (selection.has(c.id) ? ' oui' : ''));
+      if (selection.has(c.id)) coche.append(icone('check'));
+      haut.append(coche);
+    }
     haut.append(tuile(c), corps);
     ouvrir.append(haut, el('span', 'quand', Colis.quand(c, Date.now())), route(c));
-    var b = badgeRetrait(c);
+    if (c.prix) ouvrir.append(el('span', 'prix', euros(c.prix)));
+    var b = badgeRetrait(c) || badgeRetour(c);
     if (b) ouvrir.append(b);
-    ouvrir.addEventListener('click', function () { ouvrirDetail(c.id); });
+    if (selection) {
+      a.classList.toggle('choisie', selection.has(c.id));
+      ouvrir.setAttribute('aria-pressed', String(selection.has(c.id)));
+      ouvrir.addEventListener('click', function () { basculer(c.id); });
+      a.append(ouvrir);
+      return a;
+    }
+    var glisse = glissable(a, c);
+    ouvrir.addEventListener('click', function () { if (!glisse()) ouvrirDetail(c.id); });
     // Appui long au doigt, clic droit à la souris.
     a.addEventListener('contextmenu', function (ev) { ev.preventDefault(); ouvrirMenu(c); });
     var plus = el('button', 'plus');
@@ -144,12 +281,20 @@
   function afficher() {
     $('#aujourdhui').textContent = AUJ.format(Date.now());
     var zone = $('#liste');
-    var filtres = { vue: vue, recherche: $('#recherche').value, categorie: $('#filtre').value, tri: $('#tri').value };
+    puces();
+    var filtres = { vue: vue, recherche: $('#recherche').value, categorie: $('#filtre').value, tri: $('#tri').value, transporteur: transporteurFiltre };
     var visibles = Colis.choisir(liste, filtres);
     var grille = el('div', 'grille');
-    var enAvant = vue === 'encours' && filtres.tri === 'date' && !filtres.recherche && !filtres.categorie;
+    var enAvant = vue === 'encours' && filtres.tri === 'date' && !filtres.recherche && !filtres.categorie && !filtres.transporteur && !selection;
     visibles.forEach(function (c, i) { grille.append(carte(c, enAvant && i === 0)); });
     zone.replaceChildren(grille);
+    var somme = Colis.total(visibles);
+    $('#resume').textContent = visibles.length
+      ? (vue === 'encours' ? 'En cours : ' : 'Livrés : ') + visibles.length + ' colis' + (somme ? ', ' + euros(somme) : '') : '';
+    var jours = Colis.joursSansSauvegarde(liste, dernierExport(), Date.now());
+    $('#sauvegarde').hidden = !jours;
+    $('#sauvegarde-texte').textContent = 'Sauvegarde : ' + jours + ' jours';
+    if (selection) $('#selection-texte').textContent = selection.size + ' sélectionné(s)';
     if (!visibles.length && !illisible) {
       zone.append(el('p', 'vide', filtres.recherche || filtres.categorie ? 'Aucun colis ne correspond.'
         : vue === 'livres' ? 'Aucun colis livré ou archivé.' : 'Aucun colis. Appuie sur « Ajouter ».'));
@@ -177,15 +322,15 @@
     else copier();
   }
 
-  var supprime = null;
-  function supprimer(c) {
-    if (!enregistrer(liste.filter(function (x) { return x.id !== c.id; }))) return;
-    supprime = c;
-    $('#annulation-texte').textContent = '« ' + c.nom + ' » supprimé.';
-    $('#annulation').hidden = false;
-  }
+  function supprimer(c) { appliquer([c], null, 'supprimé'); }
   $('#annuler').addEventListener('click', function () {
-    if (supprime && enregistrer(liste.concat(supprime))) { supprime = null; $('#annulation').hidden = true; }
+    var anciens = new Map(avantAnnulation.map(function (c) { return [c.id, c]; }));
+    var nouvelle = liste.map(function (c) {
+      var ancien = anciens.get(c.id);
+      anciens.delete(c.id);
+      return ancien || c;
+    }).concat(Array.from(anciens.values()));
+    if (enregistrer(nouvelle)) { avantAnnulation = []; $('#annulation').hidden = true; }
   });
 
   function actions(c) {
@@ -195,6 +340,8 @@
         remplacer(Colis.archiver(c, !c.archive, Date.now()));
       })];
     if (c.prevue) l.push(bouton('Ajouter à l\'agenda', 'event', '', function () { fichier('colis.ics', 'text/calendar', Colis.agenda(c, Date.now())); }));
+    if (c.retrait && c.statut !== 'livre') l.push(bouton('Rappel de retrait', 'event', '', function () { fichier('retrait.ics', 'text/calendar', Colis.agenda(c, Date.now(), 'retrait')); }));
+    l.push(bouton('Sélectionner', 'check', '', function () { fermer('#menu'); fermer('#detail'); selectionner(new Set([c.id])); }));
     l.push(bouton('Partager', 'share', '', function () { fermer('#menu'); partager(c); }),
       bouton('Supprimer', 'delete', 'danger', function () { fermer('#menu'); fermer('#detail'); supprimer(c); }));
     return l;
@@ -254,6 +401,9 @@
     if (c.numero) contenu.append(copiable('N° de suivi', c.numero));
     if (c.commande) contenu.append(copiable('N° de commande', c.commande));
     if (c.note) contenu.append(el('p', '', c.note));
+    if (c.prix) contenu.append(el('p', 'sous', 'Prix : ' + euros(c.prix) + (c.rembourse ? ', remboursé' : '')));
+    if (c.retour) contenu.append(el('p', 'sous', 'Retour possible jusqu\'au ' + JOUR.format(Date.parse(c.retour))));
+    if (c.garantie) contenu.append(el('p', 'sous', 'Garantie jusqu\'au ' + JOUR.format(Date.parse(c.garantie))));
     var lab = el('label', '', 'Statut');
     var s = el('select');
     s.id = 'detail-statut';
@@ -278,7 +428,7 @@
   }
 
   var form = $('#formulaire');
-  var CHAMPS = ['nom', 'numero', 'transporteur', 'prevue', 'statut', 'categorie', 'commande', 'retrait', 'note', 'photo'];
+  var CHAMPS = ['nom', 'numero', 'transporteur', 'prevue', 'statut', 'categorie', 'commande', 'retrait', 'note', 'photo', 'lien', 'prix', 'retour', 'garantie'];
 
   function montrerPhoto() {
     var p = form.elements.photo.value;
@@ -295,7 +445,8 @@
     dire('#erreur-fiche', '');
     $('#fiche-titre').textContent = c ? 'Modifier le colis' : 'Ajouter un colis';
     var valeurs = c || propose || {};
-    CHAMPS.forEach(function (k) { if (valeurs[k]) form.elements[k].value = valeurs[k]; });
+    CHAMPS.forEach(function (k) { if (valeurs[k]) form.elements[k].value = k === 'prix' ? valeurs[k].replace('.', ',') : valeurs[k]; });
+    form.elements.rembourse.checked = !!valeurs.rembourse;
     // Un transporteur déjà connu ne doit pas être remplacé par une supposition.
     transporteurChoisi = !!valeurs.transporteur && valeurs.transporteur !== 'autre';
     montrerPhoto();
@@ -464,10 +615,22 @@
     catch (e) { dire('#message-reglages', 'Thème non mémorisé : le stockage est bloqué.', true); }
   });
 
-  $('#exporter').addEventListener('click', function () {
-    // Si le stockage est illisible, on exporte le texte brut pour pouvoir le réparer.
-    fichier('am31-colis.json', 'application/json', illisible ? localStorage.getItem(CLE) : Colis.ecrire(liste));
+  $('#exporter').addEventListener('click', exporter);
+  $('#sauvegarder').addEventListener('click', exporter);
+  $('#ouvrir-stats').addEventListener('click', function () { dessinerStats(); $('#stats').showModal(); });
+  $('#sel-fin').addEventListener('click', function () { selectionner(null); });
+  $('#sel-tout').addEventListener('click', function () {
+    var f = { vue: vue, recherche: $('#recherche').value, categorie: $('#filtre').value, transporteur: transporteurFiltre };
+    selectionner(new Set(Colis.choisir(liste, f).map(function (c) { return c.id; })));
   });
+  [['#sel-livres', livrer, 'marqué livré'], ['#sel-archiver', function (c) { return Colis.archiver(c, true, Date.now()); }, 'archivé'], ['#sel-supprimer', null, 'supprimé']]
+    .forEach(function (a) {
+      $(a[0]).addEventListener('click', function () {
+        var choisis = liste.filter(function (c) { return selection.has(c.id); });
+        if (!choisis.length) return dire('#message', 'Aucun colis coché. Touche les cartes à traiter.', true);
+        if (appliquer(choisis, a[1], a[2])) selectionner(null);
+      });
+    });
   $('#importer').addEventListener('click', function () { $('#fichier').click(); });
   $('#fichier').addEventListener('change', function () {
     var f = this.files[0];
@@ -490,7 +653,10 @@
   // « Partager vers AM31 » depuis une autre appli (manifeste share_target) : l'adresse est nettoyée ensuite.
   var partage = new URLSearchParams(location.search);
   var recu = [partage.get('texte'), partage.get('lien')].filter(Boolean).join(' ');
-  if (recu || partage.get('titre')) {
+  if (partage.has('ajouter')) {
+    history.replaceState(null, '', location.pathname);
+    $('#ajout').showModal();
+  } else if (recu || partage.get('titre')) {
     history.replaceState(null, '', location.pathname);
     depuisTexte(recu, partage.get('titre'));
   }

@@ -126,6 +126,56 @@ async function parcours(navigateur, url, theme) {
   await controler(page, `${theme}, recherche`);
   await page.click('#ouvrir-recherche');
 
+  // Prix, filtre par transporteur, sélection multiple, glissement, statistiques.
+  await page.locator('.plus').first().click();
+  await page.click('#menu-actions >> text=Modifier');
+  await page.fill('#formulaire [name=prix]', '12,50');
+  await page.fill('#formulaire [name=retour]', '2030-02-01');
+  await page.click('#formulaire [type=submit]');
+  assert.match(await page.textContent('#resume'), /12,50/);
+  await page.click('#puces >> text=UPS');
+  assert.strictEqual(await page.locator('.carte').count(), 1);
+  await controler(page, `${theme}, filtre`);
+  await page.click('#puces >> text=Tous');
+  const debut = await page.locator('.carte').count();
+
+  await page.locator('.plus').first().click();
+  await page.click('#menu-actions >> text=Sélectionner');
+  await page.locator('.ouvrir').nth(1).click();
+  assert.match(await page.textContent('#selection-texte'), /^2 /);
+  await controler(page, `${theme}, sélection`);
+  await page.click('#sel-archiver');
+  assert.strictEqual(await page.locator('.carte').count(), debut - 2);
+  await page.click('#annuler');
+  assert.strictEqual(await page.locator('.carte').count(), debut);
+
+  const boite = await page.locator('.carte').first().boundingBox();
+  await page.mouse.move(boite.x + 300, boite.y + 40);
+  await page.mouse.down();
+  await page.mouse.move(boite.x + 60, boite.y + 42, { steps: 8 });
+  await page.mouse.up();
+  await page.waitForFunction((n) => document.querySelectorAll('.carte').length === n, debut - 1);
+  assert.strictEqual(await page.locator('#detail[open]').count(), 0, 'glisser ne doit pas ouvrir le détail');
+  await page.click('#annuler');
+
+  await page.click('#ouvrir-reglages');
+  await page.click('#ouvrir-stats');
+  await controler(page, `${theme}, statistiques`);
+  assert.match(await page.textContent('#stats-contenu'), /Par transporteur/);
+  await page.click('#stats [data-fermer]');
+  await page.click('#reglages [data-fermer]');
+
+  // Rappel de sauvegarde : dernier export vieux de 40 jours.
+  await page.evaluate(() => localStorage.setItem('am31.export', String(Date.now() - 40 * 86400000)));
+  await page.reload();
+  await controler(page, `${theme}, rappel de sauvegarde`);
+  await Promise.all([page.waitForEvent('download'), page.click('#sauvegarder')]);
+  assert.strictEqual(await page.isVisible('#sauvegarde'), false);
+
+  await page.goto(`${url}?ajouter=1`);
+  assert.strictEqual(await page.locator('#ajout[open]').count(), 1);
+  await page.click('#ajout [data-fermer]');
+
   // Mail Amazon collé : enregistré sans formulaire, puis mis à jour sans doublon.
   const mail = (n) => fs.readFileSync(path.join(__dirname, '..', 'test', 'fixtures', 'amazon', 'reel', `${n}.txt`), 'utf8')
     .split('\n').filter((l) => !/^(De|Objet|Jour \(Paris\))\s*:/.test(l)).join('\n');

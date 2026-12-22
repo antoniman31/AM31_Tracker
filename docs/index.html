@@ -28,9 +28,20 @@
     </div>
   </div>
   <p id="message" class="message" role="status" aria-live="polite" hidden></p>
+  <div id="sauvegarde" class="bandeau" hidden><span id="sauvegarde-texte"></span><button type="button" class="bouton" id="sauvegarder">Exporter</button></div>
+  <div id="puces" class="puces" role="group" aria-label="Filtrer par transporteur" hidden></div>
+  <p id="resume" class="sous resume"></p>
   <div id="liste"></div>
 </main>
 <div id="annulation" class="annulation" role="status" hidden><span id="annulation-texte"></span><button type="button" class="bouton" id="annuler">Annuler</button></div>
+<div id="barre-selection" class="barre-selection" hidden>
+  <span id="selection-texte" role="status"></span>
+  <button type="button" class="bouton" id="sel-tout">Tout</button>
+  <button type="button" class="bouton" id="sel-livres">Livrés</button>
+  <button type="button" class="bouton" id="sel-archiver">Archiver</button>
+  <button type="button" class="bouton danger" id="sel-supprimer">Supprimer</button>
+  <button type="button" class="bouton" id="sel-fin" data-icone="close">Terminer</button>
+</div>
 <button type="button" class="bouton principal flottant" id="ajouter" data-icone="add">Ajouter</button>
 <nav>
   <button type="button" data-vue="encours" aria-current="page" data-icone="local_shipping">En cours</button>
@@ -60,6 +71,12 @@
   <div class="barre fin"><button type="button" class="bouton" data-fermer data-icone="close">Fermer</button></div>
 </dialog>
 
+<dialog id="stats" aria-labelledby="stats-titre">
+  <h2 id="stats-titre">Statistiques</h2>
+  <div id="stats-contenu"></div>
+  <div class="barre fin"><button type="button" class="bouton" data-fermer data-icone="close">Fermer</button></div>
+</dialog>
+
 <dialog id="fiche" aria-labelledby="fiche-titre">
   <form id="formulaire" novalidate>
     <h2 id="fiche-titre">Ajouter un colis</h2>
@@ -68,11 +85,16 @@
     <button type="button" class="bouton" id="scanner" data-icone="qr_code_scanner" hidden>Scanner le code-barres</button>
     <div id="camera" hidden><video id="video" playsinline muted></video><button type="button" class="bouton" id="arreter-scan">Arrêter le scan</button></div>
     <label>Transporteur<select name="transporteur"></select></label>
+    <label>Lien de suivi (pour le transporteur « Autre »)<input type="url" name="lien" maxlength="500" autocomplete="off" placeholder="https://"></label>
     <label>Livraison prévue<input type="date" name="prevue"></label>
+    <label>Prix (€)<input name="prix" inputmode="decimal" maxlength="12" autocomplete="off"></label>
     <label>Statut<select name="statut"></select></label>
     <label>Catégorie<select name="categorie"></select></label>
     <label>N° de commande<input name="commande" maxlength="40" autocomplete="off"></label>
     <label>Date limite de retrait (point relais)<input type="date" name="retrait"></label>
+    <label>Retour possible jusqu'au<input type="date" name="retour"></label>
+    <label class="case"><input type="checkbox" name="rembourse">Retourné et remboursé</label>
+    <label>Fin de garantie<input type="date" name="garantie"></label>
     <label>Note<textarea name="note" rows="2" maxlength="500"></textarea></label>
     <input type="hidden" name="photo">
     <div class="photo-champ">
@@ -94,6 +116,7 @@
   <label>Thème<select id="theme">
     <option value="">Système</option><option value="clair">Clair</option><option value="sombre">Sombre</option>
   </select></label>
+  <div class="choix"><button type="button" class="bouton" id="ouvrir-stats">Statistiques</button></div>
   <h3>Sauvegarde</h3>
   <p class="sous">Les colis sont enregistrés sur cet appareil seulement. Exporte de temps en temps.</p>
   <div class="barre">

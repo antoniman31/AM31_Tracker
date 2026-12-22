@@ -8,6 +8,8 @@
 
 ## Site : repris de Deliveries, pas fait (22/12/2026)
 - Antoni : copier un vrai mail Amazon depuis Gmail sur le S26 et le coller ; dire ce qui est mal lu. Non vérifié : ce que Gmail laisse copier ou partager. Limite : une commande en plusieurs colis suit le mail le plus avancé.
+- À vérifier sur le S26 : glissement des cartes (sans gêner le défilement ni le retour Android), alarme du rappel de retrait dans l'agenda, raccourci par appui long sur l'icône (réinstaller l'appli).
+- Demandé, maquettes à valider : plusieurs affichages de la liste (grandes cartes, petites, liste, grille) et nouvelles fiches de colis.
 - Demande le script Google : suivi automatique et historique des transporteurs, notifications, synchro PC / téléphone, import des commandes.
 - Impossible en PWA : widget d'écran d'accueil, montre. Carte écartée (positions et fonds de carte d'un tiers).
 - À vérifier sur le S26 : « Partager vers AM31 » (réinstaller l'appli), appui long, fichier agenda, partage, photo, coller depuis le presse-papiers.

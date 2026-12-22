@@ -223,3 +223,7 @@ Antoni choisit la maquette A, les fonctions de Deliveries (Junecloud et oRRs), l
 ### Site : mails Amazon collés ou partagés — 22/12/2026
 
 Choix d'Antoni. Le parseur du script est copié dans `docs/mail/`. Tests vus échouer (6 sur 6). Corrigé au passage : le texte d'un partage partait dans l'adresse vers le serveur de GitHub ; le service worker le sert maintenant depuis le cache. 17TRACK écarté pour l'instant (200 numéros une seule fois).
+
+### Site : onze ajouts (filtre, lien perso, prix, retour, garantie, sélection, glissement, statistiques, rappels, raccourci) — 22/12/2026
+
+Choisis par Antoni sur maquette, codés d'un bloc à sa demande. Tests de logique vus échouer (8 sur 8). Non vérifié sur le S26.
