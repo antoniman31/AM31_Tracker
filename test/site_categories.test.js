@@ -15,8 +15,8 @@ test('catégories reprises de Deliveries, sans doublon de nom', () => {
     'important', 'lumiere', 'mobile', 'musique', 'medicaments', 'ordinateur', 'passetemps', 'peinture', 'pro', 'peche', 'retours',
     'sdb', 'tv', 'epicerie', 'bureau']) assert.ok(C.CATEGORIES[cle], cle);
   const noms = Object.values(C.CATEGORIES).map((n) => n.toLowerCase());
-  assert.strictEqual(new Set(noms).size, 55);
-  assert.strictEqual(noms.length, 55);
+  assert.strictEqual(new Set(noms).size, 60);
+  assert.strictEqual(noms.length, 60);
   assert.strictEqual(noms.at(-1), 'autre');
 });
 
@@ -43,4 +43,11 @@ test('sept catégories tirées des anciens colis, chacune dans un onglet', () =>
   const cles = ['cables', 'coques', 'piles', 'montres', 'domotique', 'retro', 'courrier'];
   assert.deepStrictEqual(cles.map((k) => C.CATEGORIES[k]), ['Câbles et chargeurs', 'Coques et protections', 'Piles et batteries', 'Montres et bracelets', 'Domotique et réseau', 'Rétro et modding', 'Courrier et papiers']);
   cles.forEach((k) => assert.strictEqual(C.GROUPES.filter((g) => g.cles.includes(k)).length, 1, k));
+});
+
+test('une catégorie par console, réunies dans l\'onglet « Jeux »', () => {
+  assert.deepStrictEqual(['xsx', 'xone', 'switch2', 'switch', 'gaming'].map((k) => C.CATEGORIES[k]), ['Jeux Xbox Series X', 'Jeux Xbox One', 'Jeux Switch 2', 'Jeux Switch', 'Accessoires gaming']);
+  const jeux = C.GROUPES.find((g) => g.nom === 'Jeux').cles.slice().sort();
+  assert.deepStrictEqual(jeux, ['gaming', 'jeux', 'retro', 'switch', 'switch2', 'xone', 'xsx']);
+  assert.ok(!C.GROUPES.find((g) => g.nom === 'Loisirs').cles.some((k) => k === 'jeux' || k === 'retro'));
 });

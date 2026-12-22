@@ -285,3 +285,7 @@ Demandées par Antoni. La version précédente (Funko Pop) avait été poussée 
 ### Site : sept catégories d'après les anciens colis — 22/12/2026
 
 Câbles et chargeurs, Coques et protections, Piles et batteries, Montres et bracelets, Domotique et réseau, Rétro et modding, Courrier et papiers. Proposées d'après les noms des colis, choisies par Antoni.
+
+### Site : une catégorie par console — 22/12/2026
+
+Jeux Xbox Series X, Xbox One, Switch 2, Switch et Accessoires gaming, dans un onglet « Jeux » avec « Jeux vidéo » (autres supports) et « Rétro et modding ».
