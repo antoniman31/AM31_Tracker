@@ -259,3 +259,9 @@ Demandé par Antoni : les catégories de sa capture Deliveries, fusionnées avec
 Demandé par Antoni, après maquette pour les onglets et les Réglages. Rien ne s'archive, ne s'efface ni ne se remplit tout seul par défaut ; l'effacement des archives demande confirmation avec le nombre. Le contrôle « tout supprimer » compte désormais les cartes sur l'écran En cours (les cartes cachées derrière Réglages faussaient le compte). Les fenêtres sont vérifiées : croix présente en haut à droite même après défilement.
 
 ### Site : Réglages en accordéon — 22/12/2026
+
+### Site : achats retirés, statistiques par année, catégories en onglets — 22/12/2026
+
+Demandé par Antoni : plus de prix, de total, de retour, de remboursement ni de garantie (les valeurs saisies disparaissent à la prochaine écriture du colis ; l'export d'avant les garde). Le n° de commande reste, déplacé dans l'onglet « Colis » : il évite les doublons des mails collés. Statistiques en panneau du bas, par année, trois onglets. Choix de catégorie : « Fréquentes », Mode, Maison, Tech, Loisirs, Divers.
+
+Catégorie « Cœur » retirée (doublon de « Favori » pour Antoni) : les colis classés dedans passent en « Favori ».

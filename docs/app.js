@@ -76,7 +76,6 @@
       dire('#message', 'Lecture des colis en cours. Recommence dans un instant.', true);
       return Promise.resolve(false);
     }
-    nouvelle = Colis.avecRetour(liste, nouvelle, regles.retour, Date.now());
     var precedente = liste, texte = Colis.ecrire(nouvelle), etaitIllisible = illisible;
     liste = nouvelle;
     illisible = false;
@@ -126,7 +125,7 @@
   var ICONE_CATEGORIE = {
     alimentation: 'restaurant', animaux: 'pets', photo: 'photo_camera', arrivant: 'move_to_inbox', auto: 'directions_car',
     beaute: 'spa', bebe: 'stroller', bijoux: 'diamond', bricolage: 'handyman', cadeau: 'redeem',
-    chaussures: 'footprint', coeur: 'favorite', electromenager: 'kitchen', menage: 'cleaning_services', epicerie: 'local_bar',
+    chaussures: 'footprint', electromenager: 'kitchen', menage: 'cleaning_services', epicerie: 'local_bar',
     favori: 'star', film: 'movie', fleurs: 'local_florist', bureau: 'attach_file', tech: 'devices',
     important: 'warning', jeux: 'sports_esports', jouets: 'toys', livres: 'menu_book', lumiere: 'lightbulb',
     maison: 'home', medicaments: 'pill', meubles: 'chair', mobile: 'mobile', musique: 'music_note',
@@ -158,17 +157,35 @@
   }
 
   function choisirCategorie(c) {
+    var frequentes = Colis.frequentes(liste);
+    var onglets = [{ nom: 'Fréquentes', cles: frequentes }].concat(Colis.GROUPES);
     $('#categories-titre').textContent = 'Catégorie de « ' + c.nom + ' »';
-    $('#categories-choix').replaceChildren.apply($('#categories-choix'), Object.keys(Colis.CATEGORIES).map(function (cle) {
-      var b = bouton(Colis.CATEGORIES[cle], ICONE_CATEGORIE[cle], '', function () {
-        fermer('#categories');
-        changer(c, { categorie: cle });
-      });
-      b.dataset.categorie = cle;
-      b.setAttribute('aria-pressed', String(cle === c.categorie));
-      return b;
+    function montrer(groupe) {
+      $('#categories-onglets').querySelectorAll('button').forEach(function (b) { b.setAttribute('aria-selected', String(b.textContent === groupe.nom)); });
+      $('#categories-choix').replaceChildren.apply($('#categories-choix'), groupe.cles.map(function (cle) {
+        var b = bouton(Colis.CATEGORIES[cle], ICONE_CATEGORIE[cle], '', function () {
+          fermer('#categories');
+          changer(c, { categorie: cle });
+        });
+        b.dataset.categorie = cle;
+        b.setAttribute('aria-pressed', String(cle === c.categorie));
+        return b;
+      }));
+      if (!groupe.cles.length) $('#categories-choix').append(el('p', 'sous', 'Tes catégories les plus utilisées apparaîtront ici.'));
+    }
+    $('#categories-onglets').replaceChildren.apply($('#categories-onglets'), onglets.map(function (g) {
+      return boutonOnglet(g.nom, function () { montrer(g); });
     }));
+    montrer(frequentes.length ? onglets[0] : Colis.GROUPES.find(function (g) { return g.cles.indexOf(c.categorie) >= 0; }));
     $('#categories').showModal();
+  }
+
+  function boutonOnglet(nom, action) {
+    var b = el('button', '', nom);
+    b.type = 'button';
+    b.setAttribute('role', 'tab');
+    b.addEventListener('click', action);
+    return b;
   }
 
   // Décorative : le statut est écrit en toutes lettres à côté.
@@ -190,14 +207,7 @@
     return c.retrait && c.statut !== 'livre' ? el('span', 'retrait', 'À retirer avant le ' + COURT.format(Date.parse(c.retrait))) : null;
   }
 
-  var EUROS = new Intl.NumberFormat('fr-FR', { style: 'currency', currency: 'EUR' });
-  function euros(v) { return EUROS.format(Number(v)); }
 
-  function badgeRetour(c) {
-    if (c.rembourse) return el('span', 'retrait', 'Remboursé');
-    if (c.statut !== 'livre' || !c.retour) return null;
-    return el('span', 'retrait', 'Retour jusqu\'au ' + COURT.format(Date.parse(c.retour)));
-  }
 
   // Glisser à gauche archive, à droite marque livré ; les mêmes actions restent dans le menu.
   function glissable(a, c) {
@@ -307,36 +317,76 @@
     afficher();
   }
 
-  function dessinerStats() {
-    var r = Colis.statistiques(liste, Date.now());
-    var chiffres = el('div', 'chiffres');
-    [[String(r.colisAnnee), 'colis en ' + r.annee], [euros(r.depense), 'dépensés (hors remboursés)']].forEach(function (p) {
-      var d = el('div');
-      d.append(el('strong', '', p[0]), el('span', 'sous', p[1]));
-      chiffres.append(d);
-    });
-    var MOIS = new Intl.DateTimeFormat('fr-FR', { timeZone: 'UTC', month: 'short' });
-    var parMois = el('div', 'bloc');
-    var colonnes = el('div', 'colonnes');
-    var max = Math.max.apply(null, r.mois.map(function (m) { return m.n; }).concat(1));
-    r.mois.forEach(function (m) {
+  var statsAnnee = '', statsOnglet = 'Résumé';
+  var NOMS_MOIS = ['janv.', 'févr.', 'mars', 'avr.', 'mai', 'juin', 'juil.', 'août', 'sept.', 'oct.', 'nov.', 'déc.'];
+
+  function chiffre(valeur, legende) {
+    var d = el('div');
+    d.append(el('strong', '', String(valeur)), el('span', 'sous', legende));
+    return d;
+  }
+  function histogramme(titre, noms, valeurs, suffixe) {
+    var bloc = el('div', 'bloc'), colonnes = el('div', 'colonnes');
+    var max = Math.max.apply(null, valeurs.concat(1));
+    valeurs.forEach(function (v, i) {
       var col = el('div'), barre = el('i');
-      barre.style.height = Math.round((m.n / max) * 120) + 'px';
-      col.append(el('strong', '', String(m.n)), barre, el('span', '', MOIS.format(Date.parse(m.mois + '-01'))));
+      barre.style.height = Math.round((v / max) * 100) + 'px';
+      col.append(el('strong', '', v + (suffixe || '')), barre, el('span', '', noms[i]));
       colonnes.append(col);
     });
-    parMois.append(el('strong', '', 'Colis par mois'), colonnes);
-    var parTransporteur = el('div', 'bloc');
-    parTransporteur.append(el('strong', '', 'Par transporteur'));
-    r.transporteurs.forEach(function (t) {
+    bloc.append(el('strong', '', titre), colonnes);
+    return bloc;
+  }
+  function parts(titre, transporteurs, total) {
+    var bloc = el('div', 'bloc');
+    bloc.append(el('strong', '', titre));
+    transporteurs.forEach(function (t) {
       var ligne = el('div', 'ligne'), piste = el('span'), barre = el('i');
       ligne.dataset.t = t.cle;
-      barre.style.width = Math.round((t.n / r.transporteurs[0].n) * 100) + '%';
+      barre.style.width = Math.round((t.n / transporteurs[0].n) * 100) + '%';
       piste.append(barre);
-      ligne.append(el('span', '', Colis.TRANSPORTEURS[t.cle].nom), piste, el('span', '', String(t.n)));
-      parTransporteur.append(ligne);
+      ligne.append(el('span', '', Colis.TRANSPORTEURS[t.cle].nom), piste, el('span', '', total ? Math.round((t.n / total) * 100) + ' %' : String(t.n)));
+      bloc.append(ligne);
     });
-    $('#stats-contenu').replaceChildren(chiffres, parMois, parTransporteur);
+    return bloc;
+  }
+
+  function dessinerStats() {
+    var r = Colis.statistiques(liste, Date.now(), statsAnnee);
+    var court = function (a) { return a.annee.slice(2); };
+    var puce = function (texte, annee) {
+      var b = el('button', '', texte);
+      b.type = 'button';
+      b.setAttribute('aria-pressed', String(annee === statsAnnee));
+      b.addEventListener('click', function () { statsAnnee = annee; dessinerStats(); });
+      return b;
+    };
+    $('#stats-annees').replaceChildren.apply($('#stats-annees'), [puce('Tout', '')].concat(r.annees.map(function (a) { return puce(a, a); })));
+    $('#stats-onglets').replaceChildren.apply($('#stats-onglets'), ['Résumé', 'Temps', 'Transport'].map(function (nom) {
+      var b = boutonOnglet(nom, function () { statsOnglet = nom; dessinerStats(); });
+      b.setAttribute('aria-selected', String(nom === statsOnglet));
+      return b;
+    }));
+    var blocs = [];
+    if (!r.total) blocs.push(el('p', 'vide', 'Aucun colis à compter.'));
+    else if (statsOnglet === 'Résumé') {
+      var chiffres = el('div', 'chiffres');
+      chiffres.append(chiffre(r.total, statsAnnee ? 'colis en ' + statsAnnee : 'colis depuis ' + r.annees[r.annees.length - 1]),
+        chiffre(r.enCours, 'en cours'),
+        chiffre(r.moyenne.toFixed(1).replace('.', ','), 'par mois actif'),
+        chiffre(r.record.n, 'record : ' + NOMS_MOIS[+r.record.mois.slice(5) - 1] + ' ' + r.record.mois.slice(0, 4)),
+        statsAnnee ? chiffre(r.courante.precedente, 'en ' + (statsAnnee - 1)) : chiffre(r.meilleure.n, 'meilleure année : ' + r.meilleure.annee));
+      if (!statsAnnee) chiffres.append(chiffre(r.courante.n, 'en ' + r.courante.annee + ' (' + r.courante.precedente + ' en ' + (r.courante.annee - 1) + ')'));
+      blocs.push(chiffres, parts('Top transporteurs', r.transporteurs.slice(0, 3)));
+    } else if (statsOnglet === 'Temps') {
+      if (!statsAnnee) blocs.push(histogramme('Par année', r.parAnnee.map(court), r.parAnnee.map(function (a) { return a.n; })));
+      blocs.push(histogramme(statsAnnee ? 'Par mois' : 'Par mois de l\'année', NOMS_MOIS.map(function (m) { return m.slice(0, 1).toUpperCase(); }), r.parMois),
+        histogramme('Jour d\'ajout', ['lun', 'mar', 'mer', 'jeu', 'ven', 'sam', 'dim'], r.parJour));
+    } else {
+      blocs.push(parts('Part de chaque transporteur', r.transporteurs, r.total));
+      if (!statsAnnee) blocs.push(histogramme('Part d\'Amazon par année (%)', r.partAmazon.map(court), r.partAmazon.map(function (a) { return a.pct; })));
+    }
+    $('#stats-contenu').replaceChildren.apply($('#stats-contenu'), blocs);
   }
 
   function carte(c) {
@@ -358,8 +408,7 @@
     }
     haut.append(tuile(c, !!selection), corps);
     dedans.append(haut, el('span', 'quand', c.statut === 'livre' ? Colis.libelleLivraison(c, Date.now()) : Colis.quand(c, Date.now())), route(c));
-    if (c.prix) dedans.append(el('span', 'prix', euros(c.prix)));
-    var b = badgeRetrait(c) || badgeRetour(c);
+    var b = badgeRetrait(c);
     if (b) dedans.append(b);
     if (selection) {
       a.classList.toggle('choisie', selection.has(c.id));
@@ -403,9 +452,8 @@
     grille.dataset.affichage = affichage;
     visibles.forEach(function (c) { grille.append(carte(c)); });
     zone.replaceChildren(grille);
-    var somme = Colis.total(visibles);
     $('#resume').textContent = visibles.length
-      ? (vue === 'encours' ? 'En cours : ' : 'Livrés : ') + visibles.length + ' colis' + (somme ? ', ' + euros(somme) : '') : '';
+      ? (vue === 'encours' ? 'En cours : ' : 'Livrés : ') + visibles.length + ' colis' : '';
     var jours = Colis.joursSansSauvegarde(liste, dernierExport(), Date.now(), regles.rappel);
     $('#sauvegarde').hidden = !jours || vue === 'reglages';
     $('#sauvegarde-texte').textContent = 'Sauvegarde : ' + jours + ' jours';
@@ -551,9 +599,6 @@
     ligne('Catégorie', Colis.CATEGORIES[c.categorie]);
     ligne('Livraison prévue', jour(c.prevue));
     ligne('Retrait avant le', jour(c.retrait));
-    ligne('Prix', c.prix ? euros(c.prix) + (c.rembourse ? ', remboursé' : '') : '');
-    ligne('Retour jusqu\'au', jour(c.retour));
-    ligne('Garantie jusqu\'au', jour(c.garantie));
     p.push(bloc);
     return p;
   }
@@ -592,7 +637,7 @@
     titre.id = 'detail-titre';
     tete.append(rangee, tuile(c), titre, el('span', 'etat', Colis.TRANSPORTEURS[c.transporteur].nom + ', ' + Colis.STATUTS[c.statut].toLowerCase()),
       el('span', 'quand', c.statut === 'livre' ? Colis.libelleLivraison(c, Date.now()) : Colis.quand(c, Date.now())));
-    var b = badgeRetrait(c) || badgeRetour(c);
+    var b = badgeRetrait(c);
     if (b) tete.append(b);
 
     var onglets = el('div', 'onglets');
@@ -626,7 +671,7 @@
   }
 
   var form = $('#formulaire');
-  var CHAMPS = ['nom', 'numero', 'transporteur', 'prevue', 'statut', 'categorie', 'commande', 'retrait', 'note', 'photo', 'lien', 'prix', 'retour', 'garantie'];
+  var CHAMPS = ['nom', 'numero', 'transporteur', 'prevue', 'statut', 'categorie', 'commande', 'retrait', 'note', 'photo', 'lien'];
 
   function montrerPhoto() {
     var p = form.elements.photo.value;
@@ -643,8 +688,7 @@
     dire('#erreur-fiche', '');
     $('#fiche-titre').textContent = c ? 'Modifier le colis' : 'Ajouter un colis';
     var valeurs = c || propose || {};
-    CHAMPS.forEach(function (k) { if (valeurs[k]) form.elements[k].value = k === 'prix' ? valeurs[k].replace('.', ',') : valeurs[k]; });
-    form.elements.rembourse.checked = !!valeurs.rembourse;
+    CHAMPS.forEach(function (k) { if (valeurs[k]) form.elements[k].value = valeurs[k]; });
     // La liste est alphabétique : sans ce choix, un nouveau colis partirait dans la première catégorie.
     form.elements.categorie.value = valeurs.categorie || regles.categorie;
     if (!valeurs.transporteur && regles.transporteur) form.elements.transporteur.value = regles.transporteur;
@@ -718,7 +762,7 @@
     } catch (e) {
       dire('#erreur-fiche', e.message, true);
       // L'onglet du champ en cause, sinon l'erreur ne dit pas où corriger.
-      montrerVolet(!String(saisie.nom).trim() ? 'colis' : /lien/i.test(e.message) ? 'livraison' : /prix/i.test(e.message) ? 'achat' : 'colis');
+      montrerVolet(!String(saisie.nom).trim() ? 'colis' : /lien/i.test(e.message) ? 'livraison' : 'colis');
       return;
     }
     var saisi = enregistrer(nouvelle);
@@ -912,7 +956,7 @@
   });
   $('#exporter').addEventListener('click', exporter);
   $('#sauvegarder').addEventListener('click', exporter);
-  $('#ouvrir-stats').addEventListener('click', function () { dessinerStats(); $('#stats').showModal(); });
+  $('#ouvrir-stats').addEventListener('click', function () { statsAnnee = ''; statsOnglet = 'Résumé'; dessinerStats(); $('#stats').showModal(); });
   $('#sel-fin').addEventListener('click', function () { selectionner(null); });
   $('#sel-tout').addEventListener('click', function () {
     var f = { vue: vue, recherche: $('#recherche').value, categorie: $('#filtre').value, transporteur: transporteurFiltre };

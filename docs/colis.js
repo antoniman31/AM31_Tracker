@@ -15,7 +15,7 @@
   var CATEGORIES = {
     alimentation: 'Alimentation', animaux: 'Animaux', photo: 'Appareil photo', arrivant: 'Arrivant', auto: 'Auto',
     beaute: 'Beauté et cosmétique', bebe: 'Bébé', bijoux: 'Bijoux', bricolage: 'Bricolage et outils', cadeau: 'Cadeau',
-    chaussures: 'Chaussures', coeur: 'Cœur', electromenager: 'Électroménager', menage: 'Entretien ménager', epicerie: 'Épicerie fine',
+    chaussures: 'Chaussures', electromenager: 'Électroménager', menage: 'Entretien ménager', epicerie: 'Épicerie fine',
     favori: 'Favori', film: 'Film', fleurs: 'Fleurs', bureau: 'Fournitures de bureau', tech: 'High-tech',
     important: 'Important', jeux: 'Jeux vidéo', jouets: 'Jouets', livres: 'Livres', lumiere: 'Lumière',
     maison: 'Maison et jardin', medicaments: 'Médicaments', meubles: 'Meubles', mobile: 'Mobile', musique: 'Musique',
@@ -46,13 +46,6 @@
     return !isNaN(d) && d.toISOString().slice(0, 10) === s ? s : '';
   }
 
-  function prix_(v) {
-    var t = String(v == null ? '' : v).replace(/[\s€]/g, '').replace(',', '.');
-    if (!t) return '';
-    if (!/^\d{1,7}(\.\d{1,2})?$/.test(t)) throw new Error('Le prix n\'est pas un nombre. Saisis par exemple 12,50.');
-    return Number(t).toFixed(2);
-  }
-
   // Seule une adresse web est acceptée : un « javascript: » venu d'un fichier importé s'exécuterait au clic.
   function lienPerso_(v) {
     var t = texte_(v, 500);
@@ -70,12 +63,9 @@
       statut: connu_(STATUTS, x.statut) ? x.statut : 'commande',
       commande: texte_(x.commande, 40),
       note: texte_(x.note, 500),
-      categorie: connu_(CATEGORIES, x.categorie) ? x.categorie : 'autre',
+      // « Cœur », retirée, faisait double emploi avec « Favori ».
+      categorie: x.categorie === 'coeur' ? 'favori' : connu_(CATEGORIES, x.categorie) ? x.categorie : 'autre',
       retrait: dateValide_(texte_(x.retrait, 10)),
-      prix: prix_(x.prix),
-      retour: dateValide_(texte_(x.retour, 10)),
-      garantie: dateValide_(texte_(x.garantie, 10)),
-      rembourse: x.rembourse === true || x.rembourse === 'on',
       lien: lienPerso_(x.lien),
       // Seule une image réduite par l'appli elle-même est acceptée : jamais d'adresse distante venue d'un fichier importé.
       photo: /^data:image\/jpeg;base64,[A-Za-z0-9+\/=]{1,200000}$/.test(x.photo || '') ? x.photo : ''
@@ -279,26 +269,60 @@
   }
 
   // En centimes pour éviter 0,1 + 0,2 = 0,30000000000000004.
-  function total(liste) {
-    return liste.reduce(function (somme, c) { return somme + Math.round(Number(c.prix || 0) * 100); }, 0) / 100;
+  // Les dates sont celles d'ajout, en heure de Paris : la seule date que tous les colis ont.
+  function statistiques(liste, maintenant, annee) {
+    var jours = liste.map(function (c) { return JOUR_PARIS.format(c.creeLe); });
+    function compter(cles) {
+      var m = new Map();
+      cles.forEach(function (k) { m.set(k, (m.get(k) || 0) + 1); });
+      return m;
+    }
+    function premier(m) {
+      return Array.from(m).sort(function (a, b) { return b[1] - a[1] || String(b[0]).localeCompare(a[0]); })[0];
+    }
+    var parAn = compter(jours.map(function (j) { return j.slice(0, 4); }));
+    var annees = Array.from(parAn.keys()).sort().reverse();
+    var choisis = liste.filter(function (c, i) { return !annee || jours[i].slice(0, 4) === annee; });
+    var dates = jours.filter(function (j) { return !annee || j.slice(0, 4) === annee; });
+    var mois = compter(dates.map(function (j) { return j.slice(0, 7); }));
+    var record = premier(mois), meilleure = premier(compter(dates.map(function (j) { return j.slice(0, 4); })));
+    var courante = annee || JOUR_PARIS.format(maintenant).slice(0, 4);
+    var parMois = [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], parJour = [0, 0, 0, 0, 0, 0, 0];
+    dates.forEach(function (j) {
+      parMois[+j.slice(5, 7) - 1]++;
+      parJour[(new Date(j + 'T00:00:00Z').getUTCDay() + 6) % 7]++;
+    });
+    var croissant = annees.slice().reverse();
+    return {
+      annees: annees, total: choisis.length,
+      enCours: choisis.filter(function (c) { return c.statut !== 'livre' && !c.archive; }).length,
+      moyenne: mois.size ? choisis.length / mois.size : 0,
+      record: record ? { mois: record[0], n: record[1] } : null,
+      meilleure: meilleure ? { annee: meilleure[0], n: meilleure[1] } : null,
+      courante: { annee: courante, n: parAn.get(courante) || 0, precedente: parAn.get(String(courante - 1)) || 0 },
+      parAnnee: croissant.map(function (a) { return { annee: a, n: parAn.get(a) }; }),
+      parMois: parMois, parJour: parJour,
+      transporteurs: Array.from(compter(choisis.map(function (c) { return c.transporteur; })), function (e) { return { cle: e[0], n: e[1] }; })
+        .sort(function (a, b) { return b.n - a.n; }),
+      partAmazon: croissant.map(function (a) {
+        var amazon = liste.filter(function (c, i) { return c.transporteur === 'amazon' && jours[i].slice(0, 4) === a; }).length;
+        return { annee: a, pct: Math.round((amazon / parAn.get(a)) * 100) };
+      })
+    };
   }
 
-  function statistiques(liste, maintenant) {
-    var auj = JOUR_PARIS.format(maintenant), annee = auj.slice(0, 4);
-    var mois = [];
-    for (var i = 5; i >= 0; i--) {
-      mois.push({ mois: new Date(Date.UTC(+annee, +auj.slice(5, 7) - 1 - i, 1)).toISOString().slice(0, 7), n: 0 });
-    }
-    var duMois = liste.map(function (c) { return JOUR_PARIS.format(c.creeLe).slice(0, 7); });
-    mois.forEach(function (m) { m.n = duMois.filter(function (d) { return d === m.mois; }).length; });
-    var cetteAnnee = liste.filter(function (c, j) { return duMois[j].slice(0, 4) === annee; });
-    var comptes = new Map();
-    liste.forEach(function (c) { comptes.set(c.transporteur, (comptes.get(c.transporteur) || 0) + 1); });
-    return {
-      annee: annee, colisAnnee: cetteAnnee.length, mois: mois,
-      depense: total(cetteAnnee.filter(function (c) { return !c.rembourse; })),
-      transporteurs: Array.from(comptes, function (e) { return { cle: e[0], n: e[1] }; }).sort(function (a, b) { return b.n - a.n; })
-    };
+  // Les onglets du choix de catégorie.
+  var GROUPES = [
+    { nom: 'Mode', cles: ['beaute', 'bebe', 'bijoux', 'chaussures', 'vetements'] },
+    { nom: 'Maison', cles: ['alimentation', 'animaux', 'auto', 'bricolage', 'electromenager', 'menage', 'epicerie', 'fleurs', 'lumiere', 'maison', 'meubles', 'sdb'] },
+    { nom: 'Tech', cles: ['photo', 'tech', 'mobile', 'ordinateur', 'tv'] },
+    { nom: 'Loisirs', cles: ['film', 'jeux', 'jouets', 'livres', 'musique', 'passetemps', 'peche', 'peinture', 'sport'] },
+    { nom: 'Divers', cles: ['arrivant', 'cadeau', 'favori', 'bureau', 'important', 'medicaments', 'partant', 'pro', 'retours', 'autre'] }
+  ];
+  function frequentes(liste) {
+    var n = {};
+    liste.forEach(function (c) { if (c.categorie !== 'autre') n[c.categorie] = (n[c.categorie] || 0) + 1; });
+    return Object.keys(n).sort(function (a, b) { return n[b] - n[a]; }).slice(0, 8);
   }
 
   // Jours depuis le dernier export (ou depuis le premier colis), signalés seulement au-delà de 30.
@@ -308,7 +332,7 @@
     tri: ['date', 'nom', 'transporteur'], ouverture: ['encours', 'livres'],
     gauche: ['archiver', 'livrer', 'supprimer', 'rien'], droite: ['livrer', 'archiver', 'supprimer', 'rien'],
     transporteur: [''].concat(Object.keys(TRANSPORTEURS)), categorie: ['autre'].concat(Object.keys(CATEGORIES)),
-    retour: [0, 14, 30, 60, 100], archiverApres: [0, 1, 7, 30, 90], effacerApres: [0, 90, 365, 730, 1825], rappel: [30, 7, 90, 0]
+    archiverApres: [0, 1, 7, 30, 90], effacerApres: [0, 90, 365, 730, 1825], rappel: [30, 7, 90, 0]
   };
 
   // Lu dans le stockage : chaque valeur hors liste retombe sur la première, celle par défaut.
@@ -334,17 +358,6 @@
       return archiver(c, true, maintenant);
     });
     return archives || effaces ? { liste: suite, archives: archives, effaces: effaces } : null;
-  }
-
-  // La date limite de retour part de la livraison, et ne remplace jamais une date saisie.
-  function avecRetour(avant, apres, jours, maintenant) {
-    if (!jours) return apres;
-    var statuts = new Map(avant.map(function (c) { return [c.id, c.statut]; }));
-    var fin = new Intl.DateTimeFormat('sv-SE', { timeZone: 'Europe/Paris' }).format(maintenant + jours * 86400000);
-    return apres.map(function (c) {
-      var livreMaintenant = c.statut === 'livre' && statuts.has(c.id) && statuts.get(c.id) !== 'livre';
-      return livreMaintenant && !c.retour ? Object.assign({}, c, { retour: fin }) : c;
-    });
   }
 
   function joursSansSauvegarde(liste, dernierExport, maintenant, seuil) {
@@ -394,8 +407,8 @@
 
   var api = {
     STATUTS: STATUTS, CATEGORIES: CATEGORIES, TRANSPORTEURS: TRANSPORTEURS, creerColis: creerColis, modifierColis: modifierColis, archiver: archiver,
-    lienSuivi: lienSuivi, choisir: choisir, quand: quand, extraire: extraire, agenda: agenda, depuisMail: depuisMail, libelleLivraison: libelleLivraison, total: total, statistiques: statistiques, joursSansSauvegarde: joursSansSauvegarde, appliquerMail: appliquerMail, ecrire: ecrire, lire: lire, fusionner: fusionner, libellePrevue: libellePrevue,
-    devinerTransporteur: devinerTransporteur, etapes: etapes, reglages: reglages, entretien: entretien, avecRetour: avecRetour
+    lienSuivi: lienSuivi, choisir: choisir, quand: quand, extraire: extraire, agenda: agenda, depuisMail: depuisMail, libelleLivraison: libelleLivraison, statistiques: statistiques, joursSansSauvegarde: joursSansSauvegarde, appliquerMail: appliquerMail, ecrire: ecrire, lire: lire, fusionner: fusionner, libellePrevue: libellePrevue,
+    devinerTransporteur: devinerTransporteur, etapes: etapes, reglages: reglages, entretien: entretien, GROUPES: GROUPES, frequentes: frequentes
   };
   if (typeof module !== 'undefined') module.exports = api; else racine.Colis = api;
 })(this);

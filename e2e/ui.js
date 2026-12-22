@@ -81,6 +81,14 @@ async function groupe(page, cible) {
 }
 const groupesOuverts = (page) => page.locator('#reglages details[open] > summary').allTextContents();
 
+async function categorie(page, cle) {
+  for (const nom of ['Mode', 'Maison', 'Tech', 'Loisirs', 'Divers']) {
+    await page.click(`#categories-onglets >> text=${nom}`);
+    if (await page.locator(`#categories [data-categorie=${cle}]`).count()) break;
+  }
+  await page.click(`#categories [data-categorie=${cle}]`);
+}
+
 async function onglet(page, nom) {
   const volet = await page.locator(`#formulaire [name=${nom}]`).evaluate((e) => e.closest('[data-volet]').dataset.volet);
   await page.click(`#fiche [data-onglet=${volet}]`);
@@ -177,7 +185,11 @@ async function parcours(navigateur, url, theme) {
     await page.click('#affichage');
     await tuileUps.click();
     await controler(page, `${theme}, catégories ${nom}`);
-    await page.click(`#categories [data-categorie=${nom === 'grandes' ? 'sport' : 'jouets'}]`);
+    for (const g of ['Fréquentes', 'Maison', 'Loisirs']) {
+      await page.click(`#categories-onglets >> text=${g}`);
+      await controler(page, `${theme}, catégories ${nom}, ${g}`);
+    }
+    await categorie(page, nom === 'grandes' ? 'sport' : 'jouets');
     assert.strictEqual(await page.locator('#categories[open], #detail[open]').count(), 0);
     assert.strictEqual(await tuileUps.getAttribute('data-categorie'), nom === 'grandes' ? 'sport' : 'jouets');
   }
@@ -189,7 +201,7 @@ async function parcours(navigateur, url, theme) {
 
   await page.locator('.carte .ouvrir').last().click();
   await page.click('#detail button.tuile');
-  await page.click('#categories [data-categorie=chaussures]');
+  await categorie(page, 'chaussures');
   assert.strictEqual(await page.getAttribute('#detail button.tuile', 'data-categorie'), 'chaussures');
   await page.click('#detail [aria-label=Retour]');
 
@@ -227,15 +239,12 @@ async function parcours(navigateur, url, theme) {
   await controler(page, `${theme}, recherche`);
   await page.click('#ouvrir-recherche');
 
-  // Prix, filtre par transporteur, sélection multiple, glissement, statistiques.
+  // Filtre par transporteur, sélection multiple, glissement, statistiques. Plus rien sur les achats.
   await page.locator('.plus').first().click();
   await page.click('#menu-actions >> text=Modifier');
-  await onglet(page, 'prix');
-  await controler(page, `${theme}, modification, onglet achat`);
-  await page.fill('#formulaire [name=prix]', '12,50');
-  await page.fill('#formulaire [name=retour]', '2030-02-01');
-  await page.click('#formulaire [type=submit]');
-  assert.match(await page.textContent('#resume'), /12,50/);
+  assert.deepStrictEqual(await page.locator('#fiche [data-onglet]').allTextContents(), ['Colis', 'Livraison', 'Note']);
+  assert.strictEqual(await page.locator('[name=prix], [name=retour], [name=garantie], [name=rembourse], #r-retour').count(), 0);
+  await page.click('#fiche .croix');
   await page.click('#puces >> text=UPS');
   assert.strictEqual(await page.locator('.carte').count(), 1);
   await controler(page, `${theme}, filtre`);
@@ -273,7 +282,16 @@ async function parcours(navigateur, url, theme) {
   await groupe(page, '#ouvrir-stats');
   await page.click('#ouvrir-stats');
   await controler(page, `${theme}, statistiques`);
-  assert.match(await page.textContent('#stats-contenu'), /Par transporteur/);
+  await page.waitForFunction(() => Math.abs(document.querySelector('#stats').getBoundingClientRect().bottom - innerHeight) < 1);
+  assert.match(await page.textContent('#stats-contenu'), /par mois actif/);
+  for (const nom of ['Temps', 'Transport']) {
+    await page.click(`#stats-onglets >> text=${nom}`);
+    await controler(page, `${theme}, statistiques ${nom}`);
+  }
+  assert.match(await page.textContent('#stats-contenu'), /Part de chaque transporteur/);
+  await page.locator('#stats-annees button').nth(1).click();
+  assert.strictEqual(await page.locator('#stats-annees button[aria-pressed=true]').textContent(), String(new Date().getFullYear()));
+  await controler(page, `${theme}, statistiques d'une année`);
   await page.click('#stats [data-fermer]');
   await page.click('nav [data-vue=encours]');
 

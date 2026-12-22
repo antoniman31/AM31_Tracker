@@ -65,7 +65,6 @@
     <div class="liste-reglages">
       <label class="reglage" data-icone="local_shipping"><span>Transporteur si non reconnu</span><select id="r-transporteur"><option value="">Deviner</option></select></label>
       <label class="reglage" data-icone="redeem"><span>Catégorie par défaut</span><select id="r-categorie"></select></label>
-      <label class="reglage" data-icone="undo"><span>Délai de retour après livraison</span><select id="r-retour"><option value="0">Aucun</option><option value="14">14 jours</option><option value="30">30 jours</option><option value="60">60 jours</option><option value="100">100 jours</option></select></label>
     </div>
     </details>
     <details name="reglages">
@@ -139,8 +138,10 @@
   <div class="choix" id="menu-actions"></div>
 </dialog>
 
-<dialog id="stats" aria-labelledby="stats-titre">
+<dialog id="stats" class="feuille" aria-labelledby="stats-titre">
   <div class="tete"><h2 id="stats-titre">Statistiques</h2><button type="button" class="bouton rond croix" data-fermer data-icone="close" aria-label="Fermer"></button></div>
+  <div id="stats-annees" class="puces" role="group" aria-label="Année"></div>
+  <div id="stats-onglets" class="onglets" role="tablist"></div>
   <div id="stats-contenu"></div>
 </dialog>
 
@@ -165,6 +166,7 @@
 
 <dialog id="categories" class="feuille" aria-labelledby="categories-titre">
   <div class="tete"><h2 id="categories-titre"></h2><button type="button" class="bouton rond croix" data-fermer data-icone="close" aria-label="Fermer"></button></div>
+  <div id="categories-onglets" class="onglets" role="tablist"></div>
   <div class="categories" id="categories-choix"></div>
 </dialog>
 
@@ -176,12 +178,13 @@
 <dialog id="fiche" class="feuille" aria-labelledby="fiche-titre">
   <form id="formulaire" novalidate>
     <div class="tete"><h2 id="fiche-titre">Ajouter un colis</h2><button type="button" class="bouton rond croix" data-fermer data-icone="close" aria-label="Fermer"></button></div>
-    <div class="onglets" role="tablist"><button type="button" role="tab" data-onglet="colis">Colis</button><button type="button" role="tab" data-onglet="livraison">Livraison</button><button type="button" role="tab" data-onglet="achat">Achat</button><button type="button" role="tab" data-onglet="note">Note</button></div>
+    <div class="onglets" role="tablist"><button type="button" role="tab" data-onglet="colis">Colis</button><button type="button" role="tab" data-onglet="livraison">Livraison</button><button type="button" role="tab" data-onglet="note">Note</button></div>
     <div data-volet="colis" role="tabpanel" aria-label="Colis">
     <label>Nom (obligatoire)<input name="nom" maxlength="120" autocomplete="off" required></label>
     <label>Catégorie<select name="categorie"></select></label>
     <label>Transporteur<select name="transporteur"></select></label>
     <label>Numéro de suivi<input name="numero" maxlength="60" autocomplete="off" autocapitalize="characters"></label>
+    <label>N° de commande<input name="commande" maxlength="40" autocomplete="off"></label>
     <button type="button" class="bouton" id="scanner" data-icone="qr_code_scanner" hidden>Scanner le code-barres</button>
     <div id="camera" hidden><video id="video" playsinline muted></video><button type="button" class="bouton" id="arreter-scan">Arrêter le scan</button></div>
     </div>
@@ -190,13 +193,6 @@
     <label>Livraison prévue<input type="date" name="prevue"></label>
     <label>Date limite de retrait (point relais)<input type="date" name="retrait"></label>
     <label>Lien de suivi (pour le transporteur « Autre »)<input type="url" name="lien" maxlength="500" autocomplete="off" placeholder="https://"></label>
-    </div>
-    <div data-volet="achat" role="tabpanel" aria-label="Achat">
-    <label>Prix (€)<input name="prix" inputmode="decimal" maxlength="12" autocomplete="off"></label>
-    <label>N° de commande<input name="commande" maxlength="40" autocomplete="off"></label>
-    <label>Retour possible jusqu'au<input type="date" name="retour"></label>
-    <label class="case"><input type="checkbox" name="rembourse">Retourné et remboursé</label>
-    <label>Fin de garantie<input type="date" name="garantie"></label>
     </div>
     <div data-volet="note" role="tabpanel" aria-label="Note">
     <label>Note<textarea name="note" rows="2" maxlength="500"></textarea></label>

@@ -6,7 +6,7 @@ const colis = (id, statut, age, archive) => Object.assign(C.creerColis({ nom: id
 
 test('réglages : rien d\'automatique par défaut, valeurs inconnues ignorées', () => {
   const d = C.reglages(null);
-  assert.deepStrictEqual([d.archiverApres, d.effacerApres, d.retour, d.rappel, d.gauche, d.droite, d.couleur], [0, 0, 0, 30, 'archiver', 'livrer', 'bleu']);
+  assert.deepStrictEqual([d.archiverApres, d.effacerApres, d.rappel, d.gauche, d.droite, d.couleur], [0, 0, 30, 'archiver', 'livrer', 'bleu']);
   assert.deepStrictEqual(C.reglages('pas du json'), d);
   assert.deepStrictEqual(C.reglages('null'), d);
   const r = C.reglages(JSON.stringify({ archiverApres: 7, effacerApres: -1, gauche: 'exploser', couleur: 'vert', categorie: 'film', transporteur: 'dpd' }));
@@ -20,15 +20,6 @@ test('entretien : archive les livrés anciens, n\'efface que les archives ancien
   assert.deepStrictEqual([a.archives, a.effaces, a.liste.filter((c) => c.archive).map((c) => c.id)], [1, 0, ['vieuxLivre', 'archive']]);
   const e = C.entretien(liste, C.reglages('{"effacerApres":365}'), T);
   assert.deepStrictEqual([e.effaces, e.liste.map((c) => c.id)], [1, ['vieuxLivre', 'neufLivre', 'enCours']]);
-});
-
-test('délai de retour : posé à la livraison seulement, sans écraser une date saisie', () => {
-  const avant = [colis('a', 'expedie', 1), colis('b', 'expedie', 1), colis('c', 'livre', 1)];
-  const apres = avant.map((c) => Object.assign({}, c, { statut: 'livre' }));
-  apres[1].retour = '2027-01-01';
-  const r = C.avecRetour(avant, apres, 30, T);
-  assert.deepStrictEqual(r.map((c) => c.retour), ['2027-01-21', '2027-01-01', '']);
-  assert.strictEqual(C.avecRetour(avant, apres, 0, T), apres);
 });
 
 test('rappel de sauvegarde : délai réglable, coupé à 0', () => {

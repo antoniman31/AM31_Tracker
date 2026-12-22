@@ -11,11 +11,11 @@ test('catégories des achats en ligne courants, et les anciennes conservées', (
 });
 
 test('catégories reprises de Deliveries, sans doublon de nom', () => {
-  for (const cle of ['arrivant', 'partant', 'favori', 'photo', 'bijoux', 'bebe', 'coeur', 'menage', 'film', 'fleurs', 'meubles',
+  for (const cle of ['arrivant', 'partant', 'favori', 'photo', 'bijoux', 'bebe', 'menage', 'film', 'fleurs', 'meubles',
     'important', 'lumiere', 'mobile', 'musique', 'medicaments', 'ordinateur', 'passetemps', 'peinture', 'pro', 'peche', 'retours',
     'sdb', 'tv', 'epicerie', 'bureau']) assert.ok(C.CATEGORIES[cle], cle);
   const noms = Object.values(C.CATEGORIES).map((n) => n.toLowerCase());
-  assert.strictEqual(new Set(noms).size, 42);
-  assert.strictEqual(noms.length, 42);
+  assert.strictEqual(new Set(noms).size, 41);
+  assert.strictEqual(noms.length, 41);
   assert.strictEqual(noms.at(-1), 'autre');
 });
