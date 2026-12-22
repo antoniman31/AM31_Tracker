@@ -301,3 +301,7 @@ Règle d'Antoni : une nouvelle catégorie seulement à partir de 10 colis.
 ### Site : onglet « Catégories » dans les statistiques — 22/12/2026
 
 Classement (10 puis tout), grands groupes, n° 1 de chaque année, évolution d'une catégorie au toucher. Contrôle ajouté : les « Fréquentes » suivent un import.
+
+### Site : dates modifiables depuis « Modifier » — 22/12/2026
+
+Onglet « Dates » (date d'ajout et date de chaque étape atteinte), pour corriger tout ce que la fiche affiche. Rien n'est ajouté sur la fiche, à la demande d'Antoni. Une date future est refusée.

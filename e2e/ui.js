@@ -222,6 +222,22 @@ async function parcours(navigateur, url, theme) {
   assert.strictEqual(await page.getAttribute('#detail button.tuile', 'data-categorie'), 'chaussures');
   await page.click('#detail [aria-label=Retour]');
 
+  // Menu « Modifier » : les dates se corrigent dans l'onglet « Dates ».
+  await page.locator('.ouvrir').first().click();
+  await page.click('#detail [aria-label=Actions]');
+  await page.click('#menu-actions >> text=Modifier');
+  await page.click('#fiche [data-onglet=dates]');
+  await controler(page, `${theme}, onglet dates`);
+  await page.fill('#formulaire [name=date_ajout]', '2025-03-04');
+  await page.fill('#formulaire [name=date_4]', '2025-03-05');
+  await page.click('#formulaire [type=submit]');
+  assert.match(await page.textContent('#erreur-fiche'), /pas encore atteinte/);
+  await page.fill('#formulaire [name=date_4]', '');
+  await page.fill('#formulaire [name=date_1]', '2025-03-06');
+  await page.click('#formulaire [type=submit]');
+  assert.match(await page.textContent('.etapes'), /6 mars/);
+  await page.click('#detail [aria-label=Retour]');
+
   await page.locator('.ouvrir').first().click();
   await controler(page, `${theme}, détail`);
   await choisir(page, '#detail-statut', 'expedie');
@@ -259,7 +275,7 @@ async function parcours(navigateur, url, theme) {
   // Filtre par transporteur, sélection multiple, glissement, statistiques. Plus rien sur les achats.
   await page.locator('.plus').first().click();
   await page.click('#menu-actions >> text=Modifier');
-  assert.deepStrictEqual(await page.locator('#fiche [data-onglet]').allTextContents(), ['Colis', 'Livraison', 'Note']);
+  assert.deepStrictEqual(await page.locator('#fiche [data-onglet]').allTextContents(), ['Colis', 'Livraison', 'Note', 'Dates']);
   assert.strictEqual(await page.locator('[name=prix], [name=retour], [name=garantie], [name=rembourse], #r-retour').count(), 0);
   await page.click('#fiche .croix');
   await page.click('#puces >> text=UPS');

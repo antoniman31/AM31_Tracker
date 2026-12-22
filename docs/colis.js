@@ -95,6 +95,34 @@
     return assembler_(colis.id, c, colis.archive, h, colis.creeLe, maintenant);
   }
 
+  // Déplace un instant sur un autre jour de Paris en gardant l'heure ; près de minuit, un changement d'heure peut décaler d'un jour.
+  function surLeJour_(le, jour, maintenant) {
+    if (!dateValide_(jour)) throw new Error('Date incomplète. Choisis un jour dans le calendrier.');
+    if (jour > JOUR_PARIS.format(maintenant)) throw new Error('Cette date est dans le futur. Choisis aujourd\'hui ou avant.');
+    var t = le + (Date.parse(jour) - Date.parse(JOUR_PARIS.format(le)));
+    for (var i = 0; i < 4 && JOUR_PARIS.format(t) !== jour; i++) t += JOUR_PARIS.format(t) < jour ? 3600000 : -3600000;
+    return t;
+  }
+
+  function dateAjout(colis, jour, maintenant) {
+    var le = surLeJour_(colis.creeLe, jour, maintenant);
+    return Object.assign({}, colis, { creeLe: le, majLe: maintenant,
+      historique: colis.historique.map(function (e) { return e.le === colis.creeLe ? { statut: e.statut, le: le } : e; }) });
+  }
+
+  // Les niveaux sont ceux de la frise (1 à 4) ; l'étape sans date en reçoit une.
+  function dateEtape(colis, niveau, jour, maintenant) {
+    var h = colis.historique.slice(), i = h.length - 1;
+    while (i >= 0 && ETAPES[h[i].statut] !== niveau) i--;
+    if (i >= 0) h[i] = { statut: h[i].statut, le: surLeJour_(h[i].le, jour, maintenant) };
+    else {
+      var statut = niveau === 3 && colis.statut === 'a_retirer' ? 'a_retirer' : ['commande', 'expedie', 'en_livraison', 'livre'][niveau - 1];
+      h.push({ statut: statut, le: surLeJour_(maintenant, jour, maintenant) });
+    }
+    h.sort(function (a, b) { return a.le - b.le; });
+    return Object.assign({}, colis, { historique: h.slice(-50), majLe: maintenant });
+  }
+
   // Désarchiver un colis livré le remet en route : il reprend son statut d'avant la livraison.
   function archiver(colis, oui, maintenant) {
     var c = Object.assign({}, colis, { archive: oui === true, majLe: maintenant });
@@ -437,7 +465,7 @@
   var api = {
     STATUTS: STATUTS, CATEGORIES: CATEGORIES, TRANSPORTEURS: TRANSPORTEURS, creerColis: creerColis, modifierColis: modifierColis, archiver: archiver,
     lienSuivi: lienSuivi, choisir: choisir, quand: quand, extraire: extraire, agenda: agenda, depuisMail: depuisMail, libelleLivraison: libelleLivraison, statistiques: statistiques, joursSansSauvegarde: joursSansSauvegarde, appliquerMail: appliquerMail, ecrire: ecrire, lire: lire, fusionner: fusionner, libellePrevue: libellePrevue,
-    devinerTransporteur: devinerTransporteur, etapes: etapes, reglages: reglages, entretien: entretien, GROUPES: GROUPES, frequentes: frequentes, evolution: evolution
+    devinerTransporteur: devinerTransporteur, etapes: etapes, reglages: reglages, entretien: entretien, GROUPES: GROUPES, frequentes: frequentes, dateLivraison: dateLivraison, evolution: evolution, dateAjout: dateAjout, dateEtape: dateEtape, jourParis: function (le) { return JOUR_PARIS.format(le); }
   };
   if (typeof module !== 'undefined') module.exports = api; else racine.Colis = api;
 })(this);

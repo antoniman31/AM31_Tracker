@@ -792,9 +792,34 @@
     // Un transporteur déjà connu ne doit pas être remplacé par une supposition.
     transporteurChoisi = !!valeurs.transporteur && valeurs.transporteur !== 'autre';
     montrerPhoto();
+    remplirDates(c);
     montrerVolet('colis');
     etiqueterTout();
     $('#fiche').showModal();
+  }
+
+  // Les dates ne concernent qu'un colis existant : à l'ajout, l'onglet est masqué.
+  function remplirDates(c) {
+    $('#fiche [data-onglet=dates]').hidden = !c;
+    if (!c) return;
+    var valeurs = [['date_ajout', Colis.jourParis(c.creeLe)]];
+    for (var n = 1; n <= 4; n++) {
+      var passage = c.historique.filter(function (e) { return Colis.etapes(e.statut) === n; }).pop();
+      valeurs.push(['date_' + n, passage && n <= Colis.etapes(c.statut) ? Colis.jourParis(passage.le) : '']);
+    }
+    // defaultValue garde la valeur d'ouverture : seul un champ changé est appliqué.
+    valeurs.forEach(function (v) { form.elements[v[0]].defaultValue = v[1]; });
+  }
+
+  function appliquerDates(c, maintenant) {
+    var change = function (nom) { var champ = form.elements[nom]; return champ.value && champ.value !== champ.defaultValue ? champ.value : ''; };
+    if (change('date_ajout')) c = Colis.dateAjout(c, change('date_ajout'), maintenant);
+    for (var n = 1; n <= 4; n++) {
+      if (!change('date_' + n)) continue;
+      if (n > Colis.etapes(c.statut)) throw new Error('Cette étape n\'est pas encore atteinte. Change d\'abord le statut.');
+      c = Colis.dateEtape(c, n, change('date_' + n), maintenant);
+    }
+    return c;
   }
 
   // Réduite sur le téléphone : le stockage du navigateur est petit.
@@ -855,12 +880,12 @@
     try {
       if (illisible) throw new Error('Données illisibles : importe d\'abord une sauvegarde dans Réglages.');
       nouvelle = enCours
-        ? liste.map(function (x) { return x.id === enCours.id ? Colis.modifierColis(enCours, saisie, Date.now()) : x; })
+        ? liste.map(function (x) { return x.id === enCours.id ? appliquerDates(Colis.modifierColis(enCours, saisie, Date.now()), Date.now()) : x; })
         : liste.concat(Colis.creerColis(saisie, Date.now(), crypto.randomUUID()));
     } catch (e) {
       dire('#erreur-fiche', e.message, true);
       // L'onglet du champ en cause, sinon l'erreur ne dit pas où corriger.
-      montrerVolet(!String(saisie.nom).trim() ? 'colis' : /lien/i.test(e.message) ? 'livraison' : 'colis');
+      montrerVolet(!String(saisie.nom).trim() ? 'colis' : /lien/i.test(e.message) ? 'livraison' : /date|étape/i.test(e.message) ? 'dates' : 'colis');
       return;
     }
     var saisi = enregistrer(nouvelle);

@@ -183,7 +183,7 @@
 <dialog id="fiche" class="feuille" aria-labelledby="fiche-titre">
   <form id="formulaire" novalidate>
     <div class="tete"><h2 id="fiche-titre">Ajouter un colis</h2><button type="button" class="bouton rond croix" data-fermer data-icone="close" aria-label="Fermer"></button></div>
-    <div class="onglets" role="tablist"><button type="button" role="tab" data-onglet="colis">Colis</button><button type="button" role="tab" data-onglet="livraison">Livraison</button><button type="button" role="tab" data-onglet="note">Note</button></div>
+    <div class="onglets" role="tablist"><button type="button" role="tab" data-onglet="colis">Colis</button><button type="button" role="tab" data-onglet="livraison">Livraison</button><button type="button" role="tab" data-onglet="note">Note</button><button type="button" role="tab" data-onglet="dates">Dates</button></div>
     <div data-volet="colis" role="tabpanel" aria-label="Colis">
     <label>Nom (obligatoire)<input name="nom" maxlength="120" autocomplete="off" required></label>
     <label>Catégorie<select name="categorie"></select></label>
@@ -208,6 +208,13 @@
       <button type="button" class="bouton" id="retirer-photo" hidden>Retirer la photo</button>
       <input type="file" id="fichier-photo" accept="image/*" hidden>
     </div>
+    </div>
+    <div data-volet="dates" role="tabpanel" aria-label="Dates">
+    <label>Date d'ajout<input type="date" name="date_ajout"></label>
+    <label>Commandé le<input type="date" name="date_1"></label>
+    <label>Expédié le<input type="date" name="date_2"></label>
+    <label>En livraison le<input type="date" name="date_3"></label>
+    <label>Livré le<input type="date" name="date_4"></label>
     </div>
     <p id="erreur-fiche" class="message alerte" role="alert" hidden></p>
     <div class="barre fin">
