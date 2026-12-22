@@ -339,3 +339,5 @@ Calculées sur la date d'ajout (jour de Paris), et non plus sur tout l'historiqu
 ### Site : sous-catégories et quatre colonnes — 22/12/2026
 
 Intertitres dans Maison, Tech et Loisirs. Quatre colonnes sur un téléphone, trois avec un texte agrandi ; le contrôle navigateur refuse un mot coupé.
+
+Contrôle en échec chez GitHub (police plus large, « Médicaments » coupé) : traits d'union invisibles dans les mots longs, et contrôle local avec des lettres élargies.

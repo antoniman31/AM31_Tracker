@@ -157,6 +157,12 @@
     $('#photo').showModal();
   }
 
+  // Traits d'union invisibles : un mot long se coupe là quand la police du téléphone est large, pas n'importe où.
+  var CESURES = ['Électro|mé|nager', 'Médi|ca|ments', 'Alimen|ta|tion', 'Acces|soires', 'protec|tions', 'collec|tion', 'Four|ni|tures', 'Déco|ra|tion', 'Domo|tique', 'char|geurs', 'brace|lets', 'Ordi|na|teur', 'cosmé|tique'];
+  function cesures(nom) {
+    return CESURES.reduce(function (t, m) { return t.replace(m.split('|').join(''), m.split('|').join('\u00ad')); }, nom);
+  }
+
   function choisirCategorie(titre, courante, action) {
     var frequentes = Colis.frequentes(liste, Date.now());
     var onglets = [{ nom: 'Fréquentes', cles: frequentes }].concat(Colis.GROUPES);
@@ -164,8 +170,7 @@
     function montrer(groupe) {
       $('#categories-onglets').querySelectorAll('button').forEach(function (b) { b.setAttribute('aria-selected', String(b.textContent === groupe.nom)); });
       function tuileChoix(cle) {
-        // Trait d'union invisible : ce mot seul dépasse un quart d'écran, il se coupe là et pas n'importe où.
-        var b = bouton(Colis.CATEGORIES[cle].replace('Électroménager', 'Électro\u00admé\u00adnager'), ICONE_CATEGORIE[cle], '', function () {
+        var b = bouton(cesures(Colis.CATEGORIES[cle]), ICONE_CATEGORIE[cle], '', function () {
           fermer('#categories');
           action(cle);
         });

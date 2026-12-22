@@ -312,6 +312,8 @@ async function parcours(navigateur, url, theme) {
     await page.evaluate((t) => { document.documentElement.dataset.taille = t; }, taille);
     for (const nom of ['Mode', 'Maison', 'Tech', 'Loisirs', 'Boutiques', 'Divers']) {
       await page.locator('#categories-onglets button', { hasText: nom }).click();
+      // Lettres élargies d'un demi-pixel : la marge pour une police de téléphone plus large que celle d'ici.
+      await page.locator('#categories-choix').evaluate((e) => e.querySelectorAll('button').forEach((b) => { b.style.letterSpacing = '0.5px'; }));
       const r = await page.evaluate(() => {
         const coupes = [];
         for (const b of document.querySelectorAll('#categories-choix button')) {
