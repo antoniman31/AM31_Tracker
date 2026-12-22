@@ -187,6 +187,15 @@ async function parcours(navigateur, url, theme) {
   page.on('request', (r) => { if (!r.url().startsWith(url) && !/^(blob|data):/.test(r.url())) dehors.push(r.url()); });
   await page.goto(url);
   await controler(page, `${theme}, liste vide`);
+  // Icônes de l'appli : carton kraft, ruban orange en haut (coins arrondis transparents, sauf « maskable »).
+  const points = (f) => page.evaluate(async (src) => {
+    const i = new Image(); i.src = src; await i.decode();
+    const c = document.createElement('canvas'); c.width = c.height = 512; const x = c.getContext('2d'); x.drawImage(i, 0, 0, 512, 512);
+    return [[256, 30], [256, 470], [2, 2]].map(([a, b]) => { const [r, g, bl, al] = x.getImageData(a, b, 1, 1).data; return al < 200 ? 'vide' : `${r},${g},${bl}`; });
+  }, f);
+  assert.deepStrictEqual(await points('icone-512.png'), ['242,154,31', '185,141,88', 'vide']);
+  assert.deepStrictEqual(await points('icone-192.png'), ['242,154,31', '185,141,88', 'vide']);
+  assert.deepStrictEqual(await points('icone-maskable-512.png'), ['242,154,31', '185,141,88', '242,154,31']);
 
   await page.click('#ajouter');
   await controler(page, `${theme}, ajout`);

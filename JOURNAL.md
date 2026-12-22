@@ -377,3 +377,5 @@ La hauteur suit le contenu. La croix, « Annuler », le retour du téléphone et
 ### Site : fond en étiquette posée, boutons crème et sélection brun cuir, réglage « Couleur » retiré — 22/12/2026
 
 Le thème clair ou sombre ne change plus que le fond ; cartes, fiches et boutons gardent leurs couleurs.
+
+### Site : icône de l'appli en carton avec ruban — 22/12/2026
