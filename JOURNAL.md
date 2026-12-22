@@ -309,3 +309,5 @@ Onglet « Dates » (date d'ajout et date de chaque étape atteinte), pour corrig
 ### Site : barre des cartes en segments nommés — 22/12/2026
 
 Variante D choisie par Antoni parmi six : quatre segments (Cmd, Expédié, Livraison ou Retrait, Livré), l'étape en cours en gras. Elle remplace la barre avec camion. En grille, seuls les segments ; en liste, pas de barre.
+
+### Site : noms des étapes centrés, « Cmdé » — 22/12/2026

@@ -67,7 +67,7 @@ button.tuile { border: 0; padding: 0; pointer-events: auto; }
 .quand { display: block; font-size: 1.25rem; font-weight: 800; color: var(--c); margin-top: var(--e2); }
 .plus { position: absolute; top: var(--e3); right: var(--e1); width: var(--cible); border: 0; background: none; color: var(--c); display: grid; place-items: center; }
 .route { display: grid; grid-template-columns: repeat(4, 1fr); gap: var(--e1); margin-top: var(--e2); }
-.route > span { min-width: 0; font-size: var(--t-petit); color: var(--texte2); }
+.route > span { min-width: 0; text-align: center; font-size: var(--t-petit); color: var(--texte2); }
 .route i { display: block; height: 6px; border-radius: 3px; background: var(--surface); }
 .route .fait i { background: var(--c); }
 .route > span > span { display: block; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }

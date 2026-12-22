@@ -242,7 +242,7 @@
     var niveau = Colis.etapes(c.statut);
     var r = el('span', 'route');
     r.setAttribute('aria-hidden', 'true');
-    ['Cmd', 'Expédié', c.statut === 'a_retirer' ? 'Retrait' : 'Livraison', 'Livré'].forEach(function (nom, i) {
+    ['Cmdé', 'Expédié', c.statut === 'a_retirer' ? 'Retrait' : 'Livraison', 'Livré'].forEach(function (nom, i) {
       var pas = el('span', (i < niveau ? 'fait' : '') + (i + 1 === niveau ? ' ici' : ''));
       pas.append(el('i'), el('span', '', nom));
       r.append(pas);
