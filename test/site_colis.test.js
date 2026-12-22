@@ -98,3 +98,7 @@ test('transporteur deviné seulement sur un format connu', () => {
   assert.strictEqual(d('00000000'), 'mondialrelay');
   assert.strictEqual(d('abc'), null);
 });
+
+test('barre d\'avancement : nombre d\'étapes remplies sur 4 selon le statut', () => {
+  assert.deepStrictEqual(['commande', 'expedie', 'en_livraison', 'a_retirer', 'livre'].map(C.etapes), [1, 2, 3, 3, 4]);
+});

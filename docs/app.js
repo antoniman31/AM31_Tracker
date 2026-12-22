@@ -82,6 +82,11 @@
     var texte = el('span', 'corps');
     var transporteur = Colis.TRANSPORTEURS[c.transporteur].nom;
     texte.append(el('span', 'titre', c.nom), el('span', 'sous', transporteur + ', ' + Colis.STATUTS[c.statut].toLowerCase()));
+    // Décorative : le statut est déjà écrit sous le nom.
+    var barreEtapes = el('span', 'etapes');
+    barreEtapes.setAttribute('aria-hidden', 'true');
+    for (var i = 0; i < 4; i++) barreEtapes.append(el('span', i < Colis.etapes(c.statut) ? 'fait' : ''));
+    texte.append(barreEtapes);
     tete.append(cpt, texte);
 
     var detail = el('div', 'detail');

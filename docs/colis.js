@@ -8,6 +8,9 @@
     a_retirer: 'À retirer', livre: 'Livré'
   };
 
+  var ETAPES = { commande: 1, expedie: 2, en_livraison: 3, a_retirer: 3, livre: 4 };
+  function etapes(statut) { return ETAPES[statut]; }
+
   // Liens de suivi non vérifiés sur appareil : Antoni les essaie un par un.
   var TRANSPORTEURS = {
     autre: { nom: 'Autre', lien: null },
@@ -137,7 +140,7 @@
   var api = {
     STATUTS: STATUTS, TRANSPORTEURS: TRANSPORTEURS, creerColis: creerColis, modifierColis: modifierColis,
     lienSuivi: lienSuivi, grouper: grouper, ecrire: ecrire, lire: lire, fusionner: fusionner, libellePrevue: libellePrevue,
-    compteARebours: compteARebours, devinerTransporteur: devinerTransporteur
+    compteARebours: compteARebours, devinerTransporteur: devinerTransporteur, etapes: etapes
   };
   if (typeof module !== 'undefined') module.exports = api; else racine.Colis = api;
 })(this);
