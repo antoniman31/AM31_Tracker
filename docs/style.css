@@ -243,3 +243,9 @@ dialog.feuille { width: min(100%, 560px); max-width: 100%; max-height: 92%; marg
 #categories .onglets, #stats .onglets { top: calc(var(--cible) + var(--e2)); margin-bottom: var(--e3); }
 #categories .onglets button { flex: 1 0 auto; min-width: var(--cible); font-size: 0.75rem; padding: 0 2px; white-space: nowrap; }
 #categories .onglets { overflow-x: auto; }
+
+/* Bouton qui remplace une liste déroulante. */
+.liste-choix { justify-content: space-between; gap: var(--e3); width: 100%; margin-top: var(--e1); padding: 0 var(--e3); font-size: 1rem; text-align: left; }
+.reglage .liste-choix { width: auto; max-width: 100%; margin: 0 0 0 auto; }
+.duo .liste-choix span, .liste-choix span { min-width: 0; }
+.choix .bouton[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: var(--sur-accent); }

@@ -265,3 +265,7 @@ Demandé par Antoni, après maquette pour les onglets et les Réglages. Rien ne 
 Demandé par Antoni : plus de prix, de total, de retour, de remboursement ni de garantie (les valeurs saisies disparaissent à la prochaine écriture du colis ; l'export d'avant les garde). Le n° de commande reste, déplacé dans l'onglet « Colis » : il évite les doublons des mails collés. Statistiques en panneau du bas, par année, trois onglets. Choix de catégorie : « Fréquentes », Mode, Maison, Tech, Loisirs, Divers.
 
 Catégorie « Cœur » retirée (doublon de « Favori » pour Antoni) : les colis classés dedans passent en « Favori ».
+
+### Site : listes déroulantes remplacées par des fiches du bas — 22/12/2026
+
+Demandé par Antoni. Les listes restent dans la page, cachées : elles gardent la valeur et le code les écoute comme avant. La catégorie ouvre le choix à onglets ; les autres, une liste de boutons. Contrôle ajouté : aucune liste déroulante visible, vu échouer avant.

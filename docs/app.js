@@ -146,7 +146,7 @@
     if (inerte) return t;
     t.type = 'button';
     t.setAttribute('aria-label', c.photo ? 'Agrandir la photo de ' + c.nom : 'Catégorie ' + Colis.CATEGORIES[c.categorie] + '. Changer');
-    t.addEventListener('click', function () { if (c.photo) montrerGrandePhoto(c); else choisirCategorie(c); });
+    t.addEventListener('click', function () { if (c.photo) montrerGrandePhoto(c); else choisirCategorie('Catégorie de « ' + c.nom + ' »', c.categorie, function (cle) { changer(c, { categorie: cle }); }); });
     return t;
   }
 
@@ -156,19 +156,19 @@
     $('#photo').showModal();
   }
 
-  function choisirCategorie(c) {
+  function choisirCategorie(titre, courante, action) {
     var frequentes = Colis.frequentes(liste);
     var onglets = [{ nom: 'Fréquentes', cles: frequentes }].concat(Colis.GROUPES);
-    $('#categories-titre').textContent = 'Catégorie de « ' + c.nom + ' »';
+    $('#categories-titre').textContent = titre;
     function montrer(groupe) {
       $('#categories-onglets').querySelectorAll('button').forEach(function (b) { b.setAttribute('aria-selected', String(b.textContent === groupe.nom)); });
       $('#categories-choix').replaceChildren.apply($('#categories-choix'), groupe.cles.map(function (cle) {
         var b = bouton(Colis.CATEGORIES[cle], ICONE_CATEGORIE[cle], '', function () {
           fermer('#categories');
-          changer(c, { categorie: cle });
+          action(cle);
         });
         b.dataset.categorie = cle;
-        b.setAttribute('aria-pressed', String(cle === c.categorie));
+        b.setAttribute('aria-pressed', String(cle === courante));
         return b;
       }));
       if (!groupe.cles.length) $('#categories-choix').append(el('p', 'sous', 'Tes catégories les plus utilisées apparaîtront ici.'));
@@ -176,8 +176,56 @@
     $('#categories-onglets').replaceChildren.apply($('#categories-onglets'), onglets.map(function (g) {
       return boutonOnglet(g.nom, function () { montrer(g); });
     }));
-    montrer(frequentes.length ? onglets[0] : Colis.GROUPES.find(function (g) { return g.cles.indexOf(c.categorie) >= 0; }));
+    montrer(frequentes.length ? onglets[0] : Colis.GROUPES.find(function (g) { return g.cles.indexOf(courante) >= 0; }));
     $('#categories').showModal();
+  }
+
+  // Les listes déroulantes du système sont remplacées par une fiche du bas. La liste reste dans la page,
+  // cachée : elle garde la valeur, et le reste du code l'écoute comme avant.
+  function habiller(select) {
+    var etiquette = select.closest('label');
+    var nom = etiquette.querySelector(':scope > span');
+    var titre = (nom ? nom.textContent : etiquette.firstChild.textContent).trim();
+    var b = el('button', 'bouton liste-choix');
+    b.type = 'button';
+    b.dataset.titre = titre;
+    select.hidden = true;
+    select.after(b);
+    etiquette.addEventListener('click', function (e) {
+      // Toucher le libellé ouvre la même fiche que le bouton.
+      e.preventDefault();
+      ouvrirChoix(select, titre);
+    });
+    etiqueter(select);
+  }
+
+  // Une valeur posée par le code ne prévient personne : on recopie son texte sur le bouton.
+  function etiqueter(select) {
+    var b = select.nextElementSibling;
+    if (!b || !b.classList.contains('liste-choix')) return;
+    var option = select.options[select.selectedIndex];
+    var texte = option ? option.text : '';
+    b.replaceChildren(el('span', '', texte), icone('keyboard_arrow_down'));
+    b.setAttribute('aria-label', b.dataset.titre + ' : ' + texte);
+  }
+  function etiqueterTout() { document.querySelectorAll('select').forEach(etiqueter); }
+
+  function ouvrirChoix(select, titre) {
+    function choisir(valeur) {
+      select.value = valeur;
+      etiqueter(select);
+      select.dispatchEvent(new Event('input', { bubbles: true }));
+      select.dispatchEvent(new Event('change', { bubbles: true }));
+    }
+    if (select.name === 'categorie' || select.id === 'r-categorie') return choisirCategorie(titre, select.value, choisir);
+    $('#choix-titre').textContent = titre;
+    $('#choix-liste').replaceChildren.apply($('#choix-liste'), Array.from(select.options, function (o) {
+      var b = bouton(o.text, o.value === select.value ? 'check' : '', '', function () { fermer('#choix'); choisir(o.value); });
+      b.dataset.valeur = o.value;
+      b.setAttribute('aria-pressed', String(o.value === select.value));
+      return b;
+    }));
+    $('#choix').showModal();
   }
 
   function boutonOnglet(nom, action) {
@@ -462,6 +510,7 @@
       zone.append(el('p', 'vide', filtres.recherche || filtres.categorie ? 'Aucun colis ne correspond.'
         : vue === 'livres' ? 'Aucun colis livré ou archivé.' : 'Aucun colis. Appuie sur « Ajouter ».'));
     }
+    etiqueterTout();
     if ($('#detail').open) dessinerDetail();
   }
 
@@ -569,6 +618,7 @@
     s.value = c.statut;
     s.addEventListener('change', function () { changer(c, { statut: s.value }); });
     lab.append(s);
+    habiller(s);
     p.push(lab);
     var barre = el('div', 'barre boutons');
     var suivi = Colis.lienSuivi(c);
@@ -696,6 +746,7 @@
     transporteurChoisi = !!valeurs.transporteur && valeurs.transporteur !== 'autre';
     montrerPhoto();
     montrerVolet('colis');
+    etiqueterTout();
     $('#fiche').showModal();
   }
 
@@ -808,7 +859,7 @@
       suite[cle] = typeof regles[cle] === 'number' ? Number(champ.value) : champ.value;
       // L'effacement est définitif : on annonce le nombre avant.
       var perte = cle === 'effacerApres' && Colis.entretien(liste, Object.assign({}, suite, { archiverApres: 0 }), Date.now());
-      if (perte && !confirm(perte.effaces + ' colis archivés seront effacés définitivement. Continuer ?')) { champ.value = String(regles[cle]); return; }
+      if (perte && !confirm(perte.effaces + ' colis archivés seront effacés définitivement. Continuer ?')) { champ.value = String(regles[cle]); etiqueter(champ); return; }
       regles = suite;
       try { localStorage.setItem(CLE_REGLAGES, JSON.stringify(regles)); }
       catch (e) { dire('#message-reglages', 'Réglage non mémorisé : le stockage est bloqué.', true); }
@@ -823,10 +874,12 @@
     if (t === 'clair' || t === 'sombre') document.documentElement.dataset.theme = t;
     else delete document.documentElement.dataset.theme;
     $('#theme').value = document.documentElement.dataset.theme || '';
+    etiqueter($('#theme'));
   }
 
   function proposerTransporteur() {
     if (!transporteurChoisi) form.elements.transporteur.value = Colis.devinerTransporteur(form.elements.numero.value) || regles.transporteur || 'autre';
+    etiqueter(form.elements.transporteur);
   }
   form.elements.numero.addEventListener('input', proposerTransporteur);
   form.elements.transporteur.addEventListener('change', function () { transporteurChoisi = true; });
@@ -887,6 +940,7 @@
     b.replaceChildren(icone(AFFICHAGES[affichage][1]));
     b.setAttribute('aria-label', 'Affichage : ' + AFFICHAGES[affichage][0].toLowerCase() + '. Changer');
     $('#r-affichage').value = affichage;
+    etiqueter($('#r-affichage'));
   }
   function memoriserAffichage() {
     try { localStorage.setItem(CLE_AFFICHAGE, affichage); }
@@ -999,6 +1053,7 @@
   charger().then(demarrer);
 
   function demarrer() {
+    document.querySelectorAll('select').forEach(habiller);
     afficher();
     entretenir();
     // « Partager vers AM31 » depuis une autre appli (manifeste share_target) : l'adresse est nettoyée ensuite.

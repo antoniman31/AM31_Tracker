@@ -62,13 +62,17 @@ const croixAbsente = (page) => page.evaluate(() => [...document.querySelectorAll
   let ok = false;
   if (x) {
     const r = x.getBoundingClientRect(), f = d.getBoundingClientRect();
-    ok = r.top - f.top < 40 && f.right - r.right < 40 && r.top >= f.top && x.contains(document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2));
+    const dessus = document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2);
+    // Une fiche sous une autre (choix ouvert par-dessus) n'est vérifiée que pour sa position.
+    const couverte = dessus && dessus.closest('dialog') && dessus.closest('dialog') !== d;
+    ok = r.top - f.top < 40 && f.right - r.right < 40 && r.top >= f.top && (couverte || x.contains(dessus));
   }
   d.scrollTop = avant;
   return !ok;
 }).map((d) => d.id));
 
 async function controler(page, ou) {
+  assert.strictEqual(await page.locator('select:visible').count(), 0, `liste déroulante visible (${ou})`);
   assert.deepStrictEqual(await croixAbsente(page), [], `croix de fermeture absente ou partie avec le défilement (${ou})`);
   assert.deepStrictEqual(await textesPeuLisibles(page), [], `contraste insuffisant (${ou})`);
   assert.deepStrictEqual(await ciblesTropPetites(page), [], `cible sous 48 px (${ou})`);
@@ -80,6 +84,19 @@ async function groupe(page, cible) {
   if (!await d.evaluate((e) => e.open)) await d.locator('summary').click();
 }
 const groupesOuverts = (page) => page.locator('#reglages details[open] > summary').allTextContents();
+
+// Plus de liste déroulante : le choix se fait dans une fiche qui monte du bas.
+async function choisir(page, liste, valeur) {
+  await page.click(`${liste} ~ .liste-choix`);
+  if (await page.locator('#categories[open]').count()) await categorie(page, valeur);
+  else {
+    await page.waitForFunction(() => Math.abs(document.querySelector('#choix').getBoundingClientRect().bottom - innerHeight) < 1);
+    await controler(page, `fiche de choix ${liste}`);
+    await page.click(`#choix [data-valeur="${valeur}"]`);
+  }
+  // La liste du détail est redessinée après le choix.
+  assert.strictEqual(await page.inputValue(liste), String(valeur));
+}
 
 async function categorie(page, cle) {
   for (const nom of ['Mode', 'Maison', 'Tech', 'Loisirs', 'Divers']) {
@@ -103,7 +120,7 @@ async function ajouter(page, champs) {
   for (const [nom, valeur] of Object.entries(champs)) {
     await onglet(page, nom);
     const champ = page.locator(`#formulaire [name=${nom}]`);
-    if (await champ.evaluate((x) => x.tagName === 'SELECT')) await champ.selectOption(valeur); else await champ.fill(valeur);
+    if (await champ.evaluate((x) => x.tagName === 'SELECT')) await choisir(page, `#formulaire [name=${nom}]`, valeur); else await champ.fill(valeur);
   }
   await page.click('#formulaire [type=submit]');
 }
@@ -207,7 +224,7 @@ async function parcours(navigateur, url, theme) {
 
   await page.locator('.ouvrir').first().click();
   await controler(page, `${theme}, détail`);
-  await page.selectOption('#detail-statut', 'expedie');
+  await choisir(page, '#detail-statut', 'expedie');
   assert.strictEqual(await page.locator('.etapes li.fait').count(), 2);
   for (const nom of ['infos', 'notes']) {
     await page.click(`#onglet-${nom}`);
@@ -379,22 +396,22 @@ async function parcours(navigateur, url, theme) {
   }
   for (const couleur of ['vert', 'violet', 'rouge', 'orange']) {
     await groupe(page, '#r-couleur');
-    await page.selectOption('#r-couleur', couleur);
+    await choisir(page, '#r-couleur', couleur);
     await controler(page, `${theme}, réglages ${couleur}`);
     await page.click('nav [data-vue=encours]');
     await controler(page, `${theme}, liste ${couleur}`);
     await page.click('#ouvrir-reglages');
   }
   await groupe(page, '#r-taille');
-  await page.selectOption('#r-taille', 'tresgrande');
+  await choisir(page, '#r-taille', 'tresgrande');
   await controler(page, `${theme}, très grand texte`);
   assert.strictEqual(await page.evaluate(() => getComputedStyle(document.documentElement).fontSize), '20px');
   await groupe(page, '#r-gauche');
-  await page.selectOption('#r-gauche', 'rien');
+  await choisir(page, '#r-gauche', 'rien');
   await groupe(page, '#r-categorie');
-  await page.selectOption('#r-categorie', 'film');
+  await choisir(page, '#r-categorie', 'film');
   await groupe(page, '#r-ouverture');
-  await page.selectOption('#r-ouverture', 'livres');
+  await choisir(page, '#r-ouverture', 'livres');
   await page.reload();
   await page.waitForFunction(() => document.querySelector('nav [data-vue=livres]').getAttribute('aria-current') === 'page');
   await page.click('#ouvrir-reglages');
@@ -407,11 +424,11 @@ async function parcours(navigateur, url, theme) {
   await page.click('#ouvrir-reglages');
   // Retour aux valeurs d'origine pour la suite des contrôles.
   await groupe(page, '#r-ouverture');
-  await page.selectOption('#r-ouverture', 'encours');
+  await choisir(page, '#r-ouverture', 'encours');
   await groupe(page, '#r-couleur');
-  await page.selectOption('#r-couleur', 'bleu');
+  await choisir(page, '#r-couleur', 'bleu');
   await groupe(page, '#r-taille');
-  await page.selectOption('#r-taille', 'normale');
+  await choisir(page, '#r-taille', 'normale');
   // Logo AM.31 : trois masques chargés, et deux appuis rapprochés alternent la couleur.
   assert.strictEqual(await page.locator('#logo i').count(), 3, 'logo AM.31 absent');
   for (const f of ['contour', 'remplissage', 'reflets']) {
