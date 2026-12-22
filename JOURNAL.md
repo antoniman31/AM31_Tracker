@@ -227,3 +227,7 @@ Choix d'Antoni. Le parseur du script est copié dans `docs/mail/`. Tests vus éc
 ### Site : onze ajouts (filtre, lien perso, prix, retour, garantie, sélection, glissement, statistiques, rappels, raccourci) — 22/12/2026
 
 Choisis par Antoni sur maquette, codés d'un bloc à sa demande. Tests de logique vus échouer (8 sur 8). Non vérifié sur le S26.
+
+### Site : quatre affichages et fiche à onglets — 22/12/2026
+
+Choix d'Antoni sur maquettes : les quatre affichages, et la fiche « A + B » (en-tête coloré, onglets). Les actions secondaires de la fiche passent dans le menu ; l'historique devient la liste des quatre étapes (les contrôles navigateur suivent ce changement). La première carte n'est plus mise en avant.

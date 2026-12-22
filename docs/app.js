@@ -1,7 +1,9 @@
 // Écran : tout texte saisi est posé par textContent, jamais par innerHTML.
 (function () {
   'use strict';
-  var CLE = 'am31.colis', CLE_THEME = 'am31.theme';
+  var CLE = 'am31.colis', CLE_THEME = 'am31.theme', CLE_AFFICHAGE = 'am31.affichage';
+  var AFFICHAGES = { grandes: ['Grandes cartes', 'view_agenda'], petites: ['Petites cartes', 'view_stream'], liste: ['Liste', 'view_list'], grille: ['Grille', 'grid_view'] };
+  var affichage = 'grandes', onglet = 'suivi';
   var $ = function (s) { return document.querySelector(s); };
   var liste = [], enCours = null, illisible = false, vue = 'encours';
   var transporteurFiltre = '', selection = null, avantAnnulation = [];
@@ -238,8 +240,8 @@
     $('#stats-contenu').replaceChildren(chiffres, parMois, parTransporteur);
   }
 
-  function carte(c, vedette) {
-    var a = el('article', 'carte' + (vedette ? ' vedette' : ''));
+  function carte(c) {
+    var a = el('article', 'carte');
     a.dataset.t = c.transporteur;
     var ouvrir = el('button', 'ouvrir');
     ouvrir.type = 'button';
@@ -285,8 +287,8 @@
     var filtres = { vue: vue, recherche: $('#recherche').value, categorie: $('#filtre').value, tri: $('#tri').value, transporteur: transporteurFiltre };
     var visibles = Colis.choisir(liste, filtres);
     var grille = el('div', 'grille');
-    var enAvant = vue === 'encours' && filtres.tri === 'date' && !filtres.recherche && !filtres.categorie && !filtres.transporteur && !selection;
-    visibles.forEach(function (c, i) { grille.append(carte(c, enAvant && i === 0)); });
+    grille.dataset.affichage = affichage;
+    visibles.forEach(function (c) { grille.append(carte(c)); });
     zone.replaceChildren(grille);
     var somme = Colis.total(visibles);
     $('#resume').textContent = visibles.length
@@ -358,6 +360,7 @@
   var idDetail = null;
   function ouvrirDetail(id) {
     idDetail = id;
+    onglet = 'suivi';
     dessinerDetail();
     $('#detail').showModal();
   }
@@ -375,6 +378,90 @@
     return d;
   }
 
+  var ONGLETS = { suivi: 'Suivi', infos: 'Infos', notes: 'Notes' };
+  var ETAPES_NOMS = ['Commandé', 'Expédié', 'En livraison', 'Livré'];
+
+  // Les quatre étapes, la plus avancée en haut ; la date est celle du dernier passage à ce niveau.
+  function etapes(c) {
+    var niveau = Colis.etapes(c.statut);
+    var liste_ = el('ol', 'etapes bloc');
+    for (var n = 4; n >= 1; n--) {
+      var passage = c.historique.filter(function (e) { return Colis.etapes(e.statut) === n; }).pop();
+      var li = el('li', n <= niveau ? 'fait' : '');
+      var point = el('span', 'point');
+      if (n <= niveau) point.append(icone('check'));
+      var nom = n === 3 && c.statut === 'a_retirer' ? 'À retirer' : ETAPES_NOMS[n - 1];
+      li.append(point, el('strong', '', nom), el('span', 'sous', passage && n <= niveau ? HEURE.format(passage.le) : ''));
+      if (n === niveau) li.setAttribute('aria-current', 'step');
+      liste_.append(li);
+    }
+    return liste_;
+  }
+
+  function panneauSuivi(c) {
+    var p = [etapes(c)];
+    var lab = el('label', '', 'Statut');
+    var s = el('select');
+    s.id = 'detail-statut';
+    options(s, Colis.STATUTS, function (v) { return v; });
+    s.value = c.statut;
+    s.addEventListener('change', function () { if (!changer(c, { statut: s.value })) s.value = c.statut; });
+    lab.append(s);
+    p.push(lab);
+    var barre = el('div', 'barre boutons');
+    var suivi = Colis.lienSuivi(c);
+    if (suivi) {
+      var a = lien(c.transporteur === 'amazon' ? 'Mes commandes' : 'Suivre', 'open_in_new', suivi);
+      a.classList.add('principal');
+      barre.append(a);
+    }
+    if (c.statut !== 'livre') barre.append(bouton('Livré', 'check', '', function () { appliquer([c], livrer, 'marqué livré'); }));
+    barre.append(bouton('Partager', 'share', '', function () { partager(c); }));
+    p.push(barre);
+    return p;
+  }
+
+  function panneauInfos(c) {
+    var p = [];
+    if (c.numero) p.push(copiable('N° de suivi', c.numero));
+    if (c.commande) p.push(copiable('N° de commande', c.commande));
+    var bloc = el('dl', 'bloc infos');
+    function ligne(titre, valeur) {
+      if (!valeur) return;
+      var d = el('div');
+      d.append(el('dt', '', titre), el('dd', '', valeur));
+      bloc.append(d);
+    }
+    function jour(v) { return v ? JOUR.format(Date.parse(v)) : ''; }
+    ligne('Transporteur', Colis.TRANSPORTEURS[c.transporteur].nom);
+    ligne('Catégorie', Colis.CATEGORIES[c.categorie]);
+    ligne('Livraison prévue', jour(c.prevue));
+    ligne('Retrait avant le', jour(c.retrait));
+    ligne('Prix', c.prix ? euros(c.prix) + (c.rembourse ? ', remboursé' : '') : '');
+    ligne('Retour jusqu\'au', jour(c.retour));
+    ligne('Garantie jusqu\'au', jour(c.garantie));
+    p.push(bloc);
+    return p;
+  }
+
+  function panneauNotes(c) {
+    var p = [];
+    if (c.note) p.push(el('p', 'bloc note', c.note));
+    if (c.photo) {
+      var img = el('img', 'grande-photo');
+      img.src = c.photo;
+      img.alt = 'Photo de ' + c.nom;
+      p.push(img);
+    }
+    if (!p.length) p.push(el('p', 'vide', 'Aucune note ni photo. Ajoute-les avec Modifier.'));
+    var barre = el('div', 'barre boutons');
+    barre.append(bouton('Modifier', 'edit', '', function () { ouvrirFiche(c); }));
+    p.push(barre);
+    return p;
+  }
+
+  var PANNEAUX = { suivi: panneauSuivi, infos: panneauInfos, notes: panneauNotes };
+
   function dessinerDetail() {
     var zone = $('#detail');
     var c = liste.find(function (x) { return x.id === idDetail; });
@@ -387,44 +474,41 @@
     var plus = bouton('', 'more_vert', 'rond', function () { ouvrirMenu(c); });
     plus.setAttribute('aria-label', 'Actions');
     rangee.append(retour, plus);
-    var haut = el('div', 'haut');
-    var corps = el('div', 'corps');
     var titre = el('h2', '', c.nom);
     titre.id = 'detail-titre';
-    corps.append(titre, el('span', 'etat', Colis.TRANSPORTEURS[c.transporteur].nom + ', ' + Colis.CATEGORIES[c.categorie].toLowerCase()));
-    haut.append(tuile(c), corps);
-    tete.append(rangee, haut, el('span', 'quand', Colis.quand(c, Date.now())), route(c));
-    var b = badgeRetrait(c);
+    tete.append(rangee, tuile(c), titre, el('span', 'etat', Colis.TRANSPORTEURS[c.transporteur].nom + ', ' + Colis.STATUTS[c.statut].toLowerCase()),
+      el('span', 'quand', Colis.quand(c, Date.now())));
+    var b = badgeRetrait(c) || badgeRetour(c);
     if (b) tete.append(b);
 
-    var contenu = el('div', 'contenu');
-    if (c.numero) contenu.append(copiable('N° de suivi', c.numero));
-    if (c.commande) contenu.append(copiable('N° de commande', c.commande));
-    if (c.note) contenu.append(el('p', '', c.note));
-    if (c.prix) contenu.append(el('p', 'sous', 'Prix : ' + euros(c.prix) + (c.rembourse ? ', remboursé' : '')));
-    if (c.retour) contenu.append(el('p', 'sous', 'Retour possible jusqu\'au ' + JOUR.format(Date.parse(c.retour))));
-    if (c.garantie) contenu.append(el('p', 'sous', 'Garantie jusqu\'au ' + JOUR.format(Date.parse(c.garantie))));
-    var lab = el('label', '', 'Statut');
-    var s = el('select');
-    s.id = 'detail-statut';
-    options(s, Colis.STATUTS, function (v) { return v; });
-    s.value = c.statut;
-    s.addEventListener('change', function () { if (!changer(c, { statut: s.value })) s.value = c.statut; });
-    lab.append(s);
-    contenu.append(lab, el('h3', '', 'Historique'));
-    var h = el('ol', 'historique');
-    c.historique.slice().reverse().forEach(function (e) {
-      var li = el('li');
-      li.append(el('strong', '', Colis.STATUTS[e.statut]), el('p', 'sous', HEURE.format(e.le)));
-      h.append(li);
+    var onglets = el('div', 'onglets');
+    onglets.setAttribute('role', 'tablist');
+    var panneau = el('div', 'contenu');
+    panneau.id = 'panneau';
+    panneau.setAttribute('role', 'tabpanel');
+    panneau.setAttribute('aria-labelledby', 'onglet-' + onglet);
+    Object.keys(ONGLETS).forEach(function (cle) {
+      var t = el('button', '', ONGLETS[cle]);
+      t.type = 'button';
+      t.id = 'onglet-' + cle;
+      t.setAttribute('role', 'tab');
+      t.setAttribute('aria-controls', 'panneau');
+      t.setAttribute('aria-selected', String(cle === onglet));
+      t.tabIndex = cle === onglet ? 0 : -1;
+      t.addEventListener('click', function () { onglet = cle; dessinerDetail(); $('#onglet-' + cle).focus(); });
+      // Flèches gauche et droite : usage attendu d'une barre d'onglets au clavier.
+      t.addEventListener('keydown', function (ev) {
+        var pas = ev.key === 'ArrowRight' ? 1 : ev.key === 'ArrowLeft' ? -1 : 0;
+        if (!pas) return;
+        var cles = Object.keys(ONGLETS);
+        onglet = cles[(cles.indexOf(cle) + pas + cles.length) % cles.length];
+        dessinerDetail();
+        $('#onglet-' + onglet).focus();
+      });
+      onglets.append(t);
     });
-    contenu.append(h);
-    var suivi = Colis.lienSuivi(c);
-    var barre = el('div', 'choix');
-    if (suivi) barre.append(lien(c.transporteur === 'amazon' ? 'Voir mes commandes Amazon' : 'Suivre sur le site', 'open_in_new', suivi));
-    barre.append.apply(barre, actions(c));
-    contenu.append(barre);
-    zone.replaceChildren(tete, contenu);
+    panneau.append.apply(panneau, PANNEAUX[onglet](c));
+    zone.replaceChildren(tete, onglets, panneau);
   }
 
   var form = $('#formulaire');
@@ -582,6 +666,19 @@
   });
   $('#ajouter').addEventListener('click', function () { $('#colle').value = ''; dire('#erreur-ajout', ''); $('#ajout').showModal(); });
   $('#scanner-ajout').addEventListener('click', function () { fermer('#ajout'); ouvrirFiche(null); scanner(); });
+  function montrerAffichage(a) {
+    affichage = AFFICHAGES[a] ? a : 'grandes';
+    var b = $('#affichage');
+    b.replaceChildren(icone(AFFICHAGES[affichage][1]));
+    b.setAttribute('aria-label', 'Affichage : ' + AFFICHAGES[affichage][0].toLowerCase() + '. Changer');
+  }
+  $('#affichage').addEventListener('click', function () {
+    var cles = Object.keys(AFFICHAGES);
+    montrerAffichage(cles[(cles.indexOf(affichage) + 1) % cles.length]);
+    try { localStorage.setItem(CLE_AFFICHAGE, affichage); }
+    catch (e) { dire('#message', 'Affichage non mémorisé : le stockage est bloqué.', true); }
+    afficher();
+  });
   $('#ouvrir-recherche').addEventListener('click', function () {
     var cache = !$('#outils').hidden;
     $('#outils').hidden = cache;
@@ -647,6 +744,7 @@
   try { appliquerTheme(localStorage.getItem(CLE_THEME)); } catch (e) { appliquerTheme(''); }
   // Un autre onglet a modifié la liste : on relit pour ne pas l'écraser.
   window.addEventListener('storage', function () { charger(); afficher(); });
+  try { montrerAffichage(localStorage.getItem(CLE_AFFICHAGE)); } catch (e) { montrerAffichage(''); }
   charger();
   afficher();
 

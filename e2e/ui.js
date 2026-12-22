@@ -99,13 +99,33 @@ async function parcours(navigateur, url, theme) {
   await page.click('#formulaire [type=submit]');
   assert.strictEqual(await page.locator('.tuile img').count(), 1);
 
+  // Les quatre affichages : même contenu, contraste et cibles vérifiés dans chacun ; le choix est gardé.
+  for (const nom of ['petites cartes', 'liste', 'grille', 'grandes cartes']) {
+    await page.click('#affichage');
+    assert.match(await page.getAttribute('#affichage', 'aria-label'), new RegExp(nom));
+    assert.strictEqual(await page.locator('.carte').count(), 10);
+    await controler(page, `${theme}, ${nom}`);
+    assert.strictEqual(await page.evaluate(() => document.documentElement.scrollWidth > innerWidth), false, `défilement horizontal (${nom})`);
+  }
+  await page.click('#affichage');
+  await page.reload();
+  assert.strictEqual(await page.getAttribute('.grille', 'data-affichage'), 'petites');
+  for (let i = 0; i < 3; i++) await page.click('#affichage');
+
   await page.locator('.ouvrir').first().click();
   await controler(page, `${theme}, détail`);
   await page.selectOption('#detail-statut', 'expedie');
-  assert.strictEqual(await page.locator('.historique li').count(), 2);
-  const [agenda] = await Promise.all([page.waitForEvent('download'), page.click('#detail >> text=agenda')]);
+  assert.strictEqual(await page.locator('.etapes li.fait').count(), 2);
+  for (const nom of ['infos', 'notes']) {
+    await page.click(`#onglet-${nom}`);
+    await controler(page, `${theme}, onglet ${nom}`);
+  }
+  await page.keyboard.press('ArrowRight');
+  assert.strictEqual(await page.getAttribute('#onglet-suivi', 'aria-selected'), 'true');
+  await page.click('#detail [aria-label=Actions]');
+  const [agenda] = await Promise.all([page.waitForEvent('download'), page.click('#menu-actions >> text=agenda')]);
   assert.match(fs.readFileSync(await agenda.path(), 'utf8'), /DTSTART;VALUE=DATE:20300102/);
-  await page.click('#detail >> text=Archiver');
+  await page.click('#menu-actions >> text=Archiver');
   assert.strictEqual(await page.locator('.carte').count(), 9);
   await page.click('nav [data-vue=livres]');
   assert.strictEqual(await page.locator('.carte').count(), 1);

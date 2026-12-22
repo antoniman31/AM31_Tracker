@@ -61,16 +61,13 @@ nav button[aria-current="page"] { color: var(--accent); }
 .etat { font-size: var(--t-petit); font-weight: 600; color: var(--c); }
 .quand { display: block; font-size: 1.25rem; font-weight: 800; color: var(--c); margin-top: var(--e2); }
 .plus { position: absolute; top: var(--e3); right: var(--e1); width: var(--cible); border: 0; background: none; color: var(--c); display: grid; place-items: center; }
-.vedette { grid-column: 1 / -1; }
-.vedette .tuile { width: 76px; height: 76px; border-radius: 22px; }
-.vedette .quand { font-size: 2rem; }
 .route { position: relative; display: block; height: 28px; margin-top: var(--e2); }
 .route .piste, .route .fait { position: absolute; left: 0; top: 11px; height: 6px; border-radius: 3px; }
 .route .piste { right: 0; background: var(--surface); }
 .route .fait { background: var(--c); }
 .route .camion { position: absolute; top: 0; width: 28px; height: 28px; margin-left: -14px; border-radius: 50%; background: var(--c); color: var(--f); display: grid; place-items: center; }
 .route .camion .icone { width: 1rem; height: 1rem; }
-[data-etape="1"] .fait { width: 8%; } [data-etape="1"] .camion { left: 8%; }
+[data-etape="1"] .fait { width: 8%; } [data-etape="1"] .camion { left: max(14px, 8%); }
 [data-etape="2"] .fait { width: 40%; } [data-etape="2"] .camion { left: 40%; }
 [data-etape="3"] .fait { width: 72%; } [data-etape="3"] .camion { left: 72%; }
 [data-etape="4"] .fait { width: 100%; } [data-etape="4"] .camion { left: calc(100% - 14px); }
@@ -90,12 +87,29 @@ dialog.plein { width: min(100%, 560px); max-width: 100%; height: 100%; max-heigh
 .contenu { padding: var(--e4) var(--e4) max(var(--e5), env(safe-area-inset-bottom)); }
 .copie { display: flex; align-items: center; justify-content: space-between; gap: var(--e3); background: var(--surface); border-radius: var(--rayon); padding: var(--e2) var(--e3); margin-bottom: var(--e2); }
 .copie .sous { margin: 0; }
-.historique { list-style: none; margin: 0; padding: 0; }
-.historique li { position: relative; padding: 0 0 var(--e4) var(--e5); }
-.historique li::before { content: ""; position: absolute; left: 0; top: 4px; width: 14px; height: 14px; border-radius: 50%; background: var(--piste); }
-.historique li:first-child::before { background: var(--c); }
-.historique li::after { content: ""; position: absolute; left: 6px; top: 18px; bottom: -4px; width: 2px; background: var(--piste); }
-.historique li:last-child::after { display: none; }
+.entete { text-align: center; }
+.entete .tuile { width: 84px; height: 84px; border-radius: 24px; margin: 0 auto var(--e2); }
+.entete .etat, .entete .quand { display: block; }
+.entete .quand { font-size: 2.25rem; }
+.onglets { display: flex; position: sticky; top: 0; z-index: 1; background: var(--fond); }
+.onglets button { flex: 1; min-height: var(--cible); border: 0; border-bottom: 3px solid var(--piste); background: none; color: var(--texte2); font-weight: 700; }
+.onglets button[aria-selected="true"] { color: var(--texte); border-bottom-color: var(--accent); }
+.etapes { list-style: none; margin: 0; }
+.etapes li { display: flex; align-items: center; gap: var(--e3); padding: var(--e2) 0; color: var(--texte2); }
+.etapes li.fait { color: var(--texte); }
+.etapes strong { flex: 1; }
+.etapes .sous { margin: 0; }
+.point { flex: none; width: 24px; height: 24px; border-radius: 50%; background: var(--piste); display: grid; place-items: center; }
+.fait .point { background: var(--c); color: var(--f); }
+.point .icone { width: 1rem; height: 1rem; }
+.boutons .bouton { flex: 1 1 8rem; }
+.infos { margin: 0; }
+.infos div { display: flex; justify-content: space-between; gap: var(--e3); padding: var(--e2) 0; border-bottom: 1px solid var(--piste); }
+.infos div:last-child { border-bottom: 0; }
+.infos dt { color: var(--texte2); font-size: var(--t-petit); }
+.infos dd { margin: 0; font-weight: 700; text-align: right; }
+.note { white-space: pre-wrap; margin: 0; }
+.grande-photo { display: block; max-width: 100%; margin: var(--e3) auto 0; border-radius: var(--rayon); }
 .choix { display: grid; gap: var(--e2); margin-top: var(--e3); }
 .choix .bouton { justify-content: flex-start; }
 .photo-champ { display: flex; flex-wrap: wrap; align-items: center; gap: var(--e2); margin-top: var(--e3); }
@@ -128,6 +142,33 @@ video { display: block; width: 100%; max-height: 40vh; margin-bottom: var(--e2);
 .colonnes i { display: block; background: var(--accent); border-radius: 6px 6px 0 0; margin: var(--e1) 0; }
 .ligne { display: grid; grid-template-columns: 7rem 1fr 2rem; align-items: center; gap: var(--e2); margin-top: var(--e3); font-size: var(--t-petit); }
 .ligne i { display: block; height: 12px; border-radius: 6px; background: var(--c); }
+.outils-tete { display: flex; gap: var(--e2); }
+/* Quatre affichages de la liste, sur la même carte. */
+[data-affichage="grandes"] .tuile { width: 68px; height: 68px; border-radius: 20px; }
+[data-affichage="grandes"] .quand { font-size: 2rem; }
+[data-affichage="petites"] { gap: var(--e2); }
+[data-affichage="petites"] .ouvrir { display: grid; grid-template-columns: 1fr auto; column-gap: var(--e2); align-items: center; padding-bottom: var(--e2); }
+[data-affichage="petites"] .haut { padding-right: 0; }
+[data-affichage="petites"] .tuile { width: 44px; height: 44px; border-radius: 13px; }
+[data-affichage="petites"] .quand { margin: 0 var(--cible) 0 0; font-size: 1rem; }
+[data-affichage="petites"] .route, [data-affichage="petites"] .retrait { grid-column: 1 / -1; margin-top: 0; justify-self: stretch; }
+[data-affichage="petites"] .retrait { justify-self: start; }
+[data-affichage="petites"] .prix, [data-affichage="grille"] .prix { display: none; }
+[data-affichage="liste"] { gap: var(--e1); }
+[data-affichage="liste"] .carte { background: none; border-radius: 0; border-bottom: 1px solid var(--piste); }
+[data-affichage="liste"] .ouvrir { display: flex; flex-wrap: wrap; align-items: center; gap: 0 var(--e3); padding: var(--e2) var(--cible) var(--e2) var(--e3); border-left: 6px solid var(--c); border-radius: 4px; }
+[data-affichage="liste"] .haut { flex: 1 1 50%; min-width: 0; padding-right: 0; }
+[data-affichage="liste"] .tuile, [data-affichage="liste"] .route { display: none; }
+[data-affichage="liste"] .quand { margin: 0; font-size: 1rem; }
+[data-affichage="liste"] .prix { float: none; flex-basis: 100%; margin: 0; font-size: var(--t-petit); font-weight: 600; }
+[data-affichage="liste"] .retrait { margin-top: var(--e1); }
+[data-affichage="liste"] .plus { top: 50%; transform: translateY(-50%); right: 0; height: var(--cible); }
+[data-affichage="grille"] { grid-template-columns: repeat(auto-fill, minmax(min(45%, 150px), 1fr)); gap: var(--e2); }
+[data-affichage="grille"] .carte { align-self: stretch; }
+[data-affichage="grille"] .haut { flex-direction: column; align-items: flex-start; gap: var(--e2); padding-right: 0; }
+[data-affichage="grille"] .corps { flex: none; width: 100%; }
+[data-affichage="grille"] .tuile { width: 48px; height: 48px; border-radius: 14px; }
+[data-affichage="grille"] .plus { height: var(--cible); }
 .message { border: 2px solid var(--bord); border-radius: var(--rayon); padding: var(--e3); }
 .message.alerte { border-color: var(--alerte); color: var(--alerte); }
 .annulation { position: fixed; left: var(--e4); right: var(--e4); bottom: calc(148px + env(safe-area-inset-bottom)); max-width: 480px; margin: 0 auto; display: flex; align-items: center; justify-content: space-between; gap: var(--e3); padding: var(--e2) var(--e3); background: var(--surface); border: 2px solid var(--bord); border-radius: var(--rayon); }
