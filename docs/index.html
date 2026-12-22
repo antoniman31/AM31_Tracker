@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data:">
+<meta name="color-scheme" content="light dark">
+<title>AM31 Tracker</title>
+<meta name="theme-color" content="#b98d58">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icone-192.png">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+  <div>
+    <h1 id="titre-page">Mes colis</h1>
+  </div>
+  <div class="outils-tete">
+    <button type="button" class="bouton rond" id="affichage"></button>
+    <button type="button" class="bouton rond" id="ouvrir-recherche" aria-label="Rechercher" aria-expanded="false" data-icone="search"></button>
+  </div>
+  <div id="puces" class="puces" role="group" aria-label="Filtrer par transporteur" hidden></div>
+</header>
+<main>
+  <div id="outils" hidden>
+    <label>Rechercher<input type="search" id="recherche" autocomplete="off"></label>
+    <div class="duo">
+      <label>Catégorie<select id="filtre"><option value="">Toutes</option></select></label>
+      <label>Trier par<select id="tri"><option value="date">Date</option><option value="nom">Nom</option><option value="transporteur">Transporteur</option></select></label>
+    </div>
+  </div>
+  <p id="message" class="message" role="status" aria-live="polite" hidden></p>
+  <div id="sauvegarde" class="bandeau" hidden><span id="sauvegarde-texte"></span><button type="button" class="bouton" id="sauvegarder">Exporter</button></div>
+  <p id="resume" class="sous resume"></p>
+  <div id="liste"></div>
+  <div id="reglages" hidden>
+    <p id="message-reglages" class="message" role="status" hidden></p>
+    <div class="tuiles-reglages">
+      <button type="button" class="tuile-reglage" data-ouvre="rg-apparence" data-icone="palette"><b>Apparence</b><small></small></button>
+      <button type="button" class="tuile-reglage" data-ouvre="rg-liste" data-icone="view_agenda"><b>Liste</b><small></small></button>
+      <button type="button" class="tuile-reglage" data-ouvre="rg-gestes" data-icone="swipe_left"><b>Gestes</b><small></small></button>
+      <button type="button" class="tuile-reglage" data-ouvre="rg-nouveaux" data-icone="add"><b>Nouveaux colis</b><small></small></button>
+      <button type="button" class="tuile-reglage" data-ouvre="rg-automatisme" data-icone="archive"><b>Automatisme</b><small></small></button>
+      <button type="button" class="tuile-reglage" data-ouvre="rg-sauvegarde" data-icone="download"><b>Sauvegarde</b><small></small></button>
+      <button type="button" class="tuile-reglage" data-ouvre="rg-apropos" data-icone="info"><b>À propos</b><small></small></button>
+    </div>
+    <dialog id="rg-apparence" class="feuille rubrique" aria-labelledby="rg-apparence-titre">
+      <div class="tete"><h2 id="rg-apparence-titre">Apparence</h2><button type="button" class="bouton rond croix" data-fermer data-icone="close" aria-label="Fermer"></button></div>
+    <div class="liste-reglages">
+      <label class="reglage" data-icone="contrast"><span>Thème</span><select id="theme"><option value="">Système</option><option value="clair">Clair</option><option value="sombre">Sombre</option></select></label>
+      <label class="reglage" data-icone="format_size"><span>Taille du texte</span><select id="r-taille"><option value="normale">Normale</option><option value="grande">Grande</option><option value="tresgrande">Très grande</option></select></label>
+    </div>
+    </dialog>
+    <dialog id="rg-liste" class="feuille rubrique" aria-labelledby="rg-liste-titre">
+      <div class="tete"><h2 id="rg-liste-titre">Liste</h2><button type="button" class="bouton rond croix" data-fermer data-icone="close" aria-label="Fermer"></button></div>
+    <div class="liste-reglages">
+      <label class="reglage" data-icone="view_agenda"><span>Vue En cours</span><select id="r-affichage"><option value="grandes">Grandes cartes</option><option value="petites">Petites cartes</option><option value="liste">Liste</option><option value="grille">Grille</option></select></label>
+      <label class="reglage" data-icone="view_agenda"><span>Vue Livrés</span><select id="r-affichage-livres"><option value="grandes">Grandes cartes</option><option value="petites">Petites cartes</option><option value="liste">Liste</option><option value="grille">Grille</option></select></label>
+      <label class="reglage" data-icone="sort"><span>Tri</span><select id="r-tri"><option value="date">Date</option><option value="nom">Nom</option><option value="transporteur">Transporteur</option></select></label>
+      <label class="reglage" data-icone="home"><span>Ouverture</span><select id="r-ouverture"><option value="encours">En cours</option><option value="livres">Livrés</option></select></label>
+    </div>
+    </dialog>
+    <dialog id="rg-gestes" class="feuille rubrique" aria-labelledby="rg-gestes-titre">
+      <div class="tete"><h2 id="rg-gestes-titre">Gestes</h2><button type="button" class="bouton rond croix" data-fermer data-icone="close" aria-label="Fermer"></button></div>
+    <div class="liste-reglages">
+      <label class="reglage" data-icone="swipe_left"><span>Glisser à gauche</span><select id="r-gauche"><option value="archiver">Archiver</option><option value="livrer">Marquer livré</option><option value="supprimer">Supprimer</option><option value="rien">Rien</option></select></label>
+      <label class="reglage" data-icone="swipe_right"><span>Glisser à droite</span><select id="r-droite"><option value="livrer">Marquer livré</option><option value="archiver">Archiver</option><option value="supprimer">Supprimer</option><option value="rien">Rien</option></select></label>
+    </div>
+    </dialog>
+    <dialog id="rg-nouveaux" class="feuille rubrique" aria-labelledby="rg-nouveaux-titre">
+      <div class="tete"><h2 id="rg-nouveaux-titre">Nouveaux colis</h2><button type="button" class="bouton rond croix" data-fermer data-icone="close" aria-label="Fermer"></button></div>
+    <div class="liste-reglages">
+      <label class="reglage" data-icone="local_shipping"><span>Transporteur</span><select id="r-transporteur"><option value="">Deviner</option></select></label>
+      <label class="reglage" data-icone="redeem"><span>Catégorie</span><select id="r-categorie"></select></label>
+    </div>
+    </dialog>
+    <dialog id="rg-automatisme" class="feuille rubrique" aria-labelledby="rg-automatisme-titre">
+      <div class="tete"><h2 id="rg-automatisme-titre">Automatisme</h2><button type="button" class="bouton rond croix" data-fermer data-icone="close" aria-label="Fermer"></button></div>
+    <div class="liste-reglages">
+      <label class="reglage" data-icone="archive"><span>Archiver après</span><select id="r-archiverApres"><option value="0">Jamais</option><option value="1">1 jour</option><option value="7">7 jours</option><option value="30">30 jours</option><option value="90">90 jours</option></select></label>
+      <label class="reglage" data-icone="delete"><span>Effacer les archives après</span><select id="r-effacerApres"><option value="0">Jamais</option><option value="90">3 mois</option><option value="365">1 an</option><option value="730">2 ans</option><option value="1825">5 ans</option></select></label>
+    </div>
+    </dialog>
+    <dialog id="rg-sauvegarde" class="feuille rubrique" aria-labelledby="rg-sauvegarde-titre">
+      <div class="tete"><h2 id="rg-sauvegarde-titre">Sauvegarde</h2><button type="button" class="bouton rond croix" data-fermer data-icone="close" aria-label="Fermer"></button></div>
+    <div class="liste-reglages">
+      <label class="reglage" data-icone="event"><span>Rappel de sauvegarde</span><select id="r-rappel"><option value="30">30 jours</option><option value="7">7 jours</option><option value="90">90 jours</option><option value="0">Jamais</option></select></label>
+      <button type="button" class="reglage " id="exporter" data-icone="download"><span>Exporter</span></button>
+      <button type="button" class="reglage " id="importer" data-icone="upload"><span>Importer</span></button>
+      <button type="button" class="reglage danger" id="vider" data-icone="delete"><span>Tout supprimer</span></button>
+    </div>
+    <p class="sous">Sur ce téléphone seulement : exporte.</p>
+    <input type="file" id="fichier" accept="application/json,.json" hidden>
+    </dialog>
+    <dialog id="rg-apropos" class="feuille rubrique" aria-labelledby="rg-apropos-titre">
+      <div class="tete"><h2 id="rg-apropos-titre">À propos</h2><button type="button" class="bouton rond croix" data-fermer data-icone="close" aria-label="Fermer"></button></div>
+  <div class="apropos">
+    <button type="button" class="am31" id="logo" data-couleur="app" aria-label="Logo AM.31. Double appui : alterner la couleur de l'appli et le bleu d'origine.">
+      <span class="am31-logo" aria-hidden="true"><i class="am31-c"></i><i class="am31-r"></i><i class="am31-l"></i></span>
+    </button>
+    <p>Fait par AntoniMan31/Claude Code<br><span id="version"></span></p>
+  </div>
+    <div class="liste-reglages">
+      <button type="button" class="reglage " id="ouvrir-stats" data-icone="bar_chart"><span>Statistiques</span></button>
+    </div>
+    </dialog>
+  </div>
+</main>
+<div id="annulation" class="annulation" role="status" hidden><span id="annulation-texte"></span><button type="button" class="bouton" id="annuler">Annuler</button></div>
+<div id="barre-selection" class="barre-selection" hidden>
+  <span id="selection-texte" role="status"></span>
+  <button type="button" class="bouton" id="sel-tout">Tout</button>
+  <button type="button" class="bouton" id="sel-livres">Livrés</button>
+  <button type="button" class="bouton" id="sel-archiver">Archiver</button>
+  <button type="button" class="bouton danger" id="sel-supprimer">Supprimer</button>
+  <button type="button" class="bouton" id="sel-fin" data-icone="close">Terminer</button>
+</div>
+<button type="button" class="bouton principal flottant" id="ajouter" data-icone="add">Ajouter</button>
+<nav>
+  <button type="button" data-vue="encours" aria-current="page" data-icone="local_shipping">En cours</button>
+  <button type="button" data-vue="livres" data-icone="package_2">Livrés</button>
+  <button type="button" id="ouvrir-reglages" data-vue="reglages" data-icone="settings">Réglages</button>
+</nav>
+
+<dialog id="ajout" class="feuille" aria-labelledby="ajout-titre">
+  <div class="tete"><h2 id="ajout-titre">Ajouter un colis</h2><button type="button" class="bouton rond croix" data-fermer data-icone="close" aria-label="Fermer"></button></div>
+  <label>Numéro, lien ou mail<textarea id="colle" rows="3"></textarea></label>
+  <div class="choix">
+    <button type="button" class="bouton" id="utiliser" data-icone="add">Valider</button>
+    <button type="button" class="bouton" id="presse-papiers" data-icone="content_paste">Coller</button>
+    <button type="button" class="bouton" id="scanner-ajout" data-icone="qr_code_scanner" hidden>Scanner</button>
+    <button type="button" class="bouton" id="manuel" data-icone="edit">Saisir à la main</button>
+    <a class="bouton" href="https://www.amazon.fr/gp/css/order-history" target="_blank" rel="noopener noreferrer" data-icone="open_in_new">Mes commandes Amazon</a>
+  </div>
+  <p id="erreur-ajout" class="message alerte" role="alert" hidden></p>
+</dialog>
+
+<dialog id="detail" class="plein" aria-labelledby="detail-titre"></dialog>
+
+<dialog id="menu" class="feuille" aria-labelledby="menu-titre">
+  <div class="tete"><h2 id="menu-titre"></h2><button type="button" class="bouton rond croix" data-fermer data-icone="close" aria-label="Fermer"></button></div>
+  <div class="choix" id="menu-actions"></div>
+</dialog>
+
+<dialog id="stats" class="feuille" aria-labelledby="stats-titre">
+  <div class="tete"><h2 id="stats-titre">Statistiques</h2><button type="button" class="bouton rond croix" data-fermer data-icone="close" aria-label="Fermer"></button></div>
+  <div id="stats-annees" class="puces" role="group" aria-label="Année"></div>
+  <div id="stats-onglets" class="onglets" role="tablist"></div>
+  <div id="stats-contenu"></div>
+</dialog>
+
+<dialog id="vidage" aria-labelledby="vider-titre">
+  <div class="tete"><h2 id="vider-titre"></h2><button type="button" class="bouton rond croix" data-fermer data-icone="close" aria-label="Fermer"></button></div>
+  <div id="vider-1">
+    <p>Exporte d'abord.</p>
+    <div class="choix">
+      <button type="button" class="bouton principal" id="vider-exporter" data-icone="download">Exporter</button>
+      <button type="button" class="bouton" data-fermer data-icone="close">Annuler</button>
+      <button type="button" class="bouton danger" id="vider-continuer" data-icone="delete">Continuer</button>
+    </div>
+  </div>
+  <div id="vider-2" hidden>
+    <p><strong>Suppression définitive.</strong></p>
+    <div class="choix">
+      <button type="button" class="bouton danger" id="vider-confirmer" data-icone="delete">Supprimer</button>
+      <button type="button" class="bouton principal" data-fermer data-icone="close">Annuler</button>
+    </div>
+  </div>
+</dialog>
+
+<dialog id="choix" class="feuille" aria-labelledby="choix-titre">
+  <div class="tete"><h2 id="choix-titre"></h2><button type="button" class="bouton rond croix" data-fermer data-icone="close" aria-label="Fermer"></button></div>
+  <div class="choix" id="choix-liste"></div>
+</dialog>
+
+<dialog id="categories" class="feuille" aria-labelledby="categories-titre">
+  <div class="tete"><h2 id="categories-titre"></h2><button type="button" class="bouton rond croix" data-fermer data-icone="close" aria-label="Fermer"></button></div>
+  <div id="categories-onglets" class="onglets" role="tablist"></div>
+  <div class="categories" id="categories-choix"></div>
+</dialog>
+
+<dialog id="photo" aria-label="Photo du colis">
+  <div class="tete"><span></span><button type="button" class="bouton rond croix" data-fermer data-icone="close" aria-label="Fermer"></button></div>
+  <img id="photo-grande" class="grande-photo" alt="">
+</dialog>
+
+<dialog id="fiche" class="feuille" aria-labelledby="fiche-titre">
+  <form id="formulaire" novalidate>
+    <div class="tete"><h2 id="fiche-titre">Ajouter un colis</h2><button type="button" class="bouton rond croix" data-fermer data-icone="close" aria-label="Fermer"></button></div>
+    <div class="onglets" role="tablist"><button type="button" role="tab" data-onglet="colis">Colis</button><button type="button" role="tab" data-onglet="livraison">Livraison</button><button type="button" role="tab" data-onglet="note">Note</button><button type="button" role="tab" data-onglet="dates">Dates</button></div>
+    <div data-volet="colis" role="tabpanel" aria-label="Colis">
+    <label>Nom<input name="nom" maxlength="120" autocomplete="off" required></label>
+    <label>Catégorie<select name="categorie"></select></label>
+    <label>Transporteur<select name="transporteur"></select></label>
+    <label>Numéro de suivi<input name="numero" maxlength="60" autocomplete="off" autocapitalize="characters"></label>
+    <label>N° de commande<input name="commande" maxlength="40" autocomplete="off"></label>
+    <button type="button" class="bouton" id="scanner" data-icone="qr_code_scanner" hidden>Scanner le code-barres</button>
+    <div id="camera" hidden><video id="video" playsinline muted></video><button type="button" class="bouton" id="arreter-scan">Arrêter le scan</button></div>
+    </div>
+    <div data-volet="livraison" role="tabpanel" aria-label="Livraison">
+    <label>Statut<select name="statut"></select></label>
+    <label>Livraison prévue<input type="date" name="prevue"></label>
+    <label>Retrait avant le<input type="date" name="retrait"></label>
+    <label>Lien de suivi<input type="url" name="lien" maxlength="500" autocomplete="off" placeholder="https://"></label>
+    </div>
+    <div data-volet="note" role="tabpanel" aria-label="Note">
+    <label>Note<textarea name="note" rows="2" maxlength="500"></textarea></label>
+    <input type="hidden" name="photo">
+    <div class="photo-champ">
+      <img id="apercu" alt="Photo de l'article" hidden>
+      <button type="button" class="bouton" id="choisir-photo" data-icone="photo_camera">Ajouter une photo</button>
+      <button type="button" class="bouton" id="retirer-photo" hidden>Retirer la photo</button>
+      <input type="file" id="fichier-photo" accept="image/*" hidden>
+    </div>
+    </div>
+    <div data-volet="dates" role="tabpanel" aria-label="Dates">
+    <label>Date d'ajout<input type="date" name="date_ajout"></label>
+    <label>Commandé le<input type="date" name="date_1"></label>
+    <label>Expédié le<input type="date" name="date_2"></label>
+    <label>En livraison le<input type="date" name="date_3"></label>
+    <label>Livré le<input type="date" name="date_4"></label>
+    </div>
+    <p id="erreur-fiche" class="message alerte" role="alert" hidden></p>
+    <div class="barre fin">
+      <button type="button" class="bouton" data-fermer>Annuler</button>
+      <button type="submit" class="bouton principal">Enregistrer</button>
+    </div>
+  </form>
+</dialog>
+
+
+<script src="version.js"></script>
+<script src="icones.js"></script>
+<script src="mail/dates.js"></script>
+<script src="mail/parsers/amazon.js"></script>
+<script src="colis.js"></script>
+<script src="stockage.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

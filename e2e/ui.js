@@ -1,0 +1,769 @@
+// Contrôles dans un vrai navigateur (CI « lourde ») : contraste, zones tactiles, logo, hors ligne, zoom 200 %.
+// Hors du dossier test/ pour que « node --test » reste sans dépendance. Lancement : node e2e/ui.js
+'use strict';
+const assert = require('node:assert');
+const fs = require('node:fs'), http = require('node:http'), path = require('node:path');
+const { chromium } = require('playwright');
+
+const RACINE = path.join(__dirname, '..', 'docs');
+const TYPES = { '.js': 'text/javascript', '.css': 'text/css', '.html': 'text/html', '.png': 'image/png', '.webmanifest': 'application/manifest+json' };
+
+// Contenu remplacé à la volée, pour simuler une publication ; le cache HTTP de 10 minutes imite GitHub Pages.
+const remplaces = {};
+const servir = () => new Promise((ok) => {
+  const s = http.createServer((q, r) => {
+    let p = decodeURIComponent(q.url.split('?')[0]);
+    if (p.endsWith('/')) p += 'index.html';
+    try {
+      const d = remplaces[p] || fs.readFileSync(path.join(RACINE, path.normalize(p)));
+      r.setHeader('cache-control', 'max-age=600');
+      r.setHeader('content-type', TYPES[path.extname(p)] || 'application/octet-stream');
+      r.end(d);
+    } catch { r.statusCode = 404; r.end(); }
+  }).listen(0, () => ok(s));
+});
+
+// Contraste de chaque texte visible avec le premier fond opaque derrière lui.
+const textesPeuLisibles = (page) => page.evaluate(() => {
+  const rvb = (c) => c.match(/[\d.]+/g).map(Number);
+  const lum = (c) => rvb(c).slice(0, 3).map((x) => x / 255).map((x) => (x <= 0.03928 ? x / 12.92 : ((x + 0.055) / 1.055) ** 2.4))
+    .reduce((s, x, i) => s + x * [0.2126, 0.7152, 0.0722][i], 0);
+  const fond = (n) => {
+    for (; n; n = n.parentElement) {
+      const c = getComputedStyle(n).backgroundColor;
+      if (rvb(c)[3] !== 0) return c;
+    }
+    return 'rgb(255,255,255)';
+  };
+  const racine = document.querySelector('dialog[open]') || document.body;
+  return [...racine.querySelectorAll('*')]
+    .filter((e) => e.getClientRects().length && e.tagName !== 'OPTION' && [...e.childNodes].some((n) => n.nodeType === 3 && n.textContent.trim()))
+    .map((e) => {
+      const [a, b] = [lum(getComputedStyle(e).color), lum(fond(e))];
+      return [e.textContent.trim().slice(0, 30), Math.round(((Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05)) * 100) / 100];
+    })
+    .filter(([, ratio]) => ratio < 4.5);
+});
+
+const ciblesTropPetites = (page) => page.evaluate(() => {
+  const racine = document.querySelector('dialog[open]') || document.body;
+  return [...racine.querySelectorAll('button, a[href], select, summary, input:not([type=file])')]
+    .filter((e) => e.getClientRects().length)
+    .map((e) => { const r = e.getBoundingClientRect(); return [e.id || e.textContent.trim().slice(0, 20), r.width, r.height]; })
+    .filter(([, l, h]) => l < 48 || h < 48);
+});
+
+// Toute fenêtre a sa croix en haut à droite, encore là après avoir tout fait défiler.
+const croixAbsente = (page) => page.evaluate(() => [...document.querySelectorAll('dialog[open]:not(.plein)')].filter((d) => {
+  d.getAnimations().forEach((a) => a.finish());
+  const avant = d.scrollTop;
+  d.scrollTop = d.scrollHeight;
+  const x = d.querySelector('.croix');
+  let ok = false;
+  if (x) {
+    const r = x.getBoundingClientRect(), f = d.getBoundingClientRect();
+    const dessus = document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2);
+    // Une fiche sous une autre (choix ouvert par-dessus) n'est vérifiée que pour sa position.
+    const couverte = dessus && dessus.closest('dialog') && dessus.closest('dialog') !== d;
+    ok = r.top - f.top < 40 && f.right - r.right < 40 && r.top >= f.top && (couverte || x.contains(dessus));
+  }
+  d.scrollTop = avant;
+  return !ok;
+}).map((d) => d.id));
+
+// Aucun texte collé au bord d'un bouton qui a un fond ou un contour : au moins 6 px de chaque côté.
+const textesColles = (page) => page.evaluate(() => Array.from(document.querySelectorAll('button, a.bouton, summary, .retrait')).flatMap((b) => {
+  const r = b.getBoundingClientRect(), s = getComputedStyle(b);
+  if (!r.width || !b.checkVisibility() || (parseFloat(s.borderLeftWidth) === 0 && s.backgroundColor === 'rgba(0, 0, 0, 0)')) return [];
+  const marche = document.createTreeWalker(b, NodeFilter.SHOW_TEXT), trop = [];
+  for (let n = marche.nextNode(); n; n = marche.nextNode()) {
+    if (!n.textContent.trim() || n.parentElement.closest('.statut, [hidden]')) continue;
+    const plage = document.createRange();
+    plage.selectNodeContents(n);
+    for (const t of plage.getClientRects()) if (t.left - r.left < 6 || r.right - t.right < 6) trop.push(n.textContent.trim().slice(0, 30));
+  }
+  return trop;
+}));
+
+async function controler(page, ou) {
+  // Deux passes : telle quelle, puis sur un écran étroit avec le plus grand texte, là où les libellés débordent.
+  const colles = await textesColles(page), taille = page.viewportSize();
+  const avant = await page.evaluate(() => { const r = document.documentElement, t = r.dataset.taille || ''; r.dataset.taille = 'tresgrande'; return t; });
+  await page.setViewportSize({ width: 360, height: taille.height });
+  colles.push(...await textesColles(page));
+  await page.setViewportSize(taille);
+  await page.evaluate((t) => { const r = document.documentElement; if (t) r.dataset.taille = t; else delete r.dataset.taille; }, avant);
+  if (colles.length) { console.log('collé', ou, JSON.stringify([...new Set(colles)])); process.exitCode = 1; }
+  assert.strictEqual(await page.locator('select:visible').count(), 0, `liste déroulante visible (${ou})`);
+  // Toutes les feuilles du bas : entièrement en carton, sans ruban, onglets en bas et aucun vide sous le contenu.
+  const fautes = await page.evaluate(() => [...document.querySelectorAll('dialog.feuille[open]')].flatMap((d) => {
+    d.getAnimations().forEach((a) => a.finish());
+    const f = d.getBoundingClientRect(), c = d.querySelector('.caisse'), out = [];
+    if (getComputedStyle(d).backgroundColor !== 'rgb(185, 141, 88)' || !c || getComputedStyle(c, '::before').content !== 'none') out.push(`${d.id} : pas en carton`);
+    if (c && f.bottom - c.getBoundingClientRect().bottom > 32 && d.scrollHeight <= d.clientHeight) out.push(`${d.id} : vide sous le contenu`);
+    const o = [...d.querySelectorAll('.onglets')].find((x) => x.checkVisibility());
+    if (o && f.bottom - o.getBoundingClientRect().bottom > 40) out.push(`${d.id} : onglets pas en bas`);
+    return out;
+  }));
+  assert.deepStrictEqual(fautes, [], ou);
+  // Aucun bouton noir : tout bouton visible est clair, ou brun cuir quand il est choisi.
+  assert.deepStrictEqual(await page.evaluate(() => [...document.querySelectorAll('button, a.bouton')].filter((b) => {
+    const [r, g, bl, a = 1] = (getComputedStyle(b).backgroundColor.match(/[\d.]+/g) || []).map(Number);
+    return b.checkVisibility() && a > 0 && r < 60 && g < 60 && bl < 60;
+  }).map((b) => b.textContent || b.id)), [], `bouton noir (${ou})`);
+  // Aucun libellé d'onglet coupé sur deux lignes.
+  assert.deepStrictEqual(await page.evaluate(() => [...document.querySelectorAll('dialog[open] .onglets button')].filter((b) => {
+    const r = document.createRange(); r.selectNodeContents(b);
+    return b.checkVisibility() && new Set([...r.getClientRects()].filter((x) => x.width > 1).map((x) => Math.round(x.top))).size > 1;
+  }).map((b) => b.textContent)), [], `onglet coupé (${ou})`);
+  assert.deepStrictEqual(await croixAbsente(page), [], `croix de fermeture absente ou partie avec le défilement (${ou})`);
+  assert.deepStrictEqual(await textesPeuLisibles(page), [], `contraste insuffisant (${ou})`);
+  assert.deepStrictEqual(await ciblesTropPetites(page), [], `cible sous 48 px (${ou})`);
+}
+
+// Réglages en accordéon : on ouvre le groupe qui contient l'élément visé.
+async function fermerRubrique(page) {
+  if (await page.locator('dialog.rubrique[open]').count()) await page.click('dialog.rubrique[open] > .tete .croix');
+}
+// Ouvre la fiche de la rubrique qui contient la cible.
+async function groupe(page, cible) {
+  const d = page.locator('dialog.rubrique', { has: page.locator(cible) });
+  if (await d.evaluate((e) => e.open)) return;
+  await fermerRubrique(page);
+  await page.click(`[data-ouvre="${await d.getAttribute('id')}"]`);
+}
+const groupesOuverts = (page) => page.locator('dialog.rubrique[open] h2').allTextContents();
+async function aller(page, vue) {
+  await fermerRubrique(page);
+  await page.click(`nav [data-vue=${vue}]`);
+}
+
+// Plus de liste déroulante : le choix se fait dans une fiche qui monte du bas.
+async function choisir(page, liste, valeur) {
+  await page.click(`${liste} ~ .liste-choix`);
+  if (await page.locator('#categories[open]').count()) await categorie(page, valeur);
+  else {
+    await page.waitForFunction(() => Math.abs(document.querySelector('#choix').getBoundingClientRect().bottom - innerHeight) < 1);
+    await controler(page, `fiche de choix ${liste}`);
+    await page.click(`#choix [data-valeur="${valeur}"]`);
+  }
+  // La liste du détail est redessinée après le choix.
+  assert.strictEqual(await page.inputValue(liste), String(valeur));
+}
+
+async function categorie(page, cle) {
+  for (const nom of ['Mode', 'Maison', 'Tech', 'Loisirs', 'Boutiques', 'Divers']) {
+    await page.click(`#categories-onglets >> text=${nom}`);
+    if (await page.locator(`#categories [data-categorie=${cle}]`).count()) break;
+  }
+  await page.click(`#categories [data-categorie=${cle}]`);
+}
+
+async function onglet(page, nom) {
+  const volet = await page.locator(`#formulaire [name=${nom}]`).evaluate((e) => e.closest('[data-volet]').dataset.volet);
+  await page.click(`#fiche [data-onglet=${volet}]`);
+}
+
+async function ajouter(page, champs) {
+  await page.click('#ajouter');
+  // Panneau du bas : collé au bord inférieur, comme la modification.
+  await page.waitForFunction(() => Math.abs(document.querySelector('#ajout').getBoundingClientRect().bottom - innerHeight) < 1);
+  await page.click('#manuel');
+  assert.strictEqual(await page.inputValue('#formulaire [name=categorie]'), 'autre', 'catégorie par défaut');
+  for (const [nom, valeur] of Object.entries(champs)) {
+    await onglet(page, nom);
+    const champ = page.locator(`#formulaire [name=${nom}]`);
+    if (await champ.evaluate((x) => x.tagName === 'SELECT')) await choisir(page, `#formulaire [name=${nom}]`, valeur); else await champ.fill(valeur);
+  }
+  await page.click('#formulaire [type=submit]');
+}
+
+async function parcours(navigateur, url, theme) {
+  const contexte = await navigateur.newContext({ viewport: { width: 390, height: 844 }, colorScheme: theme });
+  const page = await contexte.newPage();
+  const erreurs = [], dehors = [];
+  page.on('pageerror', (e) => erreurs.push(e.message));
+  page.on('console', (m) => m.type() === 'error' && erreurs.push(m.text()));
+  page.on('request', (r) => { if (!r.url().startsWith(url) && !/^(blob|data):/.test(r.url())) dehors.push(r.url()); });
+  await page.goto(url);
+  await controler(page, `${theme}, liste vide`);
+  // Icônes de l'appli : carton kraft, ruban orange en haut (coins arrondis transparents, sauf « maskable »).
+  const points = (f) => page.evaluate(async (src) => {
+    const i = new Image(); i.src = src; await i.decode();
+    const c = document.createElement('canvas'); c.width = c.height = 512; const x = c.getContext('2d'); x.drawImage(i, 0, 0, 512, 512);
+    return [[256, 30], [256, 470], [2, 2]].map(([a, b]) => { const [r, g, bl, al] = x.getImageData(a, b, 1, 1).data; return al < 200 ? 'vide' : `${r},${g},${bl}`; });
+  }, f);
+  assert.deepStrictEqual(await points('icone-512.png'), ['242,154,31', '185,141,88', 'vide']);
+  assert.deepStrictEqual(await points('icone-192.png'), ['242,154,31', '185,141,88', 'vide']);
+  assert.deepStrictEqual(await points('icone-maskable-512.png'), ['242,154,31', '185,141,88', '242,154,31']);
+
+  await page.click('#ajouter');
+  await controler(page, `${theme}, ajout`);
+  await page.click('#manuel');
+  await controler(page, `${theme}, formulaire`);
+  await page.click('#formulaire [type=submit]');
+  assert.match(await page.textContent('#erreur-fiche'), /nom/i);
+  await page.click('#fiche [data-fermer]');
+
+  // Toucher en dehors ferme la feuille ; une saisie en cours demande d'abord confirmation.
+  const ouverte = (id) => page.evaluate((i) => document.querySelector(i).open, id);
+  await page.click('#ajouter');
+  await page.mouse.click(195, 5);
+  assert.strictEqual(await ouverte('#ajout'), false, 'toucher dehors ferme');
+  await page.click('#ajouter');
+  await page.click('#manuel');
+  await page.mouse.click(195, 5);
+  assert.strictEqual(await ouverte('#fiche'), false, 'rien de saisi : fermeture directe');
+  await page.click('#ajouter');
+  await page.click('#manuel');
+  await page.fill('#formulaire [name=nom]', 'Brouillon');
+  const questions = [];
+  const repondre = async (d) => { questions.push(d.message()); await (questions.length > 2 ? d.accept() : d.dismiss()); };
+  page.on('dialog', repondre);
+  await page.mouse.click(195, 5);
+  await page.click('#fiche .croix');
+  assert.strictEqual(await ouverte('#fiche'), true, 'refus : la saisie reste');
+  await page.click('#fiche .croix');
+  assert.strictEqual(await ouverte('#fiche'), false);
+  assert.deepStrictEqual(questions, Array(3).fill('Abandonner les changements ?'));
+  page.off('dialog', repondre);
+
+  // Un colis par transporteur : chaque couleur doit rester lisible.
+  const transporteurs = ['autre', 'amazon', 'colissimo', 'chronopost', 'mondialrelay', 'dpd', 'ups', 'fedex', 'dhl', 'gls'];
+  for (const t of transporteurs) await ajouter(page, { nom: `<img src=x> ${t}`, transporteur: t, numero: 'A1', retrait: '2030-01-05', prevue: '2030-01-02' });
+  assert.strictEqual(await page.locator('.carte').count(), 10);
+  assert.strictEqual(await page.locator('#liste .titre img').count(), 0, 'le texte saisi ne doit pas devenir du HTML');
+  await controler(page, `${theme}, liste`);
+  const fonds = await page.evaluate(() => ['header', 'nav'].map((s) => getComputedStyle(document.querySelector(s)).backgroundColor));
+  assert.deepStrictEqual(fonds, ['rgb(185, 141, 88)', 'rgb(185, 141, 88)'], 'en-tête et barre en carton');
+  assert.strictEqual(await page.locator('header #puces button').count() > 1, true, 'filtres dans l\'en-tête');
+  // La fiche d'un colis : carton en haut, étiquette détachable dessous, aucun mot coupé sur un bouton.
+  await page.locator('.ouvrir').first().click();
+  for (const nom of ['suivi', 'infos', 'notes']) {
+    await page.click(`#onglet-${nom}`);
+    const fiche = await page.evaluate(() => ['#detail', '#detail .contenu'].map((s) => getComputedStyle(document.querySelector(s)).backgroundColor).concat(getComputedStyle(document.querySelector('#detail .contenu')).borderTopStyle));
+    // En sombre, l'étiquette prend la couleur du fond de la page ; les boutons restent crème.
+    const label = theme === 'dark' ? 'rgb(21, 15, 8)' : 'rgb(247, 236, 216)';
+    assert.deepStrictEqual(fiche, ['rgb(185, 141, 88)', label, 'dashed'], nom);
+    assert.deepStrictEqual(await page.locator('#detail .contenu .bouton:not(.principal)').evaluateAll((l) => [...new Set(l.map((b) => getComputedStyle(b).backgroundColor))].filter((c) => c !== 'rgb(247, 236, 216)')), [], `boutons crème (${nom})`);
+    await controler(page, `${theme}, étiquette ${nom}`);
+    assert.deepStrictEqual(await page.locator('#detail .contenu .bouton').evaluateAll((l) => l.filter((b) => {
+      const t = [...b.childNodes].find((n) => n.nodeType === 3);
+      if (!t) return false;
+      return [...t.textContent.matchAll(/\S+/g)].some((m) => {
+        const r = document.createRange(); r.setStart(t, m.index); r.setEnd(t, m.index + m[0].length);
+        return new Set([...r.getClientRects()].filter((x) => x.width > 1).map((x) => Math.round(x.top))).size > 1;
+      });
+    }).map((b) => b.textContent)), [], `mot coupé (${nom})`);
+  }
+  await page.click('#onglet-suivi');
+  await page.click('#detail [aria-label=Retour]');
+
+  // Feuille ouverte : la liste derrière ne défile pas.
+  await page.evaluate(() => scrollTo(0, 0));
+  await page.click('#ajouter');
+  await page.mouse.move(195, 60);
+  await page.mouse.wheel(0, 600);
+  await page.waitForTimeout(400);
+  assert.strictEqual(await page.evaluate(() => scrollY), 0, 'la page a défilé derrière la feuille');
+  await page.click('#ajout .croix');
+  await page.mouse.wheel(0, 600);
+  await page.waitForFunction(() => scrollY > 0, null, { timeout: 2000 });
+  await page.evaluate(() => scrollTo(0, 0));
+
+  // Photo : réduite sur place et affichée sans requête extérieure.
+  await page.locator('.plus').first().click();
+  await controler(page, `${theme}, menu`);
+  // Le menu « ⋮ » monte du bas, comme les catégories.
+  await page.waitForFunction(() => Math.abs(document.querySelector('#menu').getBoundingClientRect().bottom - innerHeight) < 1);
+  await page.click('#menu-actions >> text=Modifier');
+  await page.click('#fiche [data-onglet=note]');
+  await page.setInputFiles('#fichier-photo', path.join(RACINE, 'icone-512.png'));
+  await page.locator('#apercu').waitFor();
+  await page.click('#formulaire [type=submit]');
+  assert.strictEqual(await page.locator('.tuile img').count(), 1);
+
+  // Les quatre affichages : même contenu, contraste et cibles vérifiés dans chacun ; le choix est gardé.
+  for (const nom of ['petites cartes', 'liste', 'grille', 'grandes cartes']) {
+    await page.click('#affichage');
+    assert.match(await page.getAttribute('#affichage', 'aria-label'), new RegExp(nom));
+    assert.strictEqual(await page.locator('.carte').count(), 10);
+    await controler(page, `${theme}, ${nom}`);
+    assert.strictEqual(await page.evaluate(() => document.documentElement.scrollWidth > innerWidth), false, `défilement horizontal (${nom})`);
+  }
+  await page.click('#affichage');
+  await page.reload();
+  assert.strictEqual(await page.getAttribute('.grille', 'data-affichage'), 'petites');
+  for (let i = 0; i < 3; i++) await page.click('#affichage');
+
+  // Chaque onglet garde sa vue : changer celle des Livrés ne touche pas à celle d'En cours.
+  await aller(page, 'livres');
+  await page.click('#affichage');
+  assert.match(await page.getAttribute('#affichage', 'aria-label'), /petites cartes/);
+  await aller(page, 'encours');
+  assert.match(await page.getAttribute('#affichage', 'aria-label'), /grandes cartes/);
+  await page.reload();
+  assert.deepStrictEqual(await page.evaluate(() => [document.querySelector('#r-affichage').value, document.querySelector('#r-affichage-livres').value]), ['grandes', 'petites']);
+  await aller(page, 'livres');
+  for (let i = 0; i < 3; i++) await page.click('#affichage');
+  await aller(page, 'encours');
+
+  // Des cartes en carton, avec un ruban à la couleur du transporteur.
+  const rubans = await page.locator('.carte').evaluateAll((l) => l.map((c) => getComputedStyle(c, '::before').backgroundImage));
+  assert.ok(rubans.every((r) => r.startsWith('linear-gradient')), 'ruban absent');
+  assert.strictEqual(new Set(rubans).size, 10, 'un ruban par transporteur');
+
+  // Un nom trop long s'arrête à deux lignes avec « … », dans les quatre affichages.
+  await ajouter(page, { nom: 'Un nom de produit vraiment interminable '.repeat(3) });
+  for (let i = 0; i < 4; i++) {
+    await page.click('#affichage');
+    const [lignes, coupe] = await page.locator('.carte .titre', { hasText: 'interminable' }).evaluate((t) =>
+      [Math.round(t.clientHeight / parseFloat(getComputedStyle(t).lineHeight)), t.scrollHeight > t.clientHeight]);
+    assert.deepStrictEqual([lignes, coupe], [2, true], 'nom long non coupé à deux lignes');
+  }
+  // Pareil dans Livrés.
+  await page.locator('.carte', { hasText: 'interminable' }).locator('.plus').click();
+  await page.click('#menu-actions >> text=Archiver');
+  await aller(page, 'livres');
+  const titre = page.locator('.carte .titre', { hasText: 'interminable' });
+  assert.strictEqual(await titre.evaluate((t) => Math.round(t.clientHeight / parseFloat(getComputedStyle(t).lineHeight))), 2, 'Livrés : deux lignes');
+  await page.locator('.carte', { hasText: 'interminable' }).locator('.plus').click();
+  await page.click('#menu-actions >> text=Désarchiver');
+  await aller(page, 'encours');
+  await page.locator('.carte', { hasText: 'interminable' }).locator('.plus').click();
+  await page.click('#menu-actions >> text=Supprimer');
+
+  // Toucher l'icône : choix de la catégorie, sans ouvrir la fiche ; dans les quatre affichages et dans la fiche.
+  // Une carte sans photo, retrouvée par son nom : la modifier la fait remonter dans la liste.
+  const tuileUps = page.locator('.carte', { hasText: ' ups' }).locator('button.tuile');
+  for (const nom of ['petites', 'liste', 'grille', 'grandes']) {
+    await page.click('#affichage');
+    await tuileUps.click();
+    await controler(page, `${theme}, catégories ${nom}`);
+    for (const g of ['Fréquentes', 'Maison', 'Loisirs']) {
+      await page.click(`#categories-onglets >> text=${g}`);
+      await controler(page, `${theme}, catégories ${nom}, ${g}`);
+    }
+    await categorie(page, nom === 'grandes' ? 'sport' : 'jouets');
+    assert.strictEqual(await page.locator('#categories[open], #detail[open]').count(), 0);
+    assert.strictEqual(await tuileUps.getAttribute('data-categorie'), nom === 'grandes' ? 'sport' : 'jouets');
+  }
+  // Avec une photo, le même geste l'agrandit.
+  await page.locator('.carte button.tuile:has(img)').click();
+  await controler(page, `${theme}, photo`);
+  assert.strictEqual(await page.locator('#photo[open] img').count(), 1);
+  await page.click('#photo [data-fermer]');
+
+  await page.locator('.carte .ouvrir').last().click();
+  await page.click('#detail button.tuile');
+  await categorie(page, 'chaussures');
+  assert.strictEqual(await page.getAttribute('#detail button.tuile', 'data-categorie'), 'chaussures');
+  await page.click('#detail [aria-label=Retour]');
+
+  // Menu « Modifier » : les dates se corrigent dans l'onglet « Dates ».
+  await page.locator('.ouvrir').first().click();
+  await page.click('#detail [aria-label=Actions]');
+  await page.click('#menu-actions >> text=Modifier');
+  await page.click('#fiche [data-onglet=dates]');
+  await controler(page, `${theme}, onglet dates`);
+  await page.fill('#formulaire [name=date_ajout]', '2025-03-04');
+  await page.fill('#formulaire [name=date_4]', '2025-03-05');
+  await page.click('#formulaire [type=submit]');
+  assert.match(await page.textContent('#erreur-fiche'), /pas encore atteinte/);
+  await page.fill('#formulaire [name=date_4]', '');
+  await page.fill('#formulaire [name=date_1]', '2025-03-06');
+  await page.click('#formulaire [type=submit]');
+  assert.match(await page.textContent('.etapes'), /6 mars/);
+  await page.click('#detail [aria-label=Retour]');
+
+  await page.locator('.ouvrir').first().click();
+  await controler(page, `${theme}, détail`);
+  await choisir(page, '#detail-statut', 'expedie');
+  assert.strictEqual(await page.locator('.etapes li.fait').count(), 2);
+  for (const nom of ['infos', 'notes']) {
+    await page.click(`#onglet-${nom}`);
+    await controler(page, `${theme}, onglet ${nom}`);
+  }
+  await page.keyboard.press('ArrowRight');
+  assert.strictEqual(await page.getAttribute('#onglet-suivi', 'aria-selected'), 'true');
+  assert.ok(await page.locator('#detail .onglets').evaluate((o) => innerHeight - o.getBoundingClientRect().bottom < 2), 'onglets de la fiche en bas');
+  await page.click('#detail [aria-label=Actions]');
+  const [agenda] = await Promise.all([page.waitForEvent('download'), page.click('#menu-actions >> text=agenda')]);
+  assert.match(fs.readFileSync(await agenda.path(), 'utf8'), /DTSTART;VALUE=DATE:20300102/);
+  await page.click('#menu-actions >> text=Archiver');
+  assert.strictEqual(await page.locator('.carte').count(), 9);
+  await aller(page, 'livres');
+  assert.strictEqual(await page.locator('.carte').count(), 1);
+  await controler(page, `${theme}, livrés`);
+  await aller(page, 'encours');
+
+  // Suppression réversible.
+  await page.locator('.plus').first().click();
+  await page.click('#menu-actions >> text=Supprimer');
+  assert.strictEqual(await page.locator('.carte').count(), 8);
+  await controler(page, `${theme}, annulation`);
+  await page.click('#annuler');
+  assert.strictEqual(await page.locator('.carte').count(), 9);
+
+  // Barre des cartes : quatre segments nommés, l'étape en cours repérée, aucun nom coupé.
+  assert.deepStrictEqual(await page.locator('.route').first().locator('span > span').allTextContents().then((t) => [t.length, t[0], t[3]]), [4, 'Cmdé', 'Livré']);
+  assert.strictEqual(await page.locator('.route > span').first().evaluate((e) => getComputedStyle(e).textAlign), 'center');
+  assert.strictEqual(await page.locator('.route').first().locator('.ici').count(), 1);
+  assert.strictEqual(await page.locator('.route > span > span').evaluateAll((e) => e.filter((x) => x.scrollWidth > x.clientWidth).length), 0, 'nom d\'étape coupé');
+
+  // De l'air autour de la barre, dans les trois affichages qui la montrent.
+  for (const nom of ['grandes', 'petites']) {
+    const air = await page.locator('.carte').first().evaluate((c) => {
+      const r = c.querySelector('.route'), i = r.querySelector('i'), avant = Array.from(c.querySelectorAll('.haut, .quand')).map((e) => e.getBoundingClientRect().bottom);
+      return [i.getBoundingClientRect().top - Math.max(...avant), r.querySelector(':scope > span > span').getBoundingClientRect().top - i.getBoundingClientRect().bottom];
+    });
+    assert.ok(air[0] >= 12 && air[1] >= 8, `barre collée (${nom}) : ${air}`);
+    // Le statut ne s'écrit qu'une fois : sous les segments, pas à côté du transporteur.
+    assert.strictEqual(await page.locator('.carte .statut').first().evaluate((e) => e.getBoundingClientRect().width <= 1), true, `statut en double (${nom})`);
+    for (let k = 0; k < (nom === 'grandes' ? 1 : 3); k++) await page.click('#affichage');
+  }
+
+  // Quatre colonnes de catégories, trois avec le plus grand texte, et aucun mot coupé hors césure prévue.
+  await page.locator('.carte .tuile').first().click();
+  for (const [taille, attendu] of [['', 4], ['tresgrande', 3]]) {
+    await page.evaluate((t) => { document.documentElement.dataset.taille = t; }, taille);
+    for (const nom of ['Mode', 'Maison', 'Tech', 'Loisirs', 'Boutiques', 'Divers']) {
+      await page.locator('#categories-onglets button', { hasText: nom }).click();
+      // Lettres élargies d'un demi-pixel : la marge pour une police de téléphone plus large que celle d'ici.
+      await page.locator('#categories-choix').evaluate((e) => e.querySelectorAll('button').forEach((b) => { b.style.letterSpacing = '0.5px'; }));
+      const r = await page.evaluate(() => {
+        const coupes = [];
+        for (const b of document.querySelectorAll('#categories-choix button')) {
+          const marche = document.createTreeWalker(b, NodeFilter.SHOW_TEXT);
+          for (let n = marche.nextNode(); n; n = marche.nextNode()) {
+            // Un mot est coupé si sa dernière lettre est plus bas que la première. Lettre par lettre : la plage d'un mot entier
+            // ramasse aussi le tiret de césure ou l'espace restés sur la ligne du dessus.
+            const haut = (i) => { const p = document.createRange(); p.setStart(n, i); p.setEnd(n, i + 1); return Math.round(Array.from(p.getClientRects()).pop().top); };
+            for (const m of n.textContent.matchAll(/[^ \u00ad-]+/g)) if (haut(m.index) !== haut(m.index + m[0].length - 1)) coupes.push(m[0]);
+          }
+        }
+        return { coupes, colonnes: getComputedStyle(document.querySelector('#categories-choix')).gridTemplateColumns.split(' ').length, titres: document.querySelectorAll('#categories-choix h3').length };
+      });
+      assert.deepStrictEqual(r, { coupes: [], colonnes: attendu, titres: ['Maison', 'Tech', 'Loisirs'].includes(nom) ? 3 : 0 }, `${nom} ${taille}`);
+    }
+  }
+  await page.evaluate(() => { document.documentElement.dataset.taille = ''; });
+  await page.click('#categories [data-fermer]');
+
+  // Pas de date du jour au-dessus du titre : le téléphone l'affiche déjà.
+  assert.strictEqual(await page.locator('header p').count(), 0);
+
+  // Textes courts : le compte sans redire le nom de l'onglet, et pas de phrase d'explication.
+  assert.match(await page.textContent('#resume'), /^\d+ colis$/);
+
+  await page.click('#ouvrir-recherche');
+  await page.fill('#recherche', 'chronopost');
+  assert.strictEqual(await page.locator('.carte').count(), 1);
+  await controler(page, `${theme}, recherche`);
+  await page.click('#ouvrir-recherche');
+
+  // Filtre par transporteur, sélection multiple, glissement, statistiques. Plus rien sur les achats.
+  await page.locator('.plus').first().click();
+  await page.click('#menu-actions >> text=Modifier');
+  assert.deepStrictEqual(await page.locator('#fiche [data-onglet]').allTextContents(), ['Colis', 'Livraison', 'Note', 'Dates']);
+  assert.strictEqual(await page.locator('[name=prix], [name=retour], [name=garantie], [name=rembourse], #r-retour').count(), 0);
+  await page.click('#fiche .croix');
+  await page.click('#puces >> text=UPS');
+  assert.strictEqual(await page.locator('.carte').count(), 1);
+  await controler(page, `${theme}, filtre`);
+  await page.click('#puces >> text=Tous');
+  const debut = await page.locator('.carte').count();
+
+  await page.locator('.plus').first().click();
+  await page.click('#menu-actions >> text=Sélectionner');
+  await page.locator('.ouvrir').nth(1).click();
+  assert.match(await page.textContent('#selection-texte'), /^2 /);
+  await controler(page, `${theme}, sélection`);
+  await page.click('#sel-archiver');
+  assert.strictEqual(await page.locator('.carte').count(), debut - 2);
+  await page.click('#annuler');
+  assert.strictEqual(await page.locator('.carte').count(), debut);
+
+  const boite = await page.locator('.carte').first().boundingBox();
+  await page.mouse.move(boite.x + 200, boite.y + 40);
+  await page.mouse.down();
+  // Pendant le geste, ce qui va se passer est écrit derrière la carte.
+  await page.mouse.move(boite.x + 250, boite.y + 41, { steps: 4 });
+  assert.strictEqual(await page.textContent('.fond-glisse'), 'Marquer livré');
+  await controler(page, `${theme}, glissement à droite`);
+  await page.mouse.move(boite.x + 140, boite.y + 41, { steps: 4 });
+  assert.strictEqual(await page.textContent('.fond-glisse'), 'Archiver');
+  await page.mouse.move(boite.x + 60, boite.y + 42, { steps: 8 });
+  assert.strictEqual(await page.textContent('.fond-glisse'), 'Relâche : archiver');
+  await page.mouse.up();
+  assert.strictEqual(await page.locator('.fond-glisse').count(), 0);
+  await page.waitForFunction((n) => document.querySelectorAll('.carte').length === n, debut - 1);
+  assert.strictEqual(await page.locator('#detail[open]').count(), 0, 'glisser ne doit pas ouvrir le détail');
+  await page.click('#annuler');
+
+  await page.click('#ouvrir-reglages');
+  await groupe(page, '#ouvrir-stats');
+  await page.click('#ouvrir-stats');
+  await controler(page, `${theme}, statistiques`);
+  await page.waitForFunction(() => Math.abs(document.querySelector('#stats').getBoundingClientRect().bottom - innerHeight) < 1);
+  assert.match(await page.textContent('#stats-contenu'), /par mois actif/);
+  for (const nom of ['Temps', 'Transport']) {
+    await page.click(`#stats-onglets >> text=${nom}`);
+    await controler(page, `${theme}, statistiques ${nom}`);
+  }
+  assert.match(await page.textContent('#stats-contenu'), /Part de chaque transporteur/);
+  await page.locator('#stats-annees button').nth(1).click();
+  assert.strictEqual(await page.locator('#stats-annees button[aria-pressed=true]').textContent(), String(new Date().getFullYear()));
+  await controler(page, `${theme}, statistiques d'une année`);
+  await page.locator('#stats-annees button').first().click();
+  await page.click('#stats-onglets >> text=Catégories');
+  assert.match(await page.textContent('#stats-contenu'), /Par grand groupe/);
+  await page.click('#stats-contenu button.rang >> nth=0');
+  assert.match(await page.textContent('#stats-contenu'), /année par année/);
+  await controler(page, 'statistiques des catégories');
+  await page.click('#stats [data-fermer]');
+  await aller(page, 'encours');
+
+  // Tout supprimer : deux confirmations, et « Annuler » ne touche à rien.
+  const combien = await page.locator('.carte').count();
+  await page.click('#ouvrir-reglages');
+  await groupe(page, '#vider');
+  await page.click('#vider');
+  await controler(page, `${theme}, vidage 1`);
+  await page.click('#vider-1 [data-fermer]');
+  await groupe(page, '#vider');
+  await page.click('#vider');
+  await page.click('#vider-continuer');
+  await controler(page, `${theme}, vidage 2`);
+  await page.click('#vider-2 [data-fermer]');
+  await aller(page, 'encours');
+  assert.strictEqual(await page.locator('.carte').count(), combien);
+  await page.click('#ouvrir-reglages');
+  await groupe(page, '#exporter');
+  const [copie] = await Promise.all([page.waitForEvent('download'), page.click('#exporter')]);
+  await groupe(page, '#vider');
+  await page.click('#vider');
+  await page.click('#vider-continuer');
+  await page.click('#vider-confirmer');
+  await page.waitForFunction(() => /supprimés/.test(document.querySelector('#message-reglages').textContent));
+  await aller(page, 'encours');
+  assert.strictEqual(await page.locator('.carte').count(), 0);
+  await page.click('#ouvrir-reglages');
+  await page.setInputFiles('#fichier', await copie.path());
+  await page.waitForFunction(() => /Import terminé/.test(document.querySelector('#message-reglages').textContent));
+  await aller(page, 'encours');
+
+  // Rappel de sauvegarde : dernier export vieux de 40 jours.
+  await page.evaluate(() => localStorage.setItem('am31.export', String(Date.now() - 40 * 86400000)));
+  await page.reload();
+  await controler(page, `${theme}, rappel de sauvegarde`);
+  await Promise.all([page.waitForEvent('download'), page.click('#sauvegarder')]);
+  assert.strictEqual(await page.isVisible('#sauvegarde'), false);
+
+  await page.goto(`${url}?ajouter=1`);
+  assert.strictEqual(await page.locator('#ajout[open]').count(), 1);
+  await page.click('#ajout [data-fermer]');
+
+  // Mail Amazon collé : enregistré sans formulaire, puis mis à jour sans doublon.
+  const mail = (n) => fs.readFileSync(path.join(__dirname, '..', 'test', 'fixtures', 'amazon', 'reel', `${n}.txt`), 'utf8')
+    .split('\n').filter((l) => !/^(De|Objet|Jour \(Paris\))\s*:/.test(l)).join('\n');
+  const avant = await page.locator('.carte').count();
+  for (const n of ['reel_commande', 'reel_expedie']) {
+    await page.click('#ajouter');
+    await page.fill('#colle', mail(n));
+    await page.click('#utiliser');
+    await controler(page, `${theme}, mail ${n}`);
+    await page.click('#detail [aria-label=Retour]');
+  }
+  assert.strictEqual(await page.locator('.carte').count(), avant + 1);
+  assert.match(await page.textContent('#message'), /Mis à jour/);
+
+  // Texte collé, puis texte « partagé » par une autre appli.
+  await page.click('#ajouter');
+  await page.fill('#colle', 'Commande 123-4567890-1234567');
+  await page.click('#utiliser');
+  assert.strictEqual(await page.inputValue('#formulaire [name=transporteur]'), 'amazon');
+  assert.strictEqual(await page.inputValue('#formulaire [name=commande]'), '123-4567890-1234567');
+  await page.click('#fiche [data-fermer]');
+  await page.goto(`${url}?titre=Casque&texte=XN000000000JB`);
+  assert.strictEqual(await page.inputValue('#formulaire [name=nom]'), 'Casque');
+  assert.strictEqual(await page.inputValue('#formulaire [name=numero]'), 'XN000000000JB');
+  await page.click('#fiche [data-fermer]');
+
+  await page.click('#ouvrir-reglages');
+  await controler(page, `${theme}, réglages`);
+  assert.match(await page.textContent('#reglages'), /Fait par AntoniMan31\/Claude Code/);
+  assert.match(await page.textContent('#version'), /^Version [0-9a-f]{7} · \d{2}\/\d{2}\/\d{4}/, 'version absente');
+  // Focus visible au clavier.
+  await page.keyboard.press('Shift+Tab'); // le bouton cliqué est le dernier de la page
+  assert.deepStrictEqual(await page.evaluate(() => { const s = getComputedStyle(document.activeElement); return [s.outlineStyle, parseFloat(s.outlineWidth) >= 2]; }), ['solid', true], 'focus invisible');
+  await page.evaluate(() => document.activeElement.blur());
+  // Un vrai onglet : pas de fenêtre, le bouton reste marqué, le bouton d'ajout disparaît.
+  assert.strictEqual(await page.locator('dialog[open]').count(), 0);
+  assert.strictEqual(await page.getAttribute('#ouvrir-reglages', 'aria-current'), 'page');
+  assert.strictEqual(await page.isVisible('#ajouter'), false);
+  // Sept tuiles en carton, sans ruban ; chacune ouvre sa fiche par le bas et dit la valeur en cours.
+  await page.reload();
+  await page.click('#ouvrir-reglages');
+  assert.deepStrictEqual(await page.locator('#reglages .tuile-reglage b').allTextContents(), ['Apparence', 'Liste', 'Gestes', 'Nouveaux colis', 'Automatisme', 'Sauvegarde', 'À propos']);
+  assert.deepStrictEqual(await page.locator('.tuile-reglage').first().evaluate((e) => [getComputedStyle(e).backgroundColor, getComputedStyle(e, '::before').content, e.querySelector('small').textContent]), ['rgb(185, 141, 88)', 'none', 'Système · Normale']);
+  for (const nom of ['Apparence', 'Liste', 'Gestes', 'Nouveaux colis', 'Automatisme', 'Sauvegarde', 'À propos']) {
+    await page.click(`.tuile-reglage >> text=${nom}`);
+    assert.deepStrictEqual(await groupesOuverts(page), [nom]);
+    await controler(page, `${theme}, réglages ${nom}`);
+    await fermerRubrique(page);
+  }
+  assert.strictEqual(await page.locator('#r-couleur').count(), 0, 'réglage « Couleur » retiré');
+  await groupe(page, '#r-taille');
+  await choisir(page, '#r-taille', 'tresgrande');
+  await controler(page, `${theme}, très grand texte`);
+  assert.strictEqual(await page.evaluate(() => getComputedStyle(document.documentElement).fontSize), '20px');
+  await groupe(page, '#r-gauche');
+  await choisir(page, '#r-gauche', 'rien');
+  await groupe(page, '#r-categorie');
+  await choisir(page, '#r-categorie', 'film');
+  await groupe(page, '#r-ouverture');
+  await choisir(page, '#r-ouverture', 'livres');
+  await page.reload();
+  await page.waitForFunction(() => document.querySelector('nav [data-vue=livres]').getAttribute('aria-current') === 'page');
+  await page.click('#ouvrir-reglages');
+  assert.deepStrictEqual(await page.evaluate(() => ['#r-taille', '#r-gauche', '#r-categorie'].map((i) => document.querySelector(i).value)), ['tresgrande', 'rien', 'film']);
+  await aller(page, 'encours');
+  await page.click('#ajouter');
+  await page.click('#manuel');
+  assert.strictEqual(await page.inputValue('#formulaire [name=categorie]'), 'film');
+  await page.click('#fiche [data-fermer]');
+  await page.click('#ouvrir-reglages');
+  // Retour aux valeurs d'origine pour la suite des contrôles.
+  await groupe(page, '#r-ouverture');
+  await choisir(page, '#r-ouverture', 'encours');
+  await groupe(page, '#r-taille');
+  await choisir(page, '#r-taille', 'normale');
+  // Le résumé de la tuile se met à jour juste après le choix.
+  await page.waitForFunction(() => document.querySelector('[data-ouvre=rg-apparence] small').textContent === 'Système · Normale', null, { timeout: 2000 });
+  // Fond « étiquette posée » : il suit le thème ; les boutons, eux, gardent leurs couleurs.
+  await fermerRubrique(page);
+  await aller(page, 'encours');
+  const teintes = () => page.evaluate(() => ['body', 'main', 'nav [aria-current=page]', 'header .bouton'].map((s) => getComputedStyle(document.querySelector(s)).backgroundColor));
+  const fond = theme === 'dark' ? ['rgb(21, 15, 8)', 'rgb(21, 15, 8)'] : ['rgb(217, 192, 154)', 'rgb(247, 236, 216)'];
+  assert.deepStrictEqual(await teintes(), fond.concat('rgb(111, 74, 34)', 'rgb(247, 236, 216)'));
+  await page.click('#ouvrir-reglages');
+  // Logo AM.31 : trois masques chargés, et deux appuis rapprochés alternent la couleur.
+  assert.strictEqual(await page.locator('#logo i').count(), 3, 'logo AM.31 absent');
+  for (const f of ['contour', 'remplissage', 'reflets']) {
+    assert.ok((await page.request.get(`${url}logo/am31-masque-${f}.png`)).ok(), `masque ${f} absent`);
+  }
+  await groupe(page, '#logo');
+  // Le logo est sur une étiquette à talon, intégrée au carton : aucun fond sous le logo lui-même.
+  assert.deepStrictEqual(await page.evaluate(() => [getComputedStyle(document.querySelector('#logo')).backgroundColor, getComputedStyle(document.querySelector('#rg-apropos .apropos')).backgroundColor, getComputedStyle(document.querySelector('#rg-apropos .apropos p')).borderTopStyle]),
+    ['rgba(0, 0, 0, 0)', 'rgb(247, 236, 216)', 'dashed']);
+  // Logo teinté à l'accent dans les deux thèmes.
+  assert.strictEqual(await page.evaluate(() => getComputedStyle(document.querySelector('#logo')).getPropertyValue('--accent').trim()), '#6f4a22');
+  await controler(page, `${theme}, étiquette du logo`);
+  await page.dblclick('#logo');
+  assert.strictEqual(await page.getAttribute('#logo', 'data-couleur'), 'origine');
+  await aller(page, 'encours');
+
+  // Un colis livré : carton gris et coche devant la date, ruban du transporteur conservé.
+  // Saisie directe : ajouter() exige la catégorie par défaut, changée plus haut par les réglages.
+  await page.click('#ajouter');
+  await page.click('#manuel');
+  await page.fill('#formulaire [name=nom]', 'Carton recu');
+  await onglet(page, 'statut');
+  await choisir(page, '#formulaire [name=statut]', 'livre');
+  await page.click('#formulaire [type=submit]');
+  await aller(page, 'livres');
+  const livre = await page.locator('.carte.livre', { hasText: 'Carton recu' }).evaluate((c) => [getComputedStyle(c).backgroundColor, !!c.querySelector('.quand svg'), getComputedStyle(c, '::before').backgroundImage.startsWith('linear-gradient')]);
+  assert.deepStrictEqual(livre, ['rgb(184, 182, 178)', true, true]);
+  await controler(page, `${theme}, carton livré`);
+  // La fiche reprend le carton et son ruban.
+  await page.locator('.ouvrir').first().click();
+  const tete = await page.locator('#detail .entete').evaluate((e) => [getComputedStyle(e).backgroundColor, getComputedStyle(e, '::before').backgroundImage.startsWith('linear-gradient'), e.classList.contains('livre')]);
+  assert.deepStrictEqual(tete, ['rgb(184, 182, 178)', true, true]);
+  await controler(page, `${theme}, fiche en carton`);
+  await page.click('#detail [aria-label=Retour]');
+  await aller(page, 'encours');
+
+  await page.setViewportSize({ width: 195, height: 422 });
+  assert.strictEqual(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth), 0, 'débordement à 200 %');
+  assert.deepStrictEqual(erreurs, []);
+  assert.deepStrictEqual(dehors, [], 'aucune requête vers un autre serveur');
+  await contexte.close();
+}
+
+// Les autres applis de la même adresse partagent localStorage : plein, il ne doit plus bloquer les colis.
+async function stockagePlein(navigateur, url) {
+  const contexte = await navigateur.newContext({ serviceWorkers: 'block' });
+  const page = await contexte.newPage();
+  await page.goto(url);
+  await page.evaluate(() => {
+    localStorage.setItem('am31.colis', JSON.stringify({ version: 1, colis: [{ id: 'vieux', nom: 'Ancien colis', creeLe: 1, majLe: 1, historique: [] }] }));
+    let bloc = 'x'.repeat(1 << 20), i = 0;
+    while (bloc.length) {
+      try { localStorage.setItem(`gl_${i++}`, bloc); } catch { bloc = bloc.slice(0, bloc.length >> 1); }
+    }
+  });
+  await page.reload();
+  await page.locator('.carte', { hasText: 'Ancien colis' }).waitFor();
+  assert.strictEqual(await page.evaluate(() => localStorage.getItem('am31.colis')), null, 'les anciens colis sont transférés puis libérés');
+  await page.evaluate(() => { try { localStorage.setItem('gl_reste', 'x'.repeat(1 << 16)); } catch { /* plein */ } });
+  const gros = Array.from({ length: 2000 }, (_, i) => ({ id: `g${i}`, nom: `Colis ${i}`, note: 'n'.repeat(400), creeLe: 2, majLe: 2, historique: [] }));
+  await page.click('#ouvrir-reglages');
+  // Les « Fréquentes » suivent un import : elles se recalculent sur les colis présents.
+  const frequents = Array.from({ length: 3 }, (_, i) => ({ id: `f${i}`, nom: `Lettre ${i}`, categorie: 'courrier', creeLe: Date.now(), majLe: 3, historique: [] }));
+  await page.setInputFiles('#fichier', { name: 'frequents.json', mimeType: 'application/json', buffer: Buffer.from(JSON.stringify({ version: 1, colis: frequents })) });
+  await page.waitForFunction(() => /Import terminé/.test(document.querySelector('#message-reglages').textContent));
+  await aller(page, 'encours');
+  await page.click('.tuile >> nth=0');
+  assert.strictEqual(await page.locator('#categories [data-categorie=courrier]').count(), 1, 'fréquentes après import');
+  await page.click('#categories [data-fermer]');
+  await page.click('#ouvrir-reglages');
+  await page.setInputFiles('#fichier', { name: 'gros.json', mimeType: 'application/json', buffer: Buffer.from(JSON.stringify({ version: 1, colis: gros })) });
+  await page.waitForFunction(() => document.querySelector('#message-reglages').textContent);
+  assert.match(await page.textContent('#message-reglages'), /Import terminé : 2004/);
+  await page.reload();
+  await page.waitForFunction(() => document.querySelectorAll('.carte').length === 2004);
+  await contexte.close();
+}
+
+async function horsLigne(navigateur, serveur, url) {
+  const page = await (await navigateur.newContext()).newPage();
+  await page.goto(url);
+  await page.evaluate(() => navigator.serviceWorker.ready.then(() => true));
+  const { installabilityErrors } = await (await page.context().newCDPSession(page)).send('Page.getInstallabilityErrors');
+  assert.deepStrictEqual(installabilityErrors, []);
+  // Une nouvelle version publiée se voit au rechargement suivant, malgré le cache HTTP.
+  await page.reload();
+  remplaces['/version.js'] = "window.VERSION = { commit: 'nouveau', date: 'x' };";
+  await page.reload();
+  assert.match(await page.textContent('#version'), /nouveau/, 'fichier périmé servi après une publication');
+  serveur.close();
+  serveur.closeAllConnections();
+  // Un partage est servi par le cache : le texte partagé ne quitte pas le téléphone.
+  await page.goto(`${url}?titre=Partage`);
+  assert.strictEqual(await page.inputValue('#formulaire [name=nom]'), 'Partage');
+  await page.click('#fiche [data-fermer]');
+  await ajouter(page, { nom: 'Hors ligne' });
+  // L'écriture est asynchrone : recharger dans la même milliseconde l'interromprait, ce qu'un doigt ne peut pas faire.
+  await page.waitForFunction(async () => (await window.Stockage.lire() || '').includes('Hors ligne'));
+  await page.reload();
+  await page.locator('.carte', { hasText: 'Hors ligne' }).waitFor();
+}
+
+(async () => {
+  const serveur = await servir();
+  const url = `http://localhost:${serveur.address().port}/`;
+  const navigateur = await chromium.launch();
+  try {
+    for (const theme of ['light', 'dark']) await parcours(navigateur, url, theme);
+    await stockagePlein(navigateur, url);
+    await horsLigne(navigateur, serveur, url);
+    console.log('Contrôles navigateur : tout est passé.');
+  } catch (e) {
+    console.error(e.message, (e.stack || '').split('\n').filter((l) => l.includes('ui.js:')).join(' '));
+    process.exitCode = 1;
+  } finally {
+    await navigateur.close();
+    serveur.close();
+  }
+})();

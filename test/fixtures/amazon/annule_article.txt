@@ -1,0 +1,39 @@
+De: Amazon.fr <order-update@amazon.fr>
+Objet: Article annulé avec succès : « Article exemple B... »
+Jour (Paris): 2026-10-25
+
+Vos commandes
+
+https://www.amazon.fr/gp/css/order-history?ref_=fed_yo_default
+
+Votre compte
+
+https://www.amazon.fr/your-account?ref_=fed_ya_default
+
+Acheter à nouveau
+
+https://www.amazon.fr/gp/buyagain?ref_=fed_bia_default
+
+    Vos articles ont été annulés
+
+Annulé(s)
+
+Votre commande a été annulée. Cette commande ne vous a pas été facturée.
+
+Jean Exemple - Ville Exemple
+
+N° de commande
+345-6789012-3456789
+
+Afficher des détails de commande
+https://www.amazon.fr/your-orders/order-details?orderID=345-6789012-3456789&ref_=p_btn_fed_order_details
+
+* Article exemple B : édition collector (Console X)
+  Quantité: 1
+  51.49 EUR
+
+Amazon.fr est le nom commercial d'Amazon EU Sarl. Des frais d'expédition peuvent s'appliquer.
+
+Politique de confidentialité https://www.amazon.fr/gp/help/customer/display.html?nodeId=201909010
+
+Amazon.fr
