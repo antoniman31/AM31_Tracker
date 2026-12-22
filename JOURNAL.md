@@ -349,3 +349,7 @@ Contrôle en échec chez GitHub (police plus large, « Médicaments » coupé) :
 ### Site : icônes des catégories revues — 22/12/2026
 
 17 icônes remplacées après un tableau avant/après ; les quatre consoles ont désormais chacune la sienne.
+
+### Site : icône du Petit Vapoteur — 22/12/2026
+
+Cigarette électronique dessinée à la main (variante « stylo » choisie par Antoni), dérogation notée dans CLAUDE.md.

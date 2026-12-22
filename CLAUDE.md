@@ -42,4 +42,6 @@ Décidées par Antoni le 16/11/2026, mises à jour le 03/12/2026. Les règles pr
 
 **Dérogation à « rien qui piste » (19/12/2026, décidée par Antoni)** : la PWA peut charger depuis le serveur d'origine toute image d'un contenu qu'elle affiche (photo d'un article Amazon, logo d'un transporteur). Images seulement : jamais de script, de police, de statistiques ni d'iframe. Une vignette neutre s'affiche quand l'image manque ou a expiré. Contrepartie acceptée : le serveur d'origine voit chaque ouverture de la PWA. Cette dérogation contredit la phrase « ce bloc l'emporte » ; elle vaut pour ce dépôt seulement et le bloc commun n'est pas modifié.
 
+**Dérogation à « icônes Material Symbols » (22/12/2026, décidée par Antoni)** : l'icône de la catégorie « Le Petit Vapoteur » (`e_cigarette` dans `docs/icones.js`) est un dessin maison, faute de cigarette électronique dans Material Symbols. Elle vaut pour cette icône seule ; le bloc commun n'est pas modifié.
+
 **Lots** (ordre révisé le 15/12/2026) : 0 essais (CORS, corbeille, temps) ; 1 parseur Amazon + Sheet + Discord minimal + compteur « mails non reconnus » ; 2 import des 60 jours ; 3 parseurs transporteurs et marchands, dans l'ordre des volumes réels vus à l'import ; 4 API La Poste + fréquence adaptative ; 5 alertes, résumé de 8 h, fusion Amazon ; 6 PWA. Décision : v1 utilisable avec Sheet + Discord avant la PWA.
