@@ -389,7 +389,7 @@
   // Jours depuis le dernier export (ou depuis le premier colis), signalés seulement au-delà de 30.
   // Rien ne s'archive, ne s'efface ni ne se remplit tout seul tant qu'on ne l'a pas demandé.
   var REGLAGES = {
-    couleur: ['bleu', 'vert', 'violet', 'rouge', 'orange'], taille: ['normale', 'grande', 'tresgrande'],
+    taille: ['normale', 'grande', 'tresgrande'],
     tri: ['date', 'nom', 'transporteur'], ouverture: ['encours', 'livres'],
     gauche: ['archiver', 'livrer', 'supprimer', 'rien'], droite: ['livrer', 'archiver', 'supprimer', 'rien'],
     transporteur: [''].concat(Object.keys(TRANSPORTEURS)), categorie: ['autre'].concat(Object.keys(CATEGORIES)),

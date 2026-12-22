@@ -373,3 +373,7 @@ La hauteur suit le contenu. La croix, « Annuler », le retour du téléphone et
 ### Site : plus de défilement derrière une feuille ouverte — 22/12/2026
 
 ### Site : en-tête et barre du bas en carton, fiche à étiquette détachable — 22/12/2026
+
+### Site : fond en étiquette posée, boutons crème et sélection brun cuir, réglage « Couleur » retiré — 22/12/2026
+
+Le thème clair ou sombre ne change plus que le fond ; cartes, fiches et boutons gardent leurs couleurs.

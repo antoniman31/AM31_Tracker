@@ -931,9 +931,8 @@
     b.addEventListener('click', function () { montrerVolet(b.dataset.onglet); });
   });
 
-  // Réglages : la couleur et la taille du texte se posent sur la racine, le CSS fait le reste.
+  // Réglages : la taille du texte se pose sur la racine, le CSS fait le reste.
   function appliquerReglages() {
-    document.documentElement.dataset.couleur = regles.couleur;
     document.documentElement.dataset.taille = regles.taille;
   }
   function entretenir() {
@@ -1064,7 +1063,7 @@
   function resumer() {
     var choisi = function (s) { var o = $(s).selectedOptions[0]; return o ? o.textContent : ''; };
     var textes = {
-      apparence: choisi('#theme') + ' · ' + choisi('#r-couleur'), liste: choisi('#r-affichage'),
+      apparence: choisi('#theme') + ' · ' + choisi('#r-taille'), liste: choisi('#r-affichage'),
       gestes: choisi('#r-gauche') + ' · ' + choisi('#r-droite'), nouveaux: choisi('#r-categorie'),
       automatisme: 'Archiver : ' + choisi('#r-archiverApres').toLowerCase(),
       sauvegarde: 'Rappel : ' + choisi('#r-rappel').toLowerCase(), apropos: 'Version · Statistiques'

@@ -106,6 +106,11 @@ async function controler(page, ou) {
     return out;
   }));
   assert.deepStrictEqual(fautes, [], ou);
+  // Aucun bouton noir : tout bouton visible est clair, ou brun cuir quand il est choisi.
+  assert.deepStrictEqual(await page.evaluate(() => [...document.querySelectorAll('button, a.bouton')].filter((b) => {
+    const [r, g, bl, a = 1] = (getComputedStyle(b).backgroundColor.match(/[\d.]+/g) || []).map(Number);
+    return b.checkVisibility() && a > 0 && r < 60 && g < 60 && bl < 60;
+  }).map((b) => b.textContent || b.id)), [], `bouton noir (${ou})`);
   // Aucun libellé d'onglet coupé sur deux lignes.
   assert.deepStrictEqual(await page.evaluate(() => [...document.querySelectorAll('dialog[open] .onglets button')].filter((b) => {
     const r = document.createRange(); r.selectNodeContents(b);
@@ -228,7 +233,7 @@ async function parcours(navigateur, url, theme) {
   for (const nom of ['suivi', 'infos', 'notes']) {
     await page.click(`#onglet-${nom}`);
     const fiche = await page.evaluate(() => ['#detail', '#detail .contenu'].map((s) => getComputedStyle(document.querySelector(s)).backgroundColor).concat(getComputedStyle(document.querySelector('#detail .contenu')).borderTopStyle));
-    assert.deepStrictEqual(fiche, ['rgb(185, 141, 88)', 'rgb(243, 227, 198)', 'dashed'], nom);
+    assert.deepStrictEqual(fiche, ['rgb(185, 141, 88)', 'rgb(247, 236, 216)', 'dashed'], nom);
     await controler(page, `${theme}, étiquette ${nom}`);
     assert.deepStrictEqual(await page.locator('#detail .contenu .bouton').evaluateAll((l) => l.filter((b) => {
       const t = [...b.childNodes].find((n) => n.nodeType === 3);
@@ -584,21 +589,14 @@ async function parcours(navigateur, url, theme) {
   await page.reload();
   await page.click('#ouvrir-reglages');
   assert.deepStrictEqual(await page.locator('#reglages .tuile-reglage b').allTextContents(), ['Apparence', 'Liste', 'Gestes', 'Nouveaux colis', 'Automatisme', 'Sauvegarde', 'À propos']);
-  assert.deepStrictEqual(await page.locator('.tuile-reglage').first().evaluate((e) => [getComputedStyle(e).backgroundColor, getComputedStyle(e, '::before').content, e.querySelector('small').textContent]), ['rgb(185, 141, 88)', 'none', 'Système · Bleu']);
+  assert.deepStrictEqual(await page.locator('.tuile-reglage').first().evaluate((e) => [getComputedStyle(e).backgroundColor, getComputedStyle(e, '::before').content, e.querySelector('small').textContent]), ['rgb(185, 141, 88)', 'none', 'Système · Normale']);
   for (const nom of ['Apparence', 'Liste', 'Gestes', 'Nouveaux colis', 'Automatisme', 'Sauvegarde', 'À propos']) {
     await page.click(`.tuile-reglage >> text=${nom}`);
     assert.deepStrictEqual(await groupesOuverts(page), [nom]);
     await controler(page, `${theme}, réglages ${nom}`);
     await fermerRubrique(page);
   }
-  for (const couleur of ['vert', 'violet', 'rouge', 'orange']) {
-    await groupe(page, '#r-couleur');
-    await choisir(page, '#r-couleur', couleur);
-    await controler(page, `${theme}, réglages ${couleur}`);
-    await aller(page, 'encours');
-    await controler(page, `${theme}, liste ${couleur}`);
-    await page.click('#ouvrir-reglages');
-  }
+  assert.strictEqual(await page.locator('#r-couleur').count(), 0, 'réglage « Couleur » retiré');
   await groupe(page, '#r-taille');
   await choisir(page, '#r-taille', 'tresgrande');
   await controler(page, `${theme}, très grand texte`);
@@ -612,7 +610,7 @@ async function parcours(navigateur, url, theme) {
   await page.reload();
   await page.waitForFunction(() => document.querySelector('nav [data-vue=livres]').getAttribute('aria-current') === 'page');
   await page.click('#ouvrir-reglages');
-  assert.deepStrictEqual(await page.evaluate(() => ['#r-couleur', '#r-taille', '#r-gauche', '#r-categorie'].map((i) => document.querySelector(i).value)), ['orange', 'tresgrande', 'rien', 'film']);
+  assert.deepStrictEqual(await page.evaluate(() => ['#r-taille', '#r-gauche', '#r-categorie'].map((i) => document.querySelector(i).value)), ['tresgrande', 'rien', 'film']);
   await aller(page, 'encours');
   await page.click('#ajouter');
   await page.click('#manuel');
@@ -622,12 +620,17 @@ async function parcours(navigateur, url, theme) {
   // Retour aux valeurs d'origine pour la suite des contrôles.
   await groupe(page, '#r-ouverture');
   await choisir(page, '#r-ouverture', 'encours');
-  await groupe(page, '#r-couleur');
-  await choisir(page, '#r-couleur', 'bleu');
-  // Le résumé de la tuile se met à jour juste après le choix.
-  await page.waitForFunction(() => document.querySelector('[data-ouvre=rg-apparence] small').textContent === 'Système · Bleu', null, { timeout: 2000 });
   await groupe(page, '#r-taille');
   await choisir(page, '#r-taille', 'normale');
+  // Le résumé de la tuile se met à jour juste après le choix.
+  await page.waitForFunction(() => document.querySelector('[data-ouvre=rg-apparence] small').textContent === 'Système · Normale', null, { timeout: 2000 });
+  // Fond « étiquette posée » : il suit le thème ; les boutons, eux, gardent leurs couleurs.
+  await fermerRubrique(page);
+  await aller(page, 'encours');
+  const teintes = () => page.evaluate(() => ['body', 'main', 'nav [aria-current=page]', 'header .bouton'].map((s) => getComputedStyle(document.querySelector(s)).backgroundColor));
+  const fond = theme === 'dark' ? ['rgb(21, 15, 8)', 'rgb(43, 33, 22)'] : ['rgb(217, 192, 154)', 'rgb(247, 236, 216)'];
+  assert.deepStrictEqual(await teintes(), fond.concat('rgb(111, 74, 34)', 'rgb(247, 236, 216)'));
+  await page.click('#ouvrir-reglages');
   // Logo AM.31 : trois masques chargés, et deux appuis rapprochés alternent la couleur.
   assert.strictEqual(await page.locator('#logo i').count(), 3, 'logo AM.31 absent');
   for (const f of ['contour', 'remplissage', 'reflets']) {

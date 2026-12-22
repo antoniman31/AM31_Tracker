@@ -6,11 +6,11 @@ const colis = (id, statut, age, archive) => Object.assign(C.creerColis({ nom: id
 
 test('réglages : rien d\'automatique par défaut, valeurs inconnues ignorées', () => {
   const d = C.reglages(null);
-  assert.deepStrictEqual([d.archiverApres, d.effacerApres, d.rappel, d.gauche, d.droite, d.couleur], [0, 0, 30, 'archiver', 'livrer', 'bleu']);
+  assert.deepStrictEqual([d.archiverApres, d.effacerApres, d.rappel, d.gauche, d.droite, 'couleur' in d], [0, 0, 30, 'archiver', 'livrer', false]);
   assert.deepStrictEqual(C.reglages('pas du json'), d);
   assert.deepStrictEqual(C.reglages('null'), d);
   const r = C.reglages(JSON.stringify({ archiverApres: 7, effacerApres: -1, gauche: 'exploser', couleur: 'vert', categorie: 'film', transporteur: 'dpd' }));
-  assert.deepStrictEqual([r.archiverApres, r.effacerApres, r.gauche, r.couleur, r.categorie, r.transporteur], [7, 0, 'archiver', 'vert', 'film', 'dpd']);
+  assert.deepStrictEqual([r.archiverApres, r.effacerApres, r.gauche, 'couleur' in r, r.categorie, r.transporteur], [7, 0, 'archiver', false, 'film', 'dpd']);
 });
 
 test('entretien : archive les livrés anciens, n\'efface que les archives anciennes et seulement si demandé', () => {

@@ -8,8 +8,8 @@
   "display": "standalone",
   "shortcuts": [{ "name": "Ajouter un colis", "short_name": "Ajouter", "url": "./?ajouter=1", "icons": [{ "src": "icone-192.png", "sizes": "192x192" }] }],
   "share_target": { "action": "./", "method": "GET", "params": { "title": "titre", "text": "texte", "url": "lien" } },
-  "background_color": "#121316",
-  "theme_color": "#0b57d0",
+  "background_color": "#b98d58",
+  "theme_color": "#b98d58",
   "icons": [
     { "src": "icone-192.png", "sizes": "192x192", "type": "image/png" },
     { "src": "icone-512.png", "sizes": "512x512", "type": "image/png" },
