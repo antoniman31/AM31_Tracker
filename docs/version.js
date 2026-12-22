@@ -1,2 +1,2 @@
 // Généré par outils/version.sh : ne pas modifier à la main.
-window.VERSION = { commit: 'a858389', date: '22/12/2026 18:21' };
+window.VERSION = { commit: '66bc92b', date: '22/12/2026 18:26' };
