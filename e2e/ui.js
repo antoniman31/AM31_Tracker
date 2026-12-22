@@ -306,6 +306,31 @@ async function parcours(navigateur, url, theme) {
     for (let k = 0; k < (nom === 'grandes' ? 1 : 3); k++) await page.click('#affichage');
   }
 
+  // Quatre colonnes de catégories, trois avec le plus grand texte, et aucun mot coupé hors césure prévue.
+  await page.locator('.carte .tuile').first().click();
+  for (const [taille, attendu] of [['', 4], ['tresgrande', 3]]) {
+    await page.evaluate((t) => { document.documentElement.dataset.taille = t; }, taille);
+    for (const nom of ['Mode', 'Maison', 'Tech', 'Loisirs', 'Boutiques', 'Divers']) {
+      await page.locator('#categories-onglets button', { hasText: nom }).click();
+      const r = await page.evaluate(() => {
+        const coupes = [];
+        for (const b of document.querySelectorAll('#categories-choix button')) {
+          const marche = document.createTreeWalker(b, NodeFilter.SHOW_TEXT);
+          for (let n = marche.nextNode(); n; n = marche.nextNode()) {
+            // Un mot est coupé si sa dernière lettre est plus bas que la première. Lettre par lettre : la plage d'un mot entier
+            // ramasse aussi le tiret de césure ou l'espace restés sur la ligne du dessus.
+            const haut = (i) => { const p = document.createRange(); p.setStart(n, i); p.setEnd(n, i + 1); return Math.round(Array.from(p.getClientRects()).pop().top); };
+            for (const m of n.textContent.matchAll(/[^ \u00ad-]+/g)) if (haut(m.index) !== haut(m.index + m[0].length - 1)) coupes.push(m[0]);
+          }
+        }
+        return { coupes, colonnes: getComputedStyle(document.querySelector('#categories-choix')).gridTemplateColumns.split(' ').length, titres: document.querySelectorAll('#categories-choix h3').length };
+      });
+      assert.deepStrictEqual(r, { coupes: [], colonnes: attendu, titres: ['Maison', 'Tech', 'Loisirs'].includes(nom) ? 3 : 0 }, `${nom} ${taille}`);
+    }
+  }
+  await page.evaluate(() => { document.documentElement.dataset.taille = ''; });
+  await page.click('#categories [data-fermer]');
+
   // Pas de date du jour au-dessus du titre : le téléphone l'affiche déjà.
   assert.strictEqual(await page.locator('header p').count(), 0);
 

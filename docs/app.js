@@ -163,15 +163,20 @@
     $('#categories-titre').textContent = titre;
     function montrer(groupe) {
       $('#categories-onglets').querySelectorAll('button').forEach(function (b) { b.setAttribute('aria-selected', String(b.textContent === groupe.nom)); });
-      $('#categories-choix').replaceChildren.apply($('#categories-choix'), groupe.cles.map(function (cle) {
-        var b = bouton(Colis.CATEGORIES[cle], ICONE_CATEGORIE[cle], '', function () {
+      function tuileChoix(cle) {
+        // Trait d'union invisible : ce mot seul dépasse un quart d'écran, il se coupe là et pas n'importe où.
+        var b = bouton(Colis.CATEGORIES[cle].replace('Électroménager', 'Électro\u00admé\u00adnager'), ICONE_CATEGORIE[cle], '', function () {
           fermer('#categories');
           action(cle);
         });
         b.dataset.categorie = cle;
         b.setAttribute('aria-pressed', String(cle === courante));
         return b;
-      }));
+      }
+      var choix = groupe.sous ? [].concat.apply([], groupe.sous.map(function (s) {
+        return [el('h3', 'intertitre', s.nom)].concat(s.cles.map(tuileChoix));
+      })) : groupe.cles.map(tuileChoix);
+      $('#categories-choix').replaceChildren.apply($('#categories-choix'), choix);
       if (!groupe.cles.length) $('#categories-choix').append(el('p', 'sous', 'Tes catégories les plus utilisées apparaîtront ici.'));
     }
     $('#categories-onglets').replaceChildren.apply($('#categories-onglets'), onglets.map(function (g) {

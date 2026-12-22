@@ -64,3 +64,9 @@ test('cuisine, stockage et décoration, chacune dans un onglet', () => {
   const onglet = (k) => C.GROUPES.filter((g) => g.cles.includes(k)).map((g) => g.nom);
   assert.deepStrictEqual([onglet('cuisine'), onglet('stockage'), onglet('deco')], [['Maison'], ['Tech'], ['Maison']]);
 });
+
+test('intertitres : Maison, Tech et Loisirs sont découpés, chaque catégorie une seule fois', () => {
+  const sous = (nom) => (C.GROUPES.find((g) => g.nom === nom).sous || []).map((s) => s.nom);
+  assert.deepStrictEqual(['Mode', 'Maison', 'Tech', 'Loisirs'].map(sous), [[], ['Pièces et déco', 'Quotidien', 'Travaux et auto'], ['Jeux', 'Accessoires', 'Appareils'], ['Collection', 'Culture', 'Activités']]);
+  C.GROUPES.filter((g) => g.sous).forEach((g) => assert.deepStrictEqual(g.sous.flatMap((s) => s.cles).sort(), g.cles.slice().sort(), g.nom));
+});

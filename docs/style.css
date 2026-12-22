@@ -171,8 +171,10 @@ dialog.feuille { width: min(100%, 560px); max-width: 100%; max-height: 92%; marg
   dialog.feuille[open] { animation: monter .2s ease-out; }
   @keyframes monter { from { transform: translateY(100%); } }
 }
-.categories { display: grid; grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); gap: var(--e2); }
-.categories .bouton { flex-direction: column; min-height: 76px; min-width: 0; padding: var(--e2); line-height: 1.25; text-align: center; overflow-wrap: anywhere; hyphens: auto; gap: var(--e1); font-size: 0.75rem; letter-spacing: -0.01em; }
+.categories { display: grid; grid-template-columns: repeat(auto-fill, minmax(4.75rem, 1fr)); gap: var(--e2); }
+/* Largeur mini en rem : quatre colonnes sur un téléphone, trois dès que le texte grandit. */
+.categories .intertitre { grid-column: 1 / -1; margin: var(--e2) 0 0; font-size: var(--t-petit); color: var(--texte2); }
+.categories .bouton { flex-direction: column; min-height: 76px; min-width: 0; padding: var(--e2) var(--e1); line-height: 1.25; text-align: center; overflow-wrap: anywhere; gap: var(--e1); font-size: 0.6875rem; letter-spacing: -0.01em; }
 .categories .bouton[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: var(--sur-accent); }
 /* Quatre affichages de la liste, sur la même carte. */
 [data-affichage="grandes"] .tuile { width: 68px; height: 68px; border-radius: 20px; }

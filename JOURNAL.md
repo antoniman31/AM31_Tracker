@@ -335,3 +335,7 @@ Les consoles, le rétro et les accessoires gaming sont dans « Tech », dans le 
 ### Site : catégories « Fréquentes » sur les 12 derniers mois — 22/12/2026
 
 Calculées sur la date d'ajout (jour de Paris), et non plus sur tout l'historique.
+
+### Site : sous-catégories et quatre colonnes — 22/12/2026
+
+Intertitres dans Maison, Tech et Loisirs. Quatre colonnes sur un téléphone, trois avec un texte agrandi ; le contrôle navigateur refuse un mot coupé.
