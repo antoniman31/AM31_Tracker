@@ -235,3 +235,7 @@ Choix d'Antoni sur maquettes : les quatre affichages, et la fiche « A + B » (e
 ### Site : colis dans IndexedDB et fin des versions mélangées — 22/12/2026
 
 Sur le S26, l'import de 824 colis échouait (« stockage plein ») et deux versions se mélangeaient. Cause supposée du premier : localStorage partagé avec game-library sur la même adresse. Colis passés dans IndexedDB avec transfert vérifié des anciens ; le service worker redemande chaque fichier au serveur. Deux contrôles navigateur ajoutés et vus échouer avant correction.
+
+### Site : l'action du glissement écrite derrière la carte — 22/12/2026
+
+Demandé par Antoni ; la maquette le montrait et le code l'avait oublié. Contrôle navigateur vu échouer avant.

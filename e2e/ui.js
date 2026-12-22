@@ -173,10 +173,18 @@ async function parcours(navigateur, url, theme) {
   assert.strictEqual(await page.locator('.carte').count(), debut);
 
   const boite = await page.locator('.carte').first().boundingBox();
-  await page.mouse.move(boite.x + 300, boite.y + 40);
+  await page.mouse.move(boite.x + 200, boite.y + 40);
   await page.mouse.down();
+  // Pendant le geste, ce qui va se passer est écrit derrière la carte.
+  await page.mouse.move(boite.x + 250, boite.y + 41, { steps: 4 });
+  assert.strictEqual(await page.textContent('.fond-glisse'), 'Marquer livré');
+  await controler(page, `${theme}, glissement à droite`);
+  await page.mouse.move(boite.x + 140, boite.y + 41, { steps: 4 });
+  assert.strictEqual(await page.textContent('.fond-glisse'), 'Archiver');
   await page.mouse.move(boite.x + 60, boite.y + 42, { steps: 8 });
+  assert.strictEqual(await page.textContent('.fond-glisse'), 'Relâche : archiver');
   await page.mouse.up();
+  assert.strictEqual(await page.locator('.fond-glisse').count(), 0);
   await page.waitForFunction((n) => document.querySelectorAll('.carte').length === n, debut - 1);
   assert.strictEqual(await page.locator('#detail[open]').count(), 0, 'glisser ne doit pas ouvrir le détail');
   await page.click('#annuler');

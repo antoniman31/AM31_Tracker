@@ -159,24 +159,42 @@
 
   // Glisser à gauche archive, à droite marque livré ; les mêmes actions restent dans le menu.
   function glissable(a, c) {
-    var depart = null, ecart = 0, aGlisse = false;
+    var depart = null, ecart = 0, aGlisse = false, fond = null;
+    // L'action du geste en cours, écrite derrière la carte avant qu'on lâche.
+    function annoncer() {
+      var gauche = ecart < 0;
+      var possible = gauche || c.statut !== 'livre';
+      var texte = gauche ? (c.archive ? 'Désarchiver' : 'Archiver') : possible ? 'Marquer livré' : 'Déjà livré';
+      if (possible && Math.abs(ecart) >= 100) texte = 'Relâche : ' + texte.toLowerCase();
+      fond.className = 'fond-glisse ' + (gauche ? 'gauche' : 'droite');
+      var etiquette = el('span');
+      etiquette.append(icone(gauche ? (c.archive ? 'unarchive' : 'archive') : 'check'), texte);
+      fond.replaceChildren(etiquette);
+    }
     a.classList.add('glisse');
     a.addEventListener('pointerdown', function (e) { depart = [e.clientX, e.clientY]; ecart = 0; aGlisse = false; });
     a.addEventListener('pointermove', function (e) {
       if (!depart) return;
       var x = e.clientX - depart[0], y = e.clientY - depart[1];
       if (!aGlisse && (Math.abs(x) < 12 || Math.abs(x) < Math.abs(y))) return;
-      if (!aGlisse) { aGlisse = true; a.setPointerCapture(e.pointerId); a.classList.add('suit'); }
+      if (!aGlisse) {
+        aGlisse = true;
+        a.setPointerCapture(e.pointerId);
+        a.classList.add('suit');
+        fond = el('div');
+        fond.style.cssText = 'left:' + a.offsetLeft + 'px;top:' + a.offsetTop + 'px;width:' + a.offsetWidth + 'px;height:' + a.offsetHeight + 'px';
+        a.before(fond);
+      }
       ecart = x;
+      annoncer();
       a.style.transform = 'translateX(' + x + 'px)';
-      a.style.opacity = String(Math.max(0.4, 1 - Math.abs(x) / 300));
     });
     function fin(e) {
       if (!depart) return;
       depart = null;
       a.classList.remove('suit');
       a.style.transform = '';
-      a.style.opacity = '';
+      if (fond) { fond.remove(); fond = null; }
       if (e.type === 'pointercancel' || Math.abs(ecart) < 100) return;
       if (ecart < 0) appliquer([c], function (x) { return Colis.archiver(x, !c.archive, Date.now()); }, c.archive ? 'désarchivé' : 'archivé');
       else if (c.statut !== 'livre') appliquer([c], livrer, 'marqué livré');
