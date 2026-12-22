@@ -74,6 +74,13 @@ async function controler(page, ou) {
   assert.deepStrictEqual(await ciblesTropPetites(page), [], `cible sous 48 px (${ou})`);
 }
 
+// Réglages en accordéon : on ouvre le groupe qui contient l'élément visé.
+async function groupe(page, cible) {
+  const d = page.locator('#reglages details', { has: page.locator(cible) });
+  if (!await d.evaluate((e) => e.open)) await d.locator('summary').click();
+}
+const groupesOuverts = (page) => page.locator('#reglages details[open] > summary').allTextContents();
+
 async function onglet(page, nom) {
   const volet = await page.locator(`#formulaire [name=${nom}]`).evaluate((e) => e.closest('[data-volet]').dataset.volet);
   await page.click(`#fiche [data-onglet=${volet}]`);
@@ -263,6 +270,7 @@ async function parcours(navigateur, url, theme) {
   await page.click('#annuler');
 
   await page.click('#ouvrir-reglages');
+  await groupe(page, '#ouvrir-stats');
   await page.click('#ouvrir-stats');
   await controler(page, `${theme}, statistiques`);
   assert.match(await page.textContent('#stats-contenu'), /Par transporteur/);
@@ -272,9 +280,11 @@ async function parcours(navigateur, url, theme) {
   // Tout supprimer : deux confirmations, et « Annuler » ne touche à rien.
   const combien = await page.locator('.carte').count();
   await page.click('#ouvrir-reglages');
+  await groupe(page, '#vider');
   await page.click('#vider');
   await controler(page, `${theme}, vidage 1`);
   await page.click('#vider-1 [data-fermer]');
+  await groupe(page, '#vider');
   await page.click('#vider');
   await page.click('#vider-continuer');
   await controler(page, `${theme}, vidage 2`);
@@ -282,7 +292,9 @@ async function parcours(navigateur, url, theme) {
   await page.click('nav [data-vue=encours]');
   assert.strictEqual(await page.locator('.carte').count(), combien);
   await page.click('#ouvrir-reglages');
+  await groupe(page, '#exporter');
   const [copie] = await Promise.all([page.waitForEvent('download'), page.click('#exporter')]);
+  await groupe(page, '#vider');
   await page.click('#vider');
   await page.click('#vider-continuer');
   await page.click('#vider-confirmer');
@@ -338,18 +350,32 @@ async function parcours(navigateur, url, theme) {
   assert.strictEqual(await page.locator('dialog[open]').count(), 0);
   assert.strictEqual(await page.getAttribute('#ouvrir-reglages', 'aria-current'), 'page');
   assert.strictEqual(await page.isVisible('#ajouter'), false);
+  // Au départ « Apparence » seul est ouvert ; en ouvrir un autre le ferme.
+  await page.reload();
+  await page.click('#ouvrir-reglages');
+  assert.deepStrictEqual(await groupesOuverts(page), ['Apparence']);
+  for (const nom of ['Liste', 'Gestes', 'Nouveaux colis', 'Automatisme', 'Sauvegarde', 'Plus', 'À propos']) {
+    await page.click(`#reglages summary >> text=${nom}`);
+    assert.deepStrictEqual(await groupesOuverts(page), [nom]);
+    await controler(page, `${theme}, réglages ${nom}`);
+  }
   for (const couleur of ['vert', 'violet', 'rouge', 'orange']) {
+    await groupe(page, '#r-couleur');
     await page.selectOption('#r-couleur', couleur);
     await controler(page, `${theme}, réglages ${couleur}`);
     await page.click('nav [data-vue=encours]');
     await controler(page, `${theme}, liste ${couleur}`);
     await page.click('#ouvrir-reglages');
   }
+  await groupe(page, '#r-taille');
   await page.selectOption('#r-taille', 'tresgrande');
   await controler(page, `${theme}, très grand texte`);
   assert.strictEqual(await page.evaluate(() => getComputedStyle(document.documentElement).fontSize), '20px');
+  await groupe(page, '#r-gauche');
   await page.selectOption('#r-gauche', 'rien');
+  await groupe(page, '#r-categorie');
   await page.selectOption('#r-categorie', 'film');
+  await groupe(page, '#r-ouverture');
   await page.selectOption('#r-ouverture', 'livres');
   await page.reload();
   await page.waitForFunction(() => document.querySelector('nav [data-vue=livres]').getAttribute('aria-current') === 'page');
@@ -362,14 +388,18 @@ async function parcours(navigateur, url, theme) {
   await page.click('#fiche [data-fermer]');
   await page.click('#ouvrir-reglages');
   // Retour aux valeurs d'origine pour la suite des contrôles.
+  await groupe(page, '#r-ouverture');
   await page.selectOption('#r-ouverture', 'encours');
+  await groupe(page, '#r-couleur');
   await page.selectOption('#r-couleur', 'bleu');
+  await groupe(page, '#r-taille');
   await page.selectOption('#r-taille', 'normale');
   // Logo AM.31 : trois masques chargés, et deux appuis rapprochés alternent la couleur.
   assert.strictEqual(await page.locator('#logo i').count(), 3, 'logo AM.31 absent');
   for (const f of ['contour', 'remplissage', 'reflets']) {
     assert.ok((await page.request.get(`${url}logo/am31-masque-${f}.png`)).ok(), `masque ${f} absent`);
   }
+  await groupe(page, '#logo');
   await page.dblclick('#logo');
   assert.strictEqual(await page.getAttribute('#logo', 'data-couleur'), 'origine');
   await page.click('nav [data-vue=encours]');
