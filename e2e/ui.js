@@ -242,7 +242,10 @@ async function parcours(navigateur, url, theme) {
   for (const nom of ['suivi', 'infos', 'notes']) {
     await page.click(`#onglet-${nom}`);
     const fiche = await page.evaluate(() => ['#detail', '#detail .contenu'].map((s) => getComputedStyle(document.querySelector(s)).backgroundColor).concat(getComputedStyle(document.querySelector('#detail .contenu')).borderTopStyle));
-    assert.deepStrictEqual(fiche, ['rgb(185, 141, 88)', 'rgb(247, 236, 216)', 'dashed'], nom);
+    // En sombre, l'étiquette prend la couleur du fond de la page ; les boutons restent crème.
+    const label = theme === 'dark' ? 'rgb(21, 15, 8)' : 'rgb(247, 236, 216)';
+    assert.deepStrictEqual(fiche, ['rgb(185, 141, 88)', label, 'dashed'], nom);
+    assert.deepStrictEqual(await page.locator('#detail .contenu .bouton:not(.principal)').evaluateAll((l) => [...new Set(l.map((b) => getComputedStyle(b).backgroundColor))].filter((c) => c !== 'rgb(247, 236, 216)')), [], `boutons crème (${nom})`);
     await controler(page, `${theme}, étiquette ${nom}`);
     assert.deepStrictEqual(await page.locator('#detail .contenu .bouton').evaluateAll((l) => l.filter((b) => {
       const t = [...b.childNodes].find((n) => n.nodeType === 3);
@@ -637,7 +640,7 @@ async function parcours(navigateur, url, theme) {
   await fermerRubrique(page);
   await aller(page, 'encours');
   const teintes = () => page.evaluate(() => ['body', 'main', 'nav [aria-current=page]', 'header .bouton'].map((s) => getComputedStyle(document.querySelector(s)).backgroundColor));
-  const fond = theme === 'dark' ? ['rgb(21, 15, 8)', 'rgb(43, 33, 22)'] : ['rgb(217, 192, 154)', 'rgb(247, 236, 216)'];
+  const fond = theme === 'dark' ? ['rgb(21, 15, 8)', 'rgb(21, 15, 8)'] : ['rgb(217, 192, 154)', 'rgb(247, 236, 216)'];
   assert.deepStrictEqual(await teintes(), fond.concat('rgb(111, 74, 34)', 'rgb(247, 236, 216)'));
   await page.click('#ouvrir-reglages');
   // Logo AM.31 : trois masques chargés, et deux appuis rapprochés alternent la couleur.
@@ -646,6 +649,10 @@ async function parcours(navigateur, url, theme) {
     assert.ok((await page.request.get(`${url}logo/am31-masque-${f}.png`)).ok(), `masque ${f} absent`);
   }
   await groupe(page, '#logo');
+  // Le logo est sur une étiquette à talon, intégrée au carton : aucun fond sous le logo lui-même.
+  assert.deepStrictEqual(await page.evaluate(() => [getComputedStyle(document.querySelector('#logo')).backgroundColor, getComputedStyle(document.querySelector('#rg-apropos .apropos')).backgroundColor, getComputedStyle(document.querySelector('#rg-apropos .apropos p')).borderTopStyle]),
+    ['rgba(0, 0, 0, 0)', theme === 'dark' ? 'rgb(21, 15, 8)' : 'rgb(247, 236, 216)', 'dashed']);
+  await controler(page, `${theme}, étiquette du logo`);
   await page.dblclick('#logo');
   assert.strictEqual(await page.getAttribute('#logo', 'data-couleur'), 'origine');
   await aller(page, 'encours');
