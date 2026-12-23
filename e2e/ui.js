@@ -324,11 +324,12 @@ async function parcours(navigateur, url, theme) {
       const e = document.querySelector('#detail .entete');
       return [e.querySelectorAll('.route').length, e.querySelector('.etat').textContent.includes(',')];
     }), [0, false], `en-tête de la fiche sans redite (${nom})`);
-    // Sur la fiche comme en grandes cartes : une seule pastille, grande, à droite de la date.
+    // Sur la fiche comme en grandes cartes : une seule pastille, à droite de la date. 24 px et non plus 32 :
+    // Antoni a choisi une date et une pastille plus petites que le nom (23/12/2026).
     assert.deepStrictEqual(await page.evaluate(() => {
       const vues = [...document.querySelectorAll('#detail .rebours')].filter((p) => p.checkVisibility());
       const q = document.querySelector('#detail .entete .quand').getBoundingClientRect(), r = vues[0].getBoundingClientRect();
-      return [vues.length, r.left >= q.right, r.top < q.bottom && r.bottom > q.top, r.height >= 32];
+      return [vues.length, r.left >= q.right, r.top < q.bottom && r.bottom > q.top, r.height >= 24];
     }), [1, true, true, true], `compte à rebours de la fiche (${nom})`);
     // Les actions sont des ronds sur un carton : crème, brun cuir pour la principale, 48 px au moins.
     if (nom !== 'infos') {
@@ -391,7 +392,7 @@ async function parcours(navigateur, url, theme) {
       const p = vues[0].getBoundingClientRect(), t = c.querySelector('.tuile').getBoundingClientRect(), n = c.querySelector('.titre').getBoundingClientRect(), k = c.getBoundingClientRect();
       const couvre = [...c.querySelectorAll('.titre, .etat, .quand, .plus')].some((x) => { const q = x.getBoundingClientRect(); return q.width > 1 && p.left < q.right - 0.5 && p.right > q.left + 0.5 && p.top < q.bottom - 0.5 && p.bottom > q.top + 0.5; });
       const d = c.querySelector('.quand').getBoundingClientRect();
-      const place = grandes ? p.left >= d.right - 0.5 && p.top < d.bottom && p.bottom > d.top && k.right - p.right < 32 && p.height >= 32
+      const place = grandes ? p.left >= d.right - 0.5 && p.top < d.bottom && p.bottom > d.top && k.right - p.right < 32 && p.height >= 24
         : grille ? p.left >= t.right && Math.abs((p.top + p.bottom) - (t.top + t.bottom)) < 3 && p.height >= 24
         : liste ? p.left >= n.right - 0.5 && p.top < n.bottom && p.bottom > n.top && p.left > t.right
         : p.top < t.bottom && p.bottom > t.bottom && Math.abs((p.left + p.right) - (t.left + t.right)) < 3;
@@ -440,14 +441,17 @@ async function parcours(navigateur, url, theme) {
   assert.ok(rubans.every((r) => r.startsWith('linear-gradient')), 'ruban absent');
   assert.strictEqual(new Set(rubans).size, 10, 'un ruban par transporteur');
 
-  // Un nom trop long reste sur une ligne avec « … », dans les quatre affichages ; les cartes gardent la même taille.
+  // Un nom trop long finit par « … » ; les cartes gardent la même taille. Une ligne, sauf en grandes cartes :
+  // deux lignes réservées, et le nom plus gros que la date (choix d'Antoni, 23/12/2026).
   await ajouter(page, { nom: 'Un nom de produit vraiment interminable '.repeat(3) });
   const lignesDe = (t) => Math.round(t.clientHeight / parseFloat(getComputedStyle(t).lineHeight));
   for (let i = 0; i < 4; i++) {
     await page.click('#affichage');
     const nom = page.locator('.carte .titre', { hasText: 'interminable' });
-    assert.deepStrictEqual([await nom.evaluate(lignesDe), await nom.evaluate((t) => t.scrollWidth > t.clientWidth)], [1, true], 'nom long sur une ligne');
-    assert.deepStrictEqual(await page.locator('.carte .titre, .carte .etat').evaluateAll((l) => l.filter((t) => Math.round(t.clientHeight / parseFloat(getComputedStyle(t).lineHeight)) > 1).map((t) => t.textContent)), [], 'nom ou transporteur sur deux lignes');
+    const grandes = await nom.evaluate((t) => t.closest('[data-affichage]').dataset.affichage === 'grandes');
+    assert.deepStrictEqual([await nom.evaluate(lignesDe), await nom.evaluate((t) => t.scrollWidth > t.clientWidth || t.scrollHeight > t.clientHeight)], [grandes ? 2 : 1, true], 'nom long coupé');
+    if (grandes) assert.ok(await nom.evaluate((t) => parseFloat(getComputedStyle(t).fontSize) > parseFloat(getComputedStyle(t.closest('.carte').querySelector('.quand')).fontSize)), 'nom plus gros que la date');
+    assert.deepStrictEqual(await page.locator('.carte :is(.titre, .etat):not([data-affichage="grandes"] .titre)').evaluateAll((l) => l.filter((t) => Math.round(t.clientHeight / parseFloat(getComputedStyle(t).lineHeight)) > 1).map((t) => t.textContent)), [], 'nom ou transporteur sur deux lignes');
     const hauteurs = await page.locator('.carte').evaluateAll((l) => l.filter((c) => !c.querySelector('.retrait')).map((c) => Math.round(c.querySelector('.dedans').getBoundingClientRect().height)));
     assert.strictEqual(new Set(hauteurs).size, 1, `cartes de tailles différentes : ${[...new Set(hauteurs)]}`);
   }
@@ -456,7 +460,12 @@ async function parcours(navigateur, url, theme) {
   await page.click('#menu-actions >> text=Archiver');
   await aller(page, 'livres');
   const titre = page.locator('.carte .titre', { hasText: 'interminable' });
-  assert.strictEqual(await titre.evaluate(lignesDe), 1, 'Livrés : une ligne');
+  assert.strictEqual(await titre.evaluate(lignesDe), await titre.evaluate((t) => t.closest('[data-affichage]').dataset.affichage === 'grandes' ? 2 : 1), 'Livrés : mêmes lignes');
+  // La fiche est le seul endroit où le nom se lit en entier.
+  await titre.locator('xpath=ancestor::article').locator('.ouvrir').click();
+  assert.ok(await page.locator('#detail .carte .titre').evaluate((t) => t.scrollHeight <= t.clientHeight + 1 && t.scrollWidth <= t.clientWidth + 1), 'nom entier sur la fiche');
+  assert.ok(await page.locator('#detail .carte .titre').evaluate((t) => parseFloat(getComputedStyle(t).fontSize) > parseFloat(getComputedStyle(t.closest('.carte').querySelector('.quand')).fontSize)), 'fiche : nom plus gros que la date');
+  await page.click('#detail .barre-fiche button[aria-label=Retour]');
   await page.locator('.carte', { hasText: 'interminable' }).locator('.plus').click();
   await page.click('#menu-actions >> text=Désarchiver');
   await aller(page, 'encours');

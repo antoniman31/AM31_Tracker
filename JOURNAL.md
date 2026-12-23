@@ -433,3 +433,5 @@ Cartes (livrés compris), en-tête, barre du bas, fiches et feuilles ; le mode c
 ### Site : fiche, « Détail du colis » en haut au lieu du nom répété — 23/12/2026
 
 ### Site : sur écran large, la navigation devient un rail à gauche, « Ajouter » en tête — 23/12/2026
+
+### Site : grandes cartes et fiche, nom sur deux lignes et date en plus petit — 23/12/2026
