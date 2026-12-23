@@ -102,16 +102,9 @@ dialog h2 { margin: 0; }
 .tete h2 { min-width: 0; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; overflow: hidden; }
 .croix { flex: none; margin-left: auto; }
 dialog.plein { width: min(100%, var(--d-560px)); max-width: 100%; height: 100%; max-height: 100%; padding: 0; border: 0; border-radius: 0; }
-.entete { background: var(--f); color: var(--c); padding: max(var(--e3), env(safe-area-inset-top)) var(--e4) var(--e4); }
-.entete .rangee { display: flex; justify-content: space-between; align-items: center; margin-bottom: var(--e3); }
-.entete h2 { color: var(--texte); margin: 0; }
 .contenu { padding: var(--e4) var(--e4) max(var(--e5), env(safe-area-inset-bottom)); }
 .copie { display: flex; align-items: center; justify-content: space-between; gap: var(--e3); background: var(--surface); border-radius: var(--rayon); padding: var(--e2) var(--e3); margin-bottom: var(--e2); }
 .copie .sous { margin: 0; }
-.entete { text-align: center; }
-.entete .tuile { width: var(--d-84px); height: var(--d-84px); border-radius: var(--r-entete); margin: 0 auto var(--e2); }
-.entete .etat, .entete .quand { display: block; }
-.entete .quand { font-size: var(--t-date); }
 .onglets { display: flex; position: sticky; top: 0; z-index: 1; background: var(--fond); }
 .onglets button { flex: 1; min-height: var(--cible); border: 0; border-bottom: 3px solid var(--piste); background: none; color: var(--texte2); font-weight: 700; }
 .onglets button[aria-selected="true"] { color: var(--texte); border-bottom-color: var(--accent); }
@@ -252,16 +245,16 @@ dialog.feuille { width: min(100%, var(--d-560px)); max-width: 100%; max-height: 
 .choix .bouton[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: var(--sur-accent); }
 
 /* Cartes en carton, fermées par un ruban à la couleur du transporteur. */
-#liste .carte { background: var(--carton); border-radius: var(--r-carton); box-shadow: inset 0 -4px 0 var(--carton-vide); --c: var(--encre); --f: var(--carton); --texte: var(--encre); --texte2: var(--encre); color: var(--encre); }
-#liste .carte.livre { background: var(--carton-livre); --f: var(--carton-livre); --carton-vide: var(--livre-vide); --etiquette: var(--livre-etiquette); }
-#liste .carte::before, #liste .carte::after { content: ''; position: absolute; top: 0; pointer-events: none; }
-#liste .carte::before { left: 0; right: 0; height: var(--d-14px); border-radius: var(--r-carton) var(--r-carton) 0 0; background: linear-gradient(var(--r) 0 70%, var(--r2) 70%); }
-#liste .carte::after { left: 50%; width: var(--d-34px); margin-left: calc(-1 * var(--d-17px)); height: var(--d-24px); background: var(--r); opacity: .85; }
-#liste .dedans { padding-top: var(--e5); }
+:is(#liste, #detail) .carte { background: var(--carton); border-radius: var(--r-carton); box-shadow: inset 0 -4px 0 var(--carton-vide); --c: var(--encre); --f: var(--carton); --texte: var(--encre); --texte2: var(--encre); color: var(--encre); }
+:is(#liste, #detail) .carte.livre { background: var(--carton-livre); --f: var(--carton-livre); --carton-vide: var(--livre-vide); --etiquette: var(--livre-etiquette); }
+:is(#liste, #detail) .carte::before, :is(#liste, #detail) .carte::after { content: ''; position: absolute; top: 0; pointer-events: none; }
+:is(#liste, #detail) .carte::before { left: 0; right: 0; height: var(--d-14px); border-radius: var(--r-carton) var(--r-carton) 0 0; background: linear-gradient(var(--r) 0 70%, var(--r2) 70%); }
+:is(#liste, #detail) .carte::after { left: 50%; width: var(--d-34px); margin-left: calc(-1 * var(--d-17px)); height: var(--d-24px); background: var(--r); opacity: .85; }
+:is(#liste, #detail) .dedans { padding-top: var(--e5); }
 #liste .plus { top: var(--e4); }
-#liste .tuile { background: var(--etiquette); color: var(--encre); }
-#liste .route i { background: var(--carton-vide); }
-#liste .route .fait i { background: var(--encre); }
+:is(#liste, #detail) .tuile { background: var(--etiquette); color: var(--encre); }
+:is(#liste, #detail) .route i { background: var(--carton-vide); }
+:is(#liste, #detail) .route .fait i { background: var(--encre); }
 #liste .fond-glisse, #liste .glisse .fond-glisse { border-radius: var(--r-carton); }
 .quand svg { width: .9em; height: .9em; fill: currentColor; margin-right: var(--e1); vertical-align: -.1em; }
 /* En liste, le ruban passe sur le côté : en haut il mangerait la ligne. */
@@ -271,14 +264,6 @@ dialog.feuille { width: min(100%, var(--d-560px)); max-width: 100%; max-height: 
 #liste [data-affichage="liste"] .plus { top: 50%; }
 
 /* La fiche est le même carton, ruban compris. Les boutons retour et menu gardent les couleurs du thème. */
-.entete { position: relative; background: var(--carton); }
-.entete.livre { background: var(--carton-livre); --carton-vide: var(--livre-vide); --etiquette: var(--livre-etiquette); }
-.entete::before, .entete::after { content: ''; position: absolute; top: 0; pointer-events: none; }
-.entete::before { left: 0; right: 0; height: var(--d-14px); background: linear-gradient(var(--r) 0 70%, var(--r2) 70%); }
-.entete::after { left: 50%; width: var(--d-44px); margin-left: calc(-1 * var(--d-22px)); height: var(--d-30px); background: var(--r); opacity: .85; }
-.entete { padding-top: calc(max(var(--e3), env(safe-area-inset-top)) + var(--e4)); }
-.entete h2, .entete .etat, .entete .quand { color: var(--encre); }
-.entete .tuile { background: var(--etiquette); color: var(--encre); }
 
 /* Réglages en tuiles de carton, et même carton dans toutes les fiches du bas. Pas de ruban ici. */
 .tuiles-reglages { display: grid; grid-template-columns: 1fr 1fr; gap: var(--e2); margin-top: var(--e3); }
@@ -315,8 +300,6 @@ dialog.feuille.a-pied .caisse { padding-bottom: 0; }
 .pied .barre button.principal { border-color: var(--accent); }
 /* La fiche d'un colis : mêmes onglets en bas, même quand le contenu est court. */
 #detail[open] { display: flex; flex-direction: column; }
-#detail .contenu { flex: 1 0 auto; }
-#detail .onglets.pied { position: sticky; top: auto; bottom: 0; flex: none; padding-bottom: env(safe-area-inset-bottom); background: var(--fond); }
 dialog.feuille .apropos { margin-bottom: var(--e3); }
 /* Feuille ou fiche ouverte : ce qui est derrière ne bouge pas. */
 :root:has(dialog[open]) { overflow: hidden; }
@@ -331,24 +314,36 @@ nav { background: var(--carton); border-top: 0; box-shadow: inset 0 4px 0 var(--
 nav button { color: var(--encre); min-height: var(--d-56px); border-radius: var(--rayon); }
 nav button[aria-current="page"] { background: var(--accent); color: var(--sur-accent); }
 
-/* La fiche d'un colis : carton en haut, étiquette détachable dessous. */
-#detail { background: var(--carton); color: var(--encre); }
-#detail:has(.entete.livre) { --carton: var(--carton-livre); --carton-vide: var(--livre-vide); --etiquette: var(--livre-etiquette); --etiquette-sombre: var(--livre-etiquette-sombre); }
-#detail .entete { background: var(--carton); }
-#detail .contenu { margin: 0 var(--e2) var(--e2); padding: var(--e3) var(--e2) var(--e4); border-top: 3px dashed var(--carton-vide); border-radius: 0 0 var(--r-carton) var(--r-carton); background: var(--etiquette); color: var(--encre); color-scheme: light;
-  --fond: var(--etiquette); --surface: var(--etiquette-sombre); --texte: var(--encre); --texte2: var(--encre); --bord: var(--carton-vide); --piste: var(--carton-vide); --alerte: var(--alerte-carton); }
-#detail .onglets.pied { background: var(--carton); --texte: var(--encre); --texte2: var(--encre); --piste: var(--carton-vide); --accent: var(--encre); }
+/* La fiche d'un colis : l'en-tête de la liste, la carte en grand, des panneaux en carton, les onglets de la barre du bas. */
+#detail { background: var(--label); color: var(--label-texte); }
+.barre-fiche { display: flex; align-items: center; gap: var(--e3); padding: max(var(--e3), env(safe-area-inset-top)) var(--e4) var(--e3); background: var(--carton); box-shadow: inset 0 -4px 0 var(--carton-vide); color: var(--encre); }
+.barre-fiche h2 { flex: 1; min-width: 0; margin: 0; overflow-wrap: anywhere; color: var(--encre); }
+#detail .barre-fiche .bouton { flex: none; background: var(--etiquette); color: var(--encre); --bord: var(--carton-vide); }
+#detail .carte.entete { flex: none; margin: var(--e3) var(--e4) 0; }
+#detail .carte .tuile { width: var(--d-68px); height: var(--d-68px); border-radius: var(--r-tuile-grande); }
+#detail .carte .quand { font-size: var(--t-enorme); }
+#detail .contenu { flex: 1 0 auto; padding: 0 var(--e4) var(--e4); color-scheme: light; --fond: var(--label); --surface: var(--etiquette); --texte: var(--label-texte); --texte2: var(--label-texte); --bord: var(--carton-vide); --piste: var(--carton-vide); }
+#detail .contenu .bloc { background: var(--carton); color: var(--encre); box-shadow: inset 0 -4px 0 var(--carton-vide); border-radius: var(--r-carton); --texte: var(--encre); --texte2: var(--encre); --alerte: var(--alerte-carton); }
+#detail:has(.entete.livre) .contenu .bloc { background: var(--carton-livre); --carton-vide: var(--livre-vide); }
+#detail .contenu .bouton:not(.principal) { background: var(--etiquette); color: var(--encre); }
+#detail .contenu select { color: var(--encre); }
+/* Actions de la fiche : des ronds alignés sur un même carton. */
+#detail .actions { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; align-items: start; gap: var(--e1); margin-top: var(--e3); padding: var(--e3) var(--e1); }
+#detail .actions label { display: flex; justify-content: center; margin: 0; }
+#detail .action { display: flex; flex-direction: column; align-items: center; justify-content: flex-start; gap: var(--e1); width: 100%; min-width: 0; min-height: var(--cible); margin: 0; padding: 0; border: 0; background: none; color: var(--encre); font: inherit; font-size: var(--t-petit); font-weight: 600; text-align: center; text-decoration: none; cursor: pointer; }
+#detail .rond-action { display: grid; place-items: center; width: var(--d-56px); height: var(--d-56px); border-radius: 50%; border: 2px solid var(--carton-vide); background: var(--etiquette); color: var(--encre); }
+#detail .rond-action svg { fill: currentColor; }
+#detail .action.principal .rond-action { background: var(--accent); border-color: var(--accent); color: var(--sur-accent); }
+#detail .onglets.pied { position: sticky; top: auto; bottom: 0; flex: none; }
+#detail .onglets.pied { background: var(--carton); box-shadow: inset 0 4px 0 var(--carton-vide); gap: var(--e2); padding: var(--e2) var(--e2) max(var(--e2), env(safe-area-inset-bottom)); }
+#detail .onglets.pied button { min-height: var(--d-56px); border: 0; border-radius: var(--rayon); color: var(--encre); }
+#detail .onglets.pied button[aria-selected="true"] { background: var(--accent); color: var(--sur-accent); }
 
 /* Le corps de la page est une étiquette posée sur un carton plus sombre ; les deux suivent le thème. */
 main { width: calc(100% - var(--e4)); margin: var(--e2) auto 0; padding-inline: var(--e2); min-height: calc(100vh - var(--d-8rem)); background: var(--label); border-top: 3px dashed var(--carton-vide); border-radius: var(--r-carton); }
 #resume, main .vide, #outils label { color: var(--label-texte); }
-/* Tous les boutons ont la même teinte ; les panneaux de la fiche restent un ton plus foncé. */
-#detail .contenu .bouton:not(.principal) { background: var(--etiquette); }
 .coche.oui { background: var(--accent); border-color: var(--accent); color: var(--sur-accent); }
 
-/* L'étiquette de la fiche suit le thème : en sombre elle a la couleur du fond de la page. */
-#detail .contenu { background: var(--label); color: var(--label-texte); --fond: var(--label); --surface: var(--label-panneau); --texte: var(--label-texte); --texte2: var(--label-texte); }
-#detail .contenu .bouton:not(.principal) { color: var(--encre); }
 /* Logo sur une étiquette à talon qui suit le thème ; il prend la couleur du carton (dérogation dans CLAUDE.md). */
 dialog.feuille .apropos { padding: var(--e3) var(--e3) 0; border-radius: var(--r-carton); background: var(--label); color: var(--label-texte); box-shadow: inset 0 -4px 0 var(--carton-vide); --accent: var(--carton); }
 dialog.feuille .apropos p { justify-self: stretch; margin: var(--e3) calc(-1 * var(--e3)) 0; padding: var(--e3) var(--e3) var(--e4); border-top: 3px dashed var(--carton-vide); }
