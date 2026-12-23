@@ -453,3 +453,5 @@ Cartes (livrés compris), en-tête, barre du bas, fiches et feuilles ; le mode c
 ### Site : jour des dates sur deux chiffres, année sur deux chiffres hors année en cours — 23/12/2026
 
 ### Site : mois avec une majuscule partout — 23/12/2026
+
+### Site : pastilles « J- » de même largeur dans les quatre vues — 23/12/2026

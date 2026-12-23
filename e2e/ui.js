@@ -945,7 +945,7 @@ async function rail(navigateur, url, theme) {
   }
 }
 
-// Petites cartes : la pastille est au même endroit et de la même largeur, quels que soient la date et le délai.
+// La pastille est au même endroit et de la même largeur, quels que soient la date et le délai.
 async function alignement(navigateur, url) {
   const contexte = await navigateur.newContext({ viewport: { width: 390, height: 844 } });
   const page = await contexte.newPage();
@@ -954,9 +954,16 @@ async function alignement(navigateur, url) {
   await page.setInputFiles('#fichier', { name: 'a.json', mimeType: 'application/json', buffer: Buffer.from(JSON.stringify({ colis:
     [3, 36, 100].map((n) => ({ id: 'p' + n, nom: 'Colis ' + n, transporteur: 'colissimo', statut: 'commande', prevue: jour(n) })) })) });
   await page.locator('#liste .carte').first().waitFor();
-  await page.click('#affichage');
-  const places = await page.locator('#liste .carte .ligne-date .rebours').evaluateAll((l) => l.map((p) => { const r = p.getBoundingClientRect(); return `${Math.round(r.left)}-${Math.round(r.right)}`; }));
-  assert.deepStrictEqual([places.length, new Set(places).size], [3, 1], `pastilles non alignées : ${places}`);
+  // Les quatre affichages : la pastille commence et finit au même endroit dans chaque carte.
+  for (let i = 0; i < 4; i++) {
+    const nom = await page.getAttribute('#affichage', 'aria-label');
+    const places = await page.locator('#liste .carte').evaluateAll((l) => l.map((c) => {
+      const r = [...c.querySelectorAll('.rebours')].find((x) => x.getClientRects().length).getBoundingClientRect(), k = c.getBoundingClientRect();
+      return `${Math.round(r.left - k.left)}-${Math.round(r.right - k.left)}`;
+    }));
+    assert.deepStrictEqual([places.length, new Set(places).size], [3, 1], `pastilles non alignées (${nom}) : ${places}`);
+    await page.click('#affichage');
+  }
   await contexte.close();
 }
 
