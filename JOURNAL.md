@@ -403,3 +403,5 @@ Cartes (livrés compris), en-tête, barre du bas, fiches et feuilles ; le mode c
 ### Site : sur la fiche, le nom va jusqu'au bord de la carte — 23/12/2026
 
 ### Site : vue Liste, date avec le transporteur, « livré » plus en double ; nom sur une seule ligne dans les quatre affichages — 23/12/2026
+
+### Site : petites cartes, nom jusqu'au menu et date sur la ligne du transporteur — 23/12/2026

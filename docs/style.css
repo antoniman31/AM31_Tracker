@@ -186,10 +186,15 @@ dialog.feuille { width: min(100%, var(--d-560px)); max-width: 100%; max-height: 
 [data-affichage="grandes"] .tuile { width: var(--d-68px); height: var(--d-68px); border-radius: var(--r-tuile-grande); }
 [data-affichage="grandes"] .quand { font-size: var(--t-enorme); }
 [data-affichage="petites"] { gap: var(--e2); }
-[data-affichage="petites"] .dedans { display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: var(--e2); align-items: center; padding-bottom: var(--e2); }
-[data-affichage="petites"] .haut { padding-right: 0; }
+/* Comme la liste : le nom prend la largeur jusqu'au menu, la date partage la ligne du transporteur. */
+[data-affichage="petites"] .dedans { display: grid; grid-template-columns: auto auto minmax(0, 1fr) auto; align-items: center; padding-bottom: var(--e2); }
+[data-affichage="petites"] :is(.haut, .corps) { display: contents; }
+[data-affichage="petites"] .coche { grid-area: 1 / 1 / 3 / 2; margin-right: var(--e3); }
+[data-affichage="petites"] .tuile { grid-area: 1 / 2 / 3 / 3; margin-right: var(--e3); }
+[data-affichage="petites"] .titre { grid-area: 1 / 3 / 2 / 5; align-self: end; margin-right: var(--cible); }
+[data-affichage="petites"] .etat { grid-area: 2 / 3 / 3 / 4; align-self: start; }
+[data-affichage="petites"] .quand { grid-area: 2 / 4 / 3 / 5; align-self: start; margin: 0 var(--cible) 0 0; padding-left: var(--e2); font-size: var(--t-petit); }
 [data-affichage="petites"] .tuile { width: var(--d-48px); height: var(--d-48px); border-radius: var(--r-vignette); }
-[data-affichage="petites"] .quand { margin: 0 var(--cible) 0 0; font-size: var(--t-texte); }
 [data-affichage="petites"] .route, [data-affichage="petites"] .retrait { grid-column: 1 / -1; margin-top: 0; justify-self: stretch; }
 [data-affichage="petites"] .route { margin-top: var(--e3); }
 [data-affichage="petites"] .retrait { justify-self: start; }
