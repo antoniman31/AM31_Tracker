@@ -796,7 +796,7 @@
     retour.setAttribute('aria-label', 'Retour');
     var plus = bouton('', 'more_vert', 'rond', function () { ouvrirMenu(c); });
     plus.setAttribute('aria-label', 'Actions');
-    var titre = el('h2', '', c.nom);
+    var titre = el('h2', '', 'Détail du colis');
     titre.id = 'detail-titre';
     tete.append(retour, titre, plus);
     var fiche = el('article', 'carte entete' + (c.statut === 'livre' ? ' livre' : ''));

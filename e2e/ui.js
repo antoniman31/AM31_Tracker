@@ -131,6 +131,9 @@ async function controler(page, ou) {
       return r < 3 ? [`${b.getAttribute('aria-label') || b.textContent || b.id} ${r.toFixed(1)}`] : [];
     });
   }), [], `icône peu visible (${ou})`);
+  // Fiche ouverte : le haut dit où on est, le nom n'est écrit qu'une fois, sur la carte.
+  const hautFiche = await page.evaluate(() => document.querySelector('#detail[open] #detail-titre')?.textContent ?? null);
+  if (hautFiche !== null) assert.strictEqual(hautFiche, 'Détail du colis', ou);
   // Toutes les feuilles du bas : entièrement en carton, sans ruban, onglets en bas et aucun vide sous le contenu.
   const fautes = await page.evaluate((carton) => [...document.querySelectorAll('dialog.feuille[open]')].flatMap((d) => {
     d.getAnimations().forEach((a) => a.finish());
