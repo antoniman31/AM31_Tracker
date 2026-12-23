@@ -1025,6 +1025,18 @@
   }
   matchMedia('(prefers-color-scheme: dark)').addEventListener('change', teinterBarre);
 
+  // L'en-tête s'amincit en défilant. Deux seuils éloignés, et seulement si la page est assez longue :
+  // sa propre réduction déplace le contenu et le ferait sinon clignoter entre les deux tailles.
+  function ajusterEntete() {
+    var e = document.querySelector('header'), reste = document.documentElement.scrollHeight - innerHeight;
+    if (scrollY <= 8) e.classList.remove('reduit');
+    else if (scrollY > 140 && reste > 240) e.classList.add('reduit');
+  }
+  addEventListener('scroll', ajusterEntete, { passive: true });
+  document.querySelector('.etiquette-titre').addEventListener('click', function () {
+    scrollTo({ top: 0, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+  });
+
   function proposerTransporteur() {
     if (!transporteurChoisi) form.elements.transporteur.value = Colis.devinerTransporteur(form.elements.numero.value) || regles.transporteur || 'autre';
     etiqueter(form.elements.transporteur);
