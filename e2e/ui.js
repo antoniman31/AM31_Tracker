@@ -25,8 +25,8 @@ const servir = () => new Promise((ok) => {
 
 // Contraste de chaque texte visible avec le premier fond opaque derrière lui.
 // Brun cuir et crème le jour ; kraft clair et papier kraft la nuit.
-const CHOIX = { light: 'rgb(111, 74, 34)', dark: 'rgb(220, 180, 119)' }, PAPIER = { light: 'rgb(247, 236, 216)', dark: 'rgb(227, 201, 155)' };
-const CARTON = { light: 'rgb(185, 141, 88)', dark: 'rgb(110, 76, 43)' }, LIVRE = { light: 'rgb(184, 182, 178)', dark: 'rgb(81, 76, 69)' };
+const CHOIX = { light: 'rgb(90, 58, 24)', dark: 'rgb(220, 180, 119)' }, PAPIER = { light: 'rgb(241, 223, 185)', dark: 'rgb(227, 201, 155)' };
+const CARTON = { light: 'rgb(194, 154, 102)', dark: 'rgb(110, 76, 43)' }, LIVRE = { light: 'rgb(184, 182, 178)', dark: 'rgb(81, 76, 69)' };
 const cartonDe = async (page) => CARTON[await page.evaluate(() => { const t = document.documentElement.dataset.theme; return t ? (t === 'sombre' ? 'dark' : 'light') : (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'); })];
 const textesPeuLisibles = (page) => page.evaluate(() => {
   const rvb = (c) => c.match(/[\d.]+/g).map(Number);
@@ -262,7 +262,7 @@ async function parcours(navigateur, url, theme) {
   const fonds = await page.evaluate(() => ['header', 'nav'].map((s) => getComputedStyle(document.querySelector(s)).backgroundColor));
   assert.deepStrictEqual(fonds, [CARTON[theme], CARTON[theme]], 'en-tête et barre en carton');
   // La barre d'état du téléphone suit le même carton.
-  assert.strictEqual(await page.getAttribute('meta[name=theme-color]', 'content'), theme === 'dark' ? '#6e4c2b' : '#b98d58');
+  assert.strictEqual(await page.getAttribute('meta[name=theme-color]', 'content'), theme === 'dark' ? '#6e4c2b' : '#c29a66');
   assert.strictEqual(await page.locator('header #puces button').count() > 1, true, 'filtres dans l\'en-tête');
   // La fiche d'un colis : en-tête comme la liste, la carte avec son ruban, onglets comme la barre du bas.
   await page.locator('.ouvrir').first().click();
@@ -274,7 +274,7 @@ async function parcours(navigateur, url, theme) {
         st('#detail .carte.entete', '::before').backgroundImage.startsWith('linear-gradient'), st('#detail .onglets [aria-selected=true]').backgroundColor,
         [...document.querySelectorAll('#detail .contenu .bloc')].map((b) => getComputedStyle(b).backgroundColor)];
     });
-    const label = theme === 'dark' ? 'rgb(26, 18, 10)' : 'rgb(247, 236, 216)';
+    const label = theme === 'dark' ? 'rgb(26, 18, 10)' : 'rgb(233, 216, 184)';
     assert.deepStrictEqual(fiche.slice(0, 5), [label, CARTON[theme], CARTON[theme], true, CHOIX[theme]], nom);
     assert.deepStrictEqual(fiche[5].filter((f) => f !== CARTON[theme]), [], `panneaux en carton (${nom})`);
     assert.deepStrictEqual(await page.locator('#detail .contenu .bouton:not(.principal)').evaluateAll((l, papier) => [...new Set(l.map((b) => getComputedStyle(b).backgroundColor))].filter((c) => c !== papier), PAPIER[theme]), [], `boutons crème (${nom})`);
@@ -724,10 +724,10 @@ async function parcours(navigateur, url, theme) {
   await fermerRubrique(page);
   await aller(page, 'encours');
   const teintes = () => page.evaluate(() => ['body', 'main', 'nav [aria-current=page]', 'header .bouton'].map((s) => getComputedStyle(document.querySelector(s)).backgroundColor));
-  const fond = theme === 'dark' ? ['rgb(26, 18, 10)', 'rgb(26, 18, 10)'] : ['rgb(217, 192, 154)', 'rgb(247, 236, 216)'];
+  const fond = theme === 'dark' ? ['rgb(26, 18, 10)', 'rgb(26, 18, 10)'] : ['rgb(233, 216, 184)', 'rgb(233, 216, 184)'];
   assert.deepStrictEqual(await teintes(), fond.concat(CHOIX[theme], PAPIER[theme]));
-  // La nuit, le carton garde son grain ; le jour, il est lisse.
-  assert.deepStrictEqual(await page.evaluate(() => ['header', 'nav', '.carte'].map((q) => getComputedStyle(document.querySelector(q)).backgroundImage.startsWith('url("data:image/svg+xml'))), Array(3).fill(theme === 'dark'), 'fibres du carton');
+  // Le carton a le même grain de jour comme de nuit.
+  assert.deepStrictEqual(await page.evaluate(() => ['header', 'nav', '.carte'].map((q) => getComputedStyle(document.querySelector(q)).backgroundImage.startsWith('url("data:image/svg+xml'))), Array(3).fill(true), 'fibres du carton');
   await page.click('#ouvrir-reglages');
   // Logo AM.31 : trois masques chargés, et deux appuis rapprochés alternent la couleur.
   assert.strictEqual(await page.locator('#logo i').count(), 3, 'logo AM.31 absent');
@@ -737,9 +737,9 @@ async function parcours(navigateur, url, theme) {
   await groupe(page, '#logo');
   // Le logo est sur une étiquette à talon, intégrée au carton : aucun fond sous le logo lui-même.
   assert.deepStrictEqual(await page.evaluate(() => [getComputedStyle(document.querySelector('#logo')).backgroundColor, getComputedStyle(document.querySelector('#rg-apropos .apropos')).backgroundColor, getComputedStyle(document.querySelector('#rg-apropos .apropos p')).borderTopStyle]),
-    ['rgba(0, 0, 0, 0)', theme === 'dark' ? 'rgb(26, 18, 10)' : 'rgb(247, 236, 216)', 'dashed']);
+    ['rgba(0, 0, 0, 0)', theme === 'dark' ? 'rgb(26, 18, 10)' : 'rgb(233, 216, 184)', 'dashed']);
   // Logo à la couleur du carton du thème (dérogation datée dans CLAUDE.md).
-  assert.strictEqual(await page.evaluate(() => getComputedStyle(document.querySelector('#logo')).getPropertyValue('--accent').trim()), theme === 'dark' ? '#6e4c2b' : '#b98d58');
+  assert.strictEqual(await page.evaluate(() => getComputedStyle(document.querySelector('#logo')).getPropertyValue('--accent').trim()), theme === 'dark' ? '#6e4c2b' : '#c29a66');
   await controler(page, `${theme}, étiquette du logo`);
   await page.dblclick('#logo');
   assert.strictEqual(await page.getAttribute('#logo', 'data-couleur'), 'origine');
