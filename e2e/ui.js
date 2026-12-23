@@ -335,7 +335,9 @@ async function parcours(navigateur, url, theme) {
       return [vues.length, r.left >= q.right, r.top < q.bottom && r.bottom > q.top, r.height >= 24];
     }), [1, true, true, true], `compte à rebours de la fiche (${nom})`);
     // Les actions sont des ronds sur un carton : crème, brun cuir pour la principale, 48 px au moins.
-    if (nom !== 'infos') {
+    // Notes n'a plus de bloc « Modifier » : le « ⋮ » du haut le propose déjà (23/12/2026).
+    if (nom === 'notes') assert.strictEqual(await page.locator('#detail .contenu .action').count(), 0, 'Notes sans bouton Modifier');
+    if (nom === 'suivi') {
       const ronds = await page.locator('#detail .actions .action').evaluateAll((l) => l.map((b) => [b.classList.contains('principal') ? 'principal' : 'autre', getComputedStyle(b.firstElementChild).backgroundColor, b.getBoundingClientRect().height >= 48]));
       assert.ok(ronds.length, `des actions rondes (${nom})`);
       assert.deepStrictEqual(ronds, ronds.map(([r]) => [r, r === 'principal' ? CHOIX[theme] : PAPIER[theme], true]), nom);
