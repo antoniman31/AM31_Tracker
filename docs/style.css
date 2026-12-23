@@ -344,7 +344,14 @@ header { flex-wrap: wrap; max-width: none; padding-bottom: var(--e3); padding-in
 header .bouton.rond { background: var(--etiquette); color: var(--encre); }
 /* Nom de l'appli en étiquette d'expédition. La taille suit la largeur pour tenir à 200 % ; le code-barres est décoratif. */
 #titre-page { font-size: min(var(--t-grand), 8.5vw); }
-.etiquette-titre { display: flex; flex-wrap: wrap; align-items: center; gap: var(--e1) var(--e2); padding: var(--e2); border-radius: var(--r-coche); background: var(--etiquette); color: var(--encre); }
+.etiquette-titre { display: flex; flex-wrap: wrap; align-items: center; gap: var(--e1) var(--e2); min-height: var(--cible); padding: var(--e2); border: 0; border-radius: var(--r-coche); background: var(--etiquette); color: var(--encre); font: inherit; text-align: left; cursor: pointer; }
+/* En-tête accroché ; réduit, il ne garde que le nom et les boutons. La marge de défilement évite qu'il cache ce qui prend le focus. */
+header { position: sticky; top: 0; z-index: 3; }
+html { scroll-padding-top: calc(var(--cible) + var(--e5)); }
+header.reduit { padding-top: max(var(--e2), env(safe-area-inset-top)); }
+header.reduit :is(.barres, .puces) { display: none; }
+header.reduit #titre-page { margin: 0; font-size: var(--t-texte); }
+header.reduit .etiquette-titre { padding-block: var(--e1); }
 .etiquette-titre > svg { width: var(--d-28px); height: var(--d-28px); flex: none; fill: currentColor; }
 .etiquette-titre .colonne { display: grid; gap: var(--e1); }
 .etiquette-titre .nom { font-family: ui-monospace, monospace; line-height: 1; white-space: nowrap; }

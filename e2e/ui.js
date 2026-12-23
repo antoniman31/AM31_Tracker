@@ -97,7 +97,7 @@ async function controler(page, ou) {
     const h = document.querySelector('#titre-page'), e = h.querySelector('.etiquette-titre'), n = h.querySelector('.nom'), c = h.querySelector('.barres');
     if (!e || !n || !c) return ['pas d\'étiquette'];
     const r = e.getBoundingClientRect();
-    return [h.textContent.trim(), getComputedStyle(e).backgroundColor, r.left >= 0 && r.right <= innerWidth && e.scrollWidth <= e.clientWidth + 1, n.getClientRects().length === 1, c.getBoundingClientRect().height > 3];
+    return [h.textContent.trim(), getComputedStyle(e).backgroundColor, r.left >= 0 && r.right <= innerWidth && e.scrollWidth <= e.clientWidth + 1, n.getClientRects().length === 1, !!h.closest('header.reduit') || c.getBoundingClientRect().height > 3];
   }), ['AM31_Tracker', PAPIER_EN_TETE, true, true, true], `étiquette de l'en-tête (${ou})`);
   // Deux passes : telle quelle, puis sur un écran étroit avec le plus grand texte, là où les libellés débordent.
   const colles = await textesColles(page), taille = page.viewportSize();
@@ -270,6 +270,19 @@ async function parcours(navigateur, url, theme) {
   assert.strictEqual(await page.locator('.carte').count(), 10);
   assert.strictEqual(await page.locator('#liste .titre img').count(), 0, 'le texte saisi ne doit pas devenir du HTML');
   await controler(page, `${theme}, liste`);
+  // En-tête accroché : en défilant il s'amincit (ni code-barres ni filtres), et toucher le nom remonte en haut.
+  const entete = () => page.evaluate(() => {
+    const h = document.querySelector('header'), r = h.getBoundingClientRect(), b = h.querySelector('button.etiquette-titre');
+    return { haut: Math.round(r.top), h: r.height, y: scrollY, barres: h.querySelector('.barres').checkVisibility(), filtres: h.querySelector('.puces')?.checkVisibility() ?? false, cible: !!b && b.getBoundingClientRect().height >= 48 };
+  });
+  const grand = await entete();
+  await page.evaluate(() => scrollTo(0, document.documentElement.scrollHeight));
+  await page.waitForTimeout(200);
+  const fin = await entete();
+  assert.deepStrictEqual([fin.haut, fin.h < grand.h, fin.barres, fin.filtres, fin.cible, grand.barres, grand.filtres], [0, true, false, false, true, true, true], 'en-tête réduit en défilant');
+  await controler(page, `${theme}, liste défilée`);
+  await page.click('header button.etiquette-titre');
+  await page.waitForFunction(() => scrollY === 0 && document.querySelector('header .barres').checkVisibility(), null, { timeout: 3000 });
   const fonds = await page.evaluate(() => ['header', 'nav'].map((s) => getComputedStyle(document.querySelector(s)).backgroundColor));
   assert.deepStrictEqual(fonds, [CARTON[theme], CARTON[theme]], 'en-tête et barre en carton');
   // La barre d'état du téléphone suit le même carton.
