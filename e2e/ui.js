@@ -316,14 +316,18 @@ async function parcours(navigateur, url, theme) {
     await controler(page, `${theme}, ${nom}`);
     assert.strictEqual(await page.evaluate(() => document.documentElement.scrollWidth > innerWidth), false, `défilement horizontal (${nom})`);
     // En liste : le nom va jusqu'au menu, la date passe en dessous et « livré » n'est pas écrit deux fois.
-    // Compte à rebours en pastille sur l'icône : entière, dans la carte, sans la faire grossir.
-    assert.deepStrictEqual(await page.locator('.carte').evaluateAll((l) => {
+    // Compte à rebours : une seule pastille par carte, au-dessus du rebord. En liste au bout de la ligne du nom, ailleurs centrée sur le bas de l'icône.
+    assert.deepStrictEqual(await page.locator('.carte').evaluateAll((l, liste) => {
       const c = l.find((x) => x.querySelector('.rebours'));
       if (!c) return ['aucune pastille'];
-      const p = c.querySelector('.rebours').getBoundingClientRect(), t = c.querySelector('.tuile').getBoundingClientRect(), k = c.getBoundingClientRect();
-      const couvre = [...c.querySelectorAll('.titre, .etat, .quand')].some((x) => { const q = x.getBoundingClientRect(); return q.width > 1 && p.left < q.right && p.right > q.left && p.top < q.bottom && p.bottom > q.top; });
-      return [/^J[-+]\d+$/.test(c.querySelector('.rebours').textContent), p.width > 0 && p.left >= k.left && p.right <= k.right && p.bottom <= k.bottom, p.top < t.bottom && p.bottom > t.bottom, Math.abs((p.left + p.right) - (t.left + t.right)) < 3, !couvre];
-    }), [true, true, true, true, true], `pastille du compte à rebours (${nom})`);
+      const vues = [...c.querySelectorAll('.rebours')].filter((x) => x.getClientRects().length);
+      if (vues.length !== 1) return [`${vues.length} pastilles visibles`];
+      const p = vues[0].getBoundingClientRect(), t = c.querySelector('.tuile').getBoundingClientRect(), n = c.querySelector('.titre').getBoundingClientRect(), k = c.getBoundingClientRect();
+      const couvre = [...c.querySelectorAll('.titre, .etat, .quand')].some((x) => { const q = x.getBoundingClientRect(); return q.width > 1 && p.left < q.right - 0.5 && p.right > q.left + 0.5 && p.top < q.bottom - 0.5 && p.bottom > q.top + 0.5; });
+      const place = liste ? p.left >= n.right - 0.5 && p.top < n.bottom && p.bottom > n.top && p.left > t.right
+        : p.top < t.bottom && p.bottom > t.bottom && Math.abs((p.left + p.right) - (t.left + t.right)) < 3;
+      return [/^J[-+]\d+$/.test(vues[0].textContent), p.width > 0 && p.left >= k.left && p.right <= k.right && p.bottom <= k.bottom - 4, place, !couvre];
+    }, nom === 'liste'), [true, true, true, true], `pastille du compte à rebours (${nom})`);
     // Petites cartes comme la liste : la date partage la ligne du transporteur, le nom va jusqu'au menu.
     if (nom === 'petites cartes') {
       assert.deepStrictEqual(await page.locator('.carte').evaluateAll((l) => l.filter((c) => {
@@ -334,7 +338,8 @@ async function parcours(navigateur, url, theme) {
     if (nom === 'liste') {
       assert.deepStrictEqual(await page.locator('.carte').evaluateAll((l) => l.filter((c) => {
         const r = (q) => c.querySelector(q).getBoundingClientRect();
-        return !(r('.quand').top >= r('.titre').bottom - 1 && r('.plus').left - r('.titre').right < 16);
+        // En liste, le bout de la ligne du nom est pris par la pastille : c'est la ligne entière qui va jusqu'au menu.
+        return !(r('.quand').top >= r('.titre').bottom - 1 && r('.plus').left - r('.ligne-nom').right < 16);
       }).map((c) => c.querySelector('.titre').textContent)), [], 'date sous le nom, nom jusqu\'au menu');
       assert.ok(await page.locator('.carte').first().evaluate((c) => {
         c.classList.add('livre');

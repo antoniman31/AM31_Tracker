@@ -411,3 +411,5 @@ Cartes (livrés compris), en-tête, barre du bas, fiches et feuilles ; le mode c
 ### Site : compte à rebours en pastille sur l'icône des colis en cours — 23/12/2026
 
 ### Nom de l'appli : AM31_Tracker partout, étiquette d'expédition en en-tête sur les trois onglets — 23/12/2026
+
+### Site : en vue liste, le compte à rebours passe au bout de la ligne du nom (il débordait de la carte) — 23/12/2026
