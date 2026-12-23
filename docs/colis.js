@@ -204,10 +204,12 @@
   }
 
   var JOUR_SEMAINE = new Intl.DateTimeFormat('fr-FR', { timeZone: 'UTC', weekday: 'long' });
-  var JOUR_MOIS = new Intl.DateTimeFormat('fr-FR', { timeZone: 'UTC', day: 'numeric', month: 'long' });
+  // Jour toujours sur deux chiffres ; l'année (deux chiffres) seulement quand ce n'est pas l'année en cours.
+  var JOUR_MOIS = new Intl.DateTimeFormat('fr-FR', { timeZone: 'UTC', day: '2-digit', month: 'long' });
+  var JOUR_MOIS_AN = new Intl.DateTimeFormat('fr-FR', { timeZone: 'UTC', day: '2-digit', month: 'long', year: '2-digit' });
 
-  var LIVRAISON = new Intl.DateTimeFormat('fr-FR', { timeZone: 'Europe/Paris', day: 'numeric', month: 'short' });
-  var LIVRAISON_AN = new Intl.DateTimeFormat('fr-FR', { timeZone: 'Europe/Paris', day: 'numeric', month: 'short', year: 'numeric' });
+  var LIVRAISON = new Intl.DateTimeFormat('fr-FR', { timeZone: 'Europe/Paris', day: '2-digit', month: 'short' });
+  var LIVRAISON_AN = new Intl.DateTimeFormat('fr-FR', { timeZone: 'Europe/Paris', day: '2-digit', month: 'short', year: '2-digit' });
   function libelleLivraison(colis, maintenant) {
     var le = dateLivraison(colis);
     var memeAnnee = JOUR_PARIS.format(le).slice(0, 4) === JOUR_PARIS.format(maintenant).slice(0, 4);
@@ -221,7 +223,8 @@
     if (n < 0) return 'En retard';
     if (n === 0) return 'Aujourd\'hui';
     if (n === 1) return 'Demain';
-    var t = (n < 7 ? JOUR_SEMAINE : JOUR_MOIS).format(Date.parse(colis.prevue));
+    var cetteAnnee = colis.prevue.slice(0, 4) === JOUR_PARIS.format(maintenant).slice(0, 4);
+    var t = (n < 7 ? JOUR_SEMAINE : cetteAnnee ? JOUR_MOIS : JOUR_MOIS_AN).format(Date.parse(colis.prevue));
     return t.charAt(0).toUpperCase() + t.slice(1);
   }
 

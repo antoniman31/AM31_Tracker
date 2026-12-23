@@ -130,6 +130,9 @@ test('quand : libellé de la date en heure de Paris', () => {
   assert.strictEqual(q('2027-03-30'), 'Demain');
   assert.strictEqual(q('2027-04-01'), 'Jeudi');
   assert.strictEqual(q('2027-04-12'), '12 avril');
+  // Jour sur deux chiffres ; l'année, sur deux chiffres aussi, seulement si ce n'est pas l'année en cours.
+  assert.strictEqual(q('2027-05-03'), '03 mai');
+  assert.strictEqual(q('2028-04-02'), '02 avril 28');
   assert.strictEqual(q('2027-03-27'), 'En retard');
   assert.strictEqual(q(''), 'Bientôt');
   assert.strictEqual(q('2027-03-27', 'livre'), 'Livré');
