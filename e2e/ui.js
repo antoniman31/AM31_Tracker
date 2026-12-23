@@ -279,6 +279,12 @@ async function parcours(navigateur, url, theme) {
     assert.deepStrictEqual(fiche[5].filter((f) => f !== CARTON[theme]), [], `panneaux en carton (${nom})`);
     assert.deepStrictEqual(await page.locator('#detail .contenu .bouton:not(.principal)').evaluateAll((l, papier) => [...new Set(l.map((b) => getComputedStyle(b).backgroundColor))].filter((c) => c !== papier), PAPIER[theme]), [], `boutons crème (${nom})`);
     await controler(page, `${theme}, étiquette ${nom}`);
+    // Sur la fiche comme en grandes cartes : une seule pastille, grande, à droite de la date.
+    assert.deepStrictEqual(await page.evaluate(() => {
+      const vues = [...document.querySelectorAll('#detail .rebours')].filter((p) => p.checkVisibility());
+      const q = document.querySelector('#detail .entete .quand').getBoundingClientRect(), r = vues[0].getBoundingClientRect();
+      return [vues.length, r.left >= q.right, r.top < q.bottom && r.bottom > q.top, r.height >= 32];
+    }), [1, true, true, true], `compte à rebours de la fiche (${nom})`);
     // Les actions sont des ronds sur un carton : crème, brun cuir pour la principale, 48 px au moins.
     if (nom !== 'infos') {
       const ronds = await page.locator('#detail .actions .action').evaluateAll((l) => l.map((b) => [b.classList.contains('principal') ? 'principal' : 'autre', getComputedStyle(b.firstElementChild).backgroundColor, b.getBoundingClientRect().height >= 48]));
