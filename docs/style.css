@@ -347,11 +347,16 @@ header .bouton.rond { background: var(--etiquette); color: var(--encre); }
 .etiquette-titre { display: flex; flex-wrap: wrap; align-items: center; gap: var(--e1) var(--e2); min-height: var(--cible); padding: var(--e2); border: 0; border-radius: var(--r-coche); background: var(--etiquette); color: var(--encre); font: inherit; text-align: left; cursor: pointer; }
 /* En-tête accroché ; réduit, il ne garde que le nom et les boutons. La marge de défilement évite qu'il cache ce qui prend le focus. */
 header { position: sticky; top: 0; z-index: 3; }
-html { scroll-padding-top: calc(var(--cible) + var(--e5)); }
-header.reduit { padding-top: max(var(--e2), env(safe-area-inset-top)); }
+/* Sans overflow-anchor: none, le navigateur recale le défilement à chaque changement de hauteur de l'en-tête. */
+html { scroll-padding-top: calc(var(--cible) + var(--e5)); overflow-anchor: none; }
+/* Entre les deux états, chaque taille est un mélange réglé par --k ; au bout, ce qui est caché sort vraiment de la page. */
+header:is(.partiel, .reduit) { padding-top: max(calc(var(--e4) - (var(--e4) - var(--e2)) * var(--k)), env(safe-area-inset-top)); }
+header:is(.partiel, .reduit) #titre-page { font-size: calc(min(var(--t-grand), 8.5vw) * (1 - var(--k)) + var(--t-texte) * var(--k)); }
+header:is(.partiel, .reduit) .etiquette-titre { padding-block: calc(var(--e2) - (var(--e2) - var(--e1)) * var(--k)); }
+header.partiel .colonne { gap: calc(var(--e1) * (1 - var(--k))); }
+header.partiel .barres { height: calc(var(--e2) * (1 - var(--k))); opacity: calc(1 - var(--k)); }
+header.partiel .puces { height: calc(var(--h-puces) * (1 - var(--k))); padding-top: calc(var(--e2) * (1 - var(--k))); margin-top: calc(var(--e2) * (1 - var(--k))); opacity: calc(1 - var(--k)); overflow: hidden; }
 header.reduit :is(.barres, .puces) { display: none; }
-header.reduit #titre-page { margin: 0; font-size: var(--t-texte); }
-header.reduit .etiquette-titre { padding-block: var(--e1); }
 .etiquette-titre > svg { width: var(--d-28px); height: var(--d-28px); flex: none; fill: currentColor; }
 .etiquette-titre .colonne { display: grid; gap: var(--e1); }
 .etiquette-titre .nom { font-family: ui-monospace, monospace; line-height: 1; white-space: nowrap; }

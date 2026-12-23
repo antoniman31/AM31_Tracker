@@ -276,6 +276,16 @@ async function parcours(navigateur, url, theme) {
     return { haut: Math.round(r.top), h: r.height, y: scrollY, barres: h.querySelector('.barres').checkVisibility(), filtres: h.querySelector('.puces')?.checkVisibility() ?? false, cible: !!b && b.getBoundingClientRect().height >= 48 };
   });
   const grand = await entete();
+  // La réduction suit le défilement : à mi-course l'en-tête a une taille intermédiaire, et la page garde sa longueur.
+  const longueur = () => page.evaluate(() => document.documentElement.scrollHeight);
+  const avantDefil = await longueur(), paliers = [];
+  for (const y of [15, 40]) {
+    await page.evaluate((v) => scrollTo(0, v), y);
+    await page.waitForTimeout(150);
+    paliers.push((await entete()).h);
+  }
+  assert.ok(grand.h > paliers[0] && paliers[0] > paliers[1], `réduction progressive : ${grand.h} ${paliers}`);
+  assert.strictEqual(await longueur(), avantDefil, 'la page ne change pas de longueur');
   await page.evaluate(() => scrollTo(0, document.documentElement.scrollHeight));
   await page.waitForTimeout(200);
   const fin = await entete();
