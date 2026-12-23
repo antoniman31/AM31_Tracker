@@ -73,6 +73,9 @@ button.tuile { border: 0; padding: 0; pointer-events: auto; }
 .tuile img { width: 100%; height: 100%; object-fit: cover; border-radius: inherit; }
 /* Compte à rebours centré sur le bas de l'icône : il ne prend aucune place dans la carte. */
 .rebours { position: absolute; left: 50%; bottom: calc(-1 * var(--e2)); transform: translateX(-50%); padding: 0 var(--e1); border: 2px solid var(--etiquette); border-radius: var(--r-pilule); background: var(--accent); color: var(--sur-accent); font-size: var(--t-tres-petit); font-weight: 800; white-space: nowrap; }
+/* La copie de la ligne du nom ne sert qu'en liste ; ailleurs la ligne se fond dans la carte. */
+.ligne-nom { display: contents; }
+.ligne-nom .rebours { display: none; }
 .corps { flex: 1; min-width: 0; display: flex; flex-direction: column; }
 .titre { font-weight: 700; }
 /* Une seule ligne puis « … », pour des cartes de même taille ; le nom entier reste dans la fiche. */
@@ -206,7 +209,10 @@ dialog.feuille { width: min(100%, var(--d-560px)); max-width: 100%; max-height: 
 [data-affichage="liste"] :is(.haut, .corps) { display: contents; }
 [data-affichage="liste"] .coche { grid-area: 1 / 1 / 3 / 2; margin-right: var(--e3); }
 [data-affichage="liste"] .tuile { grid-area: 1 / 2 / 3 / 3; margin-right: var(--e3); }
-[data-affichage="liste"] .titre { grid-area: 1 / 3 / 2 / 5; min-width: 0; align-self: end; }
+[data-affichage="liste"] .ligne-nom { grid-area: 1 / 3 / 2 / 5; display: flex; align-items: center; gap: var(--e2); min-width: 0; align-self: end; }
+[data-affichage="liste"] .titre { flex: 1; min-width: 0; }
+[data-affichage="liste"] .ligne-nom .rebours { display: inline-block; position: static; transform: none; border: 0; flex: none; }
+[data-affichage="liste"] .tuile .rebours { display: none; }
 [data-affichage="liste"] .etat { grid-area: 2 / 3 / 3 / 4; overflow-wrap: normal; align-self: start; }
 [data-affichage="liste"] .quand { grid-area: 2 / 4 / 3 / 5; align-self: start; margin: 0; padding-left: var(--e2); font-size: var(--t-petit); }
 [data-affichage="liste"] .retrait { grid-area: 3 / 3 / 4 / 5; justify-self: start; margin-top: var(--e1); }

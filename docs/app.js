@@ -517,7 +517,12 @@
     var corps = el('span', 'corps');
     var etat = el('span', 'etat', Colis.TRANSPORTEURS[c.transporteur].nom);
     etat.append(el('span', 'statut', ', ' + Colis.STATUTS[c.statut].toLowerCase()));
-    corps.append(el('span', 'titre', c.nom), etat);
+    // En liste, la carte est trop basse pour la pastille sur l'icône : elle passe au bout de la ligne du nom.
+    var ligne = el('span', 'ligne-nom');
+    ligne.append(el('span', 'titre', c.nom));
+    var reste = Colis.rebours(c, Date.now());
+    if (reste) ligne.append(el('span', 'rebours', reste));
+    corps.append(ligne, etat);
     if (selection) {
       var coche = el('span', 'coche' + (selection.has(c.id) ? ' oui' : ''));
       if (selection.has(c.id)) coche.append(icone('check'));
