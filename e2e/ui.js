@@ -971,6 +971,13 @@ async function fiches(navigateur, url) {
   assert.deepStrictEqual(await page.locator('#detail [role=tab]').allTextContents(), ['Suivi', 'Infos'], 'onglets de la fiche');
   await page.click('#onglet-infos');
   assert.deepStrictEqual(await page.locator('#panneau > *').evaluateAll((l) => [l.length > 1, l[l.length - 1].textContent]), [true, 'Ma note'], 'note en bas de Infos');
+  // Nom court : pas de ligne vide avant le transporteur. Colis livré : la date passe à droite.
+  await page.click('#onglet-suivi');
+  await choisir(page, '#detail-statut', 'livre');
+  assert.deepStrictEqual(await page.locator('#detail .entete').evaluate((c) => {
+    const r = (q) => c.querySelector(q).getBoundingClientRect();
+    return [r('.etat').top - r('.titre').bottom < 8, c.getBoundingClientRect().right - r('.quand').right < 32, r('.quand').left - c.getBoundingClientRect().left > 100];
+  }), [true, true, true], 'en-tête d\'un colis livré');
   await contexte.close();
 }
 

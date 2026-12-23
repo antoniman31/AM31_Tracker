@@ -447,3 +447,5 @@ Cartes (livrés compris), en-tête, barre du bas, fiches et feuilles ; le mode c
 ### Site : fiche, onglet Notes sans bloc « Modifier » — 23/12/2026
 
 ### Site : fiche, onglets Infos et Notes réunis — 23/12/2026
+
+### Site : fiche livrée, date à droite et sans ligne vide sous un nom court — 23/12/2026
