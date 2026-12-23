@@ -308,6 +308,13 @@ async function parcours(navigateur, url, theme) {
     await controler(page, `${theme}, ${nom}`);
     assert.strictEqual(await page.evaluate(() => document.documentElement.scrollWidth > innerWidth), false, `défilement horizontal (${nom})`);
     // En liste : le nom va jusqu'au menu, la date passe en dessous et « livré » n'est pas écrit deux fois.
+    // Petites cartes comme la liste : la date partage la ligne du transporteur, le nom va jusqu'au menu.
+    if (nom === 'petites cartes') {
+      assert.deepStrictEqual(await page.locator('.carte').evaluateAll((l) => l.filter((c) => {
+        const r = (q) => c.querySelector(q).getBoundingClientRect();
+        return !(r('.quand').top >= r('.titre').bottom - 1 && r('.plus').left - r('.titre').right < 16);
+      }).map((c) => c.querySelector('.titre').textContent)), [], 'petites : date sous le nom, nom jusqu\'au menu');
+    }
     if (nom === 'liste') {
       assert.deepStrictEqual(await page.locator('.carte').evaluateAll((l) => l.filter((c) => {
         const r = (q) => c.querySelector(q).getBoundingClientRect();
