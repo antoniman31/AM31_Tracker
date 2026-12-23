@@ -434,7 +434,7 @@ nav { padding: var(--e2) max(var(--e2), env(safe-area-inset-right)) max(var(--e2
 }
 
 /* Grandes cartes et fiche : le nom passe avant la date (choix d'Antoni, 23/12/2026). */
-:is([data-affichage="grandes"], #detail) .titre { font-size: var(--t-grand); line-height: 1.25; white-space: normal; overflow-wrap: anywhere; min-height: 2.5em; }
+:is([data-affichage="grandes"], #detail) .titre { font-size: var(--t-grand); line-height: 1.25; white-space: normal; overflow-wrap: anywhere; }
 /* En liste, deux lignes toujours réservées : toutes les cartes gardent la même hauteur. La fiche, elle, montre le nom entier. */
 [data-affichage="grandes"] .titre { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; height: 2.5em; overflow: hidden; }
 :is([data-affichage="grandes"], #detail) .carte .quand { font-size: var(--t-moyen); }
@@ -450,3 +450,6 @@ nav { padding: var(--e2) max(var(--e2), env(safe-area-inset-right)) max(var(--e2
 [data-affichage="grille"] .haut { position: relative; align-self: stretch; }
 [data-affichage="grille"] .tuile { position: static; }
 [data-affichage="grille"] .tuile .rebours { left: auto; right: 0; top: var(--d-24px); }
+
+/* Fiche d'un colis livré : la date de livraison à droite, là où les autres ont leur compte à rebours. */
+#detail .carte.livre .ligne-date { justify-content: flex-end; }
