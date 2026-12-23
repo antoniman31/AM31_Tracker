@@ -150,3 +150,18 @@ test('agenda : un événement d\'une journée, texte échappé, rien sans date',
   assert.match(ics, /SUMMARY:Livraison : A\\, B\\; C/);
   assert.strictEqual(C.agenda({ prevue: '' }, MAINTENANT), null);
 });
+
+test('compte à rebours : jours avant la date prévue, en jours de Paris', () => {
+  // 23:30 à Paris le 23/12 : la veille en UTC ne doit pas fausser le compte.
+  const soir = Date.parse('2026-12-23T22:30:00Z');
+  const r = (prevue, statut) => C.rebours({ prevue, statut: statut || 'expedie' }, soir);
+  assert.strictEqual(r('2027-02-02'), 'J-41');
+  assert.strictEqual(r('2026-12-24'), 'J-1');
+  assert.strictEqual(r('2026-12-23'), 'J-0');
+  assert.strictEqual(r('2026-12-20'), 'J+3');
+  // Changement d'heure du 29/03/2027 : un jour de 23 heures compte pour un jour.
+  assert.strictEqual(C.rebours({ prevue: '2027-03-29', statut: 'expedie' }, Date.parse('2027-03-27T23:00:00Z')), 'J-1');
+  assert.strictEqual(r(''), '');
+  assert.strictEqual(r('2027-02-02', 'livre'), '');
+  assert.strictEqual(r('2027-02-02', 'a_retirer'), '', 'en relais, la date prévue ne compte plus');
+});
