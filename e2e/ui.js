@@ -520,7 +520,7 @@ async function parcours(navigateur, url, theme) {
   await page.fill('#formulaire [name=date_4]', '');
   await page.fill('#formulaire [name=date_1]', '2025-03-06');
   await page.click('#formulaire [type=submit]');
-  assert.match(await page.textContent('.etapes'), /06 mars/);
+  assert.match(await page.textContent('.etapes'), /06 Mars/);
   await page.click('#detail [aria-label=Retour]');
 
   await page.locator('.ouvrir').first().click();
