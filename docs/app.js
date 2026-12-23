@@ -388,7 +388,7 @@
   }
 
   var statsAnnee = '', statsOnglet = 'Résumé';
-  var NOMS_MOIS = ['janv.', 'févr.', 'mars', 'avr.', 'mai', 'juin', 'juil.', 'août', 'sept.', 'oct.', 'nov.', 'déc.'];
+  var NOMS_MOIS = ['Janv.', 'Févr.', 'Mars', 'Avr.', 'Mai', 'Juin', 'Juil.', 'Août', 'Sept.', 'Oct.', 'Nov.', 'Déc.'];
 
   function chiffre(valeur, legende) {
     var d = el('div');
@@ -697,7 +697,7 @@
       var point = el('span', 'point');
       if (n <= niveau) point.append(icone('check'));
       var nom = n === 3 && c.statut === 'a_retirer' ? 'À retirer' : ETAPES_NOMS[n - 1];
-      li.append(point, el('strong', '', nom), el('span', 'sous', passage && n <= niveau ? HEURE.format(passage.le) : ''));
+      li.append(point, el('strong', '', nom), el('span', 'sous', passage && n <= niveau ? Colis.majMois(HEURE.format(passage.le)) : ''));
       if (n === niveau) li.setAttribute('aria-current', 'step');
       liste_.append(li);
     }

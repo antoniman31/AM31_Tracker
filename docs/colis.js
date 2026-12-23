@@ -208,12 +208,15 @@
   var JOUR_MOIS = new Intl.DateTimeFormat('fr-FR', { timeZone: 'UTC', day: '2-digit', month: 'long' });
   var JOUR_MOIS_AN = new Intl.DateTimeFormat('fr-FR', { timeZone: 'UTC', day: '2-digit', month: 'long', year: '2-digit' });
 
+  // Le français écrit les mois en minuscules ; Antoni les veut avec une majuscule partout.
+  function majMois(t) { return t.replace(/(\d{2} )(\p{Ll})/u, function (m, jour, l) { return jour + l.toUpperCase(); }); }
+
   var LIVRAISON = new Intl.DateTimeFormat('fr-FR', { timeZone: 'Europe/Paris', day: '2-digit', month: 'short' });
   var LIVRAISON_AN = new Intl.DateTimeFormat('fr-FR', { timeZone: 'Europe/Paris', day: '2-digit', month: 'short', year: '2-digit' });
   function libelleLivraison(colis, maintenant) {
     var le = dateLivraison(colis);
     var memeAnnee = JOUR_PARIS.format(le).slice(0, 4) === JOUR_PARIS.format(maintenant).slice(0, 4);
-    return 'Livré le ' + (memeAnnee ? LIVRAISON : LIVRAISON_AN).format(le);
+    return 'Livré le ' + majMois((memeAnnee ? LIVRAISON : LIVRAISON_AN).format(le));
   }
 
   function quand(colis, maintenant) {
@@ -225,7 +228,7 @@
     if (n === 1) return 'Demain';
     var cetteAnnee = colis.prevue.slice(0, 4) === JOUR_PARIS.format(maintenant).slice(0, 4);
     var t = (n < 7 ? JOUR_SEMAINE : cetteAnnee ? JOUR_MOIS : JOUR_MOIS_AN).format(Date.parse(colis.prevue));
-    return t.charAt(0).toUpperCase() + t.slice(1);
+    return majMois(t.charAt(0).toUpperCase() + t.slice(1));
   }
 
   // « J-41 », « J-0 » le jour même, « J+3 » en retard. Rien sans date, ni une fois livré ou en relais.
@@ -482,7 +485,7 @@
   var api = {
     STATUTS: STATUTS, CATEGORIES: CATEGORIES, TRANSPORTEURS: TRANSPORTEURS, creerColis: creerColis, modifierColis: modifierColis, archiver: archiver,
     lienSuivi: lienSuivi, choisir: choisir, quand: quand, rebours: rebours, extraire: extraire, agenda: agenda, depuisMail: depuisMail, libelleLivraison: libelleLivraison, statistiques: statistiques, joursSansSauvegarde: joursSansSauvegarde, appliquerMail: appliquerMail, ecrire: ecrire, lire: lire, fusionner: fusionner, libellePrevue: libellePrevue,
-    devinerTransporteur: devinerTransporteur, etapes: etapes, reglages: reglages, entretien: entretien, GROUPES: GROUPES, frequentes: frequentes, dateLivraison: dateLivraison, evolution: evolution, dateAjout: dateAjout, dateEtape: dateEtape, jourParis: function (le) { return JOUR_PARIS.format(le); }
+    devinerTransporteur: devinerTransporteur, etapes: etapes, reglages: reglages, entretien: entretien, GROUPES: GROUPES, frequentes: frequentes, dateLivraison: dateLivraison, majMois: majMois, evolution: evolution, dateAjout: dateAjout, dateEtape: dateEtape, jourParis: function (le) { return JOUR_PARIS.format(le); }
   };
   if (typeof module !== 'undefined') module.exports = api; else racine.Colis = api;
 })(this);
