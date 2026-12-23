@@ -441,3 +441,5 @@ Cartes (livrés compris), en-tête, barre du bas, fiches et feuilles ; le mode c
 ### Site : petites cartes, le compte à rebours devant la date — 23/12/2026
 
 ### Site : petites cartes, pastilles alignées au bout de la ligne — 23/12/2026
+
+### Site : cartes sans bouton « ⋮ », compte à rebours à droite en grille — 23/12/2026

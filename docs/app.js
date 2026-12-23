@@ -564,12 +564,7 @@
     ouvrir.addEventListener('click', function () { if (!glisse()) ouvrirDetail(c.id); });
     // Appui long au doigt, clic droit à la souris.
     a.addEventListener('contextmenu', function (ev) { ev.preventDefault(); ouvrirMenu(c); });
-    var plus = el('button', 'plus');
-    plus.type = 'button';
-    plus.setAttribute('aria-label', 'Actions pour ' + c.nom);
-    plus.append(icone('more_vert'));
-    plus.addEventListener('click', function () { ouvrirMenu(c); });
-    a.append(ouvrir, dedans, plus);
+    a.append(ouvrir, dedans);
     return a;
   }
 
