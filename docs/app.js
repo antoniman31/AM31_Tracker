@@ -271,7 +271,7 @@
 
   var COURT = new Intl.DateTimeFormat('fr-FR', { timeZone: 'UTC', day: '2-digit', month: '2-digit' });
   var JOUR = new Intl.DateTimeFormat('fr-FR', { timeZone: 'UTC', day: '2-digit', month: '2-digit', year: 'numeric' });
-  var HEURE = new Intl.DateTimeFormat('fr-FR', { timeZone: 'Europe/Paris', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
+  var HEURE = new Intl.DateTimeFormat('fr-FR', { timeZone: 'Europe/Paris', day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' });
 
   function badgeRetrait(c) {
     return c.retrait && c.statut !== 'livre' ? el('span', 'retrait', 'À retirer avant le ' + COURT.format(Date.parse(c.retrait))) : null;

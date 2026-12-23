@@ -16,8 +16,8 @@ test('livrés classés par date de livraison, la plus récente en haut, même ap
 
 test('libellé « Livré le » en heure de Paris, avec l\'année quand ce n\'est pas l\'année en cours', () => {
   // 31/12/2025 23:30 UTC = 1er janvier 2026 à Paris.
-  assert.strictEqual(C.libelleLivraison(k('a', [h('livre', Date.UTC(2025, 11, 31, 23, 30))], { statut: 'livre' }), T), 'Livré le 1 janv.');
-  assert.strictEqual(C.libelleLivraison(k('b', [h('livre', Date.UTC(2024, 4, 3, 12))], { statut: 'livre' }), T), 'Livré le 3 mai 2024');
+  assert.strictEqual(C.libelleLivraison(k('a', [h('livre', Date.UTC(2025, 11, 31, 23, 30))], { statut: 'livre' }), T), 'Livré le 01 janv.');
+  assert.strictEqual(C.libelleLivraison(k('b', [h('livre', Date.UTC(2024, 4, 3, 12))], { statut: 'livre' }), T), 'Livré le 03 mai 24');
 });
 
 test('désarchiver un colis livré lui rend le statut d\'avant, donc il revient dans En cours', () => {
