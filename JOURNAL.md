@@ -429,3 +429,5 @@ Cartes (livrés compris), en-tête, barre du bas, fiches et feuilles ; le mode c
 ### Site : l'en-tête se réduit au rythme du défilement — 23/12/2026
 
 ### Site : audit d'accessibilité (données conservées, zoom fort, rebours lu en mots, titres d'écran, encoche) — 23/12/2026
+
+### Site : fiche, « Détail du colis » en haut au lieu du nom répété — 23/12/2026
