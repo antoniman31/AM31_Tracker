@@ -113,8 +113,11 @@ async function controler(page, ou) {
     .filter((b) => b.checkVisibility()).flatMap((b) => {
       const s = getComputedStyle(b), barre = getComputedStyle(b.parentElement), accent = getComputedStyle(b).getPropertyValue('--accent').trim();
       const rvb = `rgb(${[1, 3, 5].map((i) => parseInt(accent.slice(i, i + 2), 16)).join(', ')})`;
-      const ok = s.backgroundColor === rvb && s.borderTopWidth === '0px' && s.borderBottomWidth === '0px' && s.borderTopLeftRadius === '0px'
-        && parseFloat(s.borderBottomLeftRadius) > 0 && barre.paddingTop === '0px' && Math.abs(b.getBoundingClientRect().top - b.parentElement.getBoundingClientRect().top) < 1;
+      // Sur un écran large la barre principale est un rail : l'intercalaire se couche et part du bord gauche.
+      const rail = b.parentElement.tagName === 'NAV' && innerWidth >= 600;
+      const ok = s.backgroundColor === rvb && s.borderTopWidth === '0px' && s.borderBottomWidth === '0px' && s.borderTopLeftRadius === '0px' && (rail
+        ? s.borderBottomLeftRadius === '0px' && parseFloat(s.borderTopRightRadius) > 0 && Math.abs(b.getBoundingClientRect().left) < 1
+        : parseFloat(s.borderBottomLeftRadius) > 0 && barre.paddingTop === '0px' && Math.abs(b.getBoundingClientRect().top - b.parentElement.getBoundingClientRect().top) < 1);
       return ok ? [] : [b.textContent.trim()];
     })), [], `onglet sans intercalaire (${ou})`);
   // Les sept onglets des catégories se voient tous, quitte à passer sur deux rangées.
@@ -904,6 +907,27 @@ async function accessibilite(navigateur, url) {
   await contexte.close();
 }
 
+// Écran large (PC, tablette, paysage) : la navigation devient un rail à gauche, « Ajouter » en tête.
+async function rail(navigateur, url, theme) {
+  for (const [width, height] of [[1024, 640], [844, 390]]) {
+    const contexte = await navigateur.newContext({ viewport: { width, height }, colorScheme: theme });
+    const page = await contexte.newPage();
+    await page.goto(url);
+    await ajouter(page, { nom: 'Casque' });
+    const boite = (s) => page.locator(s).first().evaluate((e) => { const r = e.getBoundingClientRect(); return { g: r.left, d: r.right, h: r.top, b: r.bottom, l: r.width, ht: r.height }; });
+    const nav = await boite('nav'), plus = await boite('#ajouter'), onglet = await boite('nav [data-vue=encours]');
+    const ou = `${theme}, rail ${width}x${height}`;
+    assert.deepStrictEqual([nav.g, nav.h, nav.ht, nav.l < 120], [0, 0, height, true], `barre en colonne à gauche (${ou})`);
+    assert.ok(plus.g >= 0 && plus.d <= nav.d && plus.b <= onglet.h && plus.l >= 48 && plus.ht >= 48, `« Ajouter » en tête du rail (${ou})`);
+    assert.ok((await boite('main')).g >= nav.d && (await boite('header')).g >= nav.d, `le contenu ne passe pas sous le rail (${ou})`);
+    assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), `rien ne déborde (${ou})`);
+    await controler(page, ou);
+    await page.click('#ajouter');
+    assert.ok(await page.locator('#ajout').evaluate((d) => d.open), `« Ajouter » répond (${ou})`);
+    await contexte.close();
+  }
+}
+
 (async () => {
   const serveur = await servir();
   const url = `http://localhost:${serveur.address().port}/`;
@@ -912,6 +936,7 @@ async function accessibilite(navigateur, url) {
     for (const theme of ['light', 'dark']) await parcours(navigateur, url, theme);
     await stockagePlein(navigateur, url);
     await accessibilite(navigateur, url);
+    for (const theme of ['light', 'dark']) await rail(navigateur, url, theme);
     await horsLigne(navigateur, serveur, url);
     console.log('Contrôles navigateur : tout est passé.');
   } catch (e) {
