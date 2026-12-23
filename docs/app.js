@@ -627,7 +627,11 @@
     return l;
   }
 
-  function fermer(selecteur) { if ($(selecteur).open) $(selecteur).close(); }
+  function fermer(selecteur) {
+    if ($(selecteur).open) $(selecteur).close();
+    // L'événement « close » arrive plus tard : la carte de la fiche serait encore comptée avec la liste.
+    if (selecteur === '#detail') $(selecteur).replaceChildren();
+  }
 
   function ouvrirMenu(c) {
     $('#menu-titre').textContent = c.nom;
@@ -635,6 +639,8 @@
     if (!$('#menu').open) $('#menu').showModal();
   }
 
+  // La fiche contient une carte : on la vide à la fermeture pour ne pas la compter avec celles de la liste.
+  $('#detail').addEventListener('close', function () { if (!this.open) this.replaceChildren(); });
   var idDetail = null;
   function ouvrirDetail(id) {
     idDetail = id;
@@ -644,7 +650,7 @@
   }
 
   function copiable(titre, valeur) {
-    var d = el('div', 'copie');
+    var d = el('div', 'copie bloc');
     var t = el('div');
     t.append(el('p', 'sous', titre), el('strong', '', valeur));
     var b = bouton('', 'content_copy', 'rond', function () {
@@ -743,19 +749,26 @@
     var c = liste.find(function (x) { return x.id === idDetail; });
     if (!c) return fermer('#detail');
     zone.dataset.t = c.transporteur;
-    var tete = el('div', 'entete' + (c.statut === 'livre' ? ' livre' : ''));
-    var rangee = el('div', 'rangee');
+    // En-tête comme celui de la liste, puis la carte du colis en grand : la fiche ressemble au reste.
+    var tete = el('div', 'barre-fiche');
     var retour = bouton('', 'arrow_back', 'rond', function () { fermer('#detail'); });
     retour.setAttribute('aria-label', 'Retour');
     var plus = bouton('', 'more_vert', 'rond', function () { ouvrirMenu(c); });
     plus.setAttribute('aria-label', 'Actions');
-    rangee.append(retour, plus);
     var titre = el('h2', '', c.nom);
     titre.id = 'detail-titre';
-    tete.append(rangee, tuile(c), titre, el('span', 'etat', Colis.TRANSPORTEURS[c.transporteur].nom + ', ' + Colis.STATUTS[c.statut].toLowerCase()),
-      el('span', 'quand', c.statut === 'livre' ? Colis.libelleLivraison(c, Date.now()) : Colis.quand(c, Date.now())));
+    tete.append(retour, titre, plus);
+    var fiche = el('article', 'carte entete' + (c.statut === 'livre' ? ' livre' : ''));
+    fiche.dataset.t = c.transporteur;
+    var dedans = el('div', 'dedans'), haut = el('span', 'haut'), corps = el('span', 'corps');
+    corps.append(el('span', 'titre', c.nom), el('span', 'etat', Colis.TRANSPORTEURS[c.transporteur].nom + ', ' + Colis.STATUTS[c.statut].toLowerCase()));
+    haut.append(tuile(c), corps);
+    var quand = el('span', 'quand', c.statut === 'livre' ? Colis.libelleLivraison(c, Date.now()) : Colis.quand(c, Date.now()));
+    if (c.statut === 'livre') quand.prepend(icone('check'));
+    dedans.append(haut, quand, route(c));
     var b = badgeRetrait(c);
-    if (b) tete.append(b);
+    if (b) dedans.append(b);
+    fiche.append(dedans);
 
     var onglets = el('div', 'onglets');
     onglets.setAttribute('role', 'tablist');
@@ -785,7 +798,7 @@
     });
     panneau.append.apply(panneau, PANNEAUX[onglet](c));
     onglets.classList.add('pied');
-    zone.replaceChildren(tete, panneau, onglets);
+    zone.replaceChildren(tete, fiche, panneau, onglets);
   }
 
   var form = $('#formulaire');

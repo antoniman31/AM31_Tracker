@@ -241,14 +241,19 @@ async function parcours(navigateur, url, theme) {
   // La barre d'état du téléphone suit le même carton.
   assert.strictEqual(await page.getAttribute('meta[name=theme-color]', 'content'), theme === 'dark' ? '#9a7244' : '#b98d58');
   assert.strictEqual(await page.locator('header #puces button').count() > 1, true, 'filtres dans l\'en-tête');
-  // La fiche d'un colis : carton en haut, étiquette détachable dessous, aucun mot coupé sur un bouton.
+  // La fiche d'un colis : en-tête comme la liste, la carte avec son ruban, onglets comme la barre du bas.
   await page.locator('.ouvrir').first().click();
   for (const nom of ['suivi', 'infos', 'notes']) {
     await page.click(`#onglet-${nom}`);
-    const fiche = await page.evaluate(() => ['#detail', '#detail .contenu'].map((s) => getComputedStyle(document.querySelector(s)).backgroundColor).concat(getComputedStyle(document.querySelector('#detail .contenu')).borderTopStyle));
-    // En sombre, l'étiquette prend la couleur du fond de la page ; les boutons restent crème.
+    const fiche = await page.evaluate(() => {
+      const st = (q, pseudo) => getComputedStyle(document.querySelector(q), pseudo);
+      return [st('#detail').backgroundColor, st('#detail .barre-fiche').backgroundColor, st('#detail .carte.entete').backgroundColor,
+        st('#detail .carte.entete', '::before').backgroundImage.startsWith('linear-gradient'), st('#detail .onglets [aria-selected=true]').backgroundColor,
+        [...document.querySelectorAll('#detail .contenu .bloc')].map((b) => getComputedStyle(b).backgroundColor)];
+    });
     const label = theme === 'dark' ? 'rgb(21, 15, 8)' : 'rgb(247, 236, 216)';
-    assert.deepStrictEqual(fiche, [CARTON[theme], label, 'dashed'], nom);
+    assert.deepStrictEqual(fiche.slice(0, 5), [label, CARTON[theme], CARTON[theme], true, 'rgb(111, 74, 34)'], nom);
+    assert.deepStrictEqual(fiche[5].filter((f) => f !== CARTON[theme]), [], `panneaux en carton (${nom})`);
     assert.deepStrictEqual(await page.locator('#detail .contenu .bouton:not(.principal)').evaluateAll((l) => [...new Set(l.map((b) => getComputedStyle(b).backgroundColor))].filter((c) => c !== 'rgb(247, 236, 216)')), [], `boutons crème (${nom})`);
     await controler(page, `${theme}, étiquette ${nom}`);
     assert.deepStrictEqual(await page.locator('#detail .contenu .bouton').evaluateAll((l) => l.filter((b) => {
