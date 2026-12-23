@@ -1,29 +1,28 @@
 # Reste à faire
 
-## Site (demandé le 22/12/2026)
-- Antoni : essayer sur le S26 (ajout, statut, suppression, export/import, liens « Suivre » par transporteur, non vérifiés).
-- Antoni : sur le S26, scanner une vraie étiquette (câblage testé avec un lecteur simulé seulement) et vérifier le transporteur proposé.
-- Antoni : sur le S26, installer l'appli depuis Chrome, puis la rouvrir en mode avion.
-- Mise à jour automatique du suivi (demandée par Antoni) : impossible depuis le téléphone seul (clé La Poste secrète, statuts Amazon par mail). Passe par le script Google (lots 1 et 4), puis synchro du site avec la Sheet.
-
-## Site : repris de Deliveries, pas fait (22/12/2026)
-- Antoni : copier un vrai mail Amazon depuis Gmail sur le S26 et le coller ; dire ce qui est mal lu. Non vérifié : ce que Gmail laisse copier ou partager. Limite : une commande en plusieurs colis suit le mail le plus avancé.
-- À vérifier sur le S26 : glissement des cartes (sans gêner le défilement ni le retour Android), alarme du rappel de retrait dans l'agenda, raccourci par appui long sur l'icône (réinstaller l'appli).
-- À vérifier sur le S26 : les quatre affichages avec de vrais noms longs, la fiche à onglets.
-- À vérifier sur le S26 : les colis saisis avant sont toujours là, et l'import des 824 colis passe.
+## Site (mis à jour le 23/12/2026)
+Esthétique terminée (Antoni, 23/12/2026) : les PR #1 à #9 sont fusionnées et publiées.
+- **Antoni**, avant tout : exporter les colis (Réglages › Sauvegarde › Exporter) ; ils ne sont que sur le téléphone.
+- **Antoni**, sur le S26 : colis présents, mode avion après installation, gestes sur les cartes, les quatre affichages avec de vrais noms longs, la fiche à onglets, « Partager vers AM31 », scan d'une vraie étiquette et transporteur proposé, export et import, liens « Suivre » par transporteur (non vérifiés), rappel de retrait dans l'agenda, appui long sur l'icône, photo, coller depuis le presse-papiers.
+- **Antoni** : copier un vrai mail Amazon depuis Gmail et le coller dans le site ; dire ce qui est mal lu (une commande en plusieurs colis suit le mail le plus avancé).
 - Thème, affichage et date d'export restent dans localStorage, partagé avec game-library : si la réserve est saturée, ils peuvent ne pas être mémorisés.
-- Demande le script Google : suivi automatique et historique des transporteurs, notifications, synchro PC / téléphone, import des commandes.
+- Demande le script Google : suivi automatique, historique des transporteurs, notifications, synchro PC / téléphone, import des commandes.
 - Impossible en PWA : widget d'écran d'accueil, montre. Carte écartée (positions et fonds de carte d'un tiers).
-- À vérifier sur le S26 : « Partager vers AM31 » (réinstaller l'appli), appui long, fichier agenda, partage, photo, coller depuis le presse-papiers.
+
+## API de suivi (décidé par Antoni le 23/12/2026)
+- La Poste Suivi v2 (courrier suivi, Colissimo, Chronopost), plus un service multi-transporteurs gratuit en secours. Aucune ne suit Amazon.
+- Antoni crée les comptes et les clés, guidé pas à pas ; clés dans les propriétés du script, jamais dans le chat.
+- Après le premier passage du script (lot 4). Avant d'ajouter le service multi-transporteurs : vérifier son quota et ses transporteurs sur sa page officielle, puis écrire dans `CLAUDE.md` une dérogation datée à « rien qui piste » (il recevra les numéros de colis).
+- Pistes relevées le 23/12/2026, à revérifier : FedEx Track API (100 000 appels par jour d'après sa page, prix non indiqué), Trace (200 recherches par mois d'après le vendeur), Ship24 (10 colis par mois d'après une recherche) ; offres DHL et UPS non vérifiées (pages officielles bloquées).
 
 ## Reprise : par où recommencer (mis à jour le 23/12/2026)
-État : PR #1 fusionnée le 23/12/2026 : lot 0, parseur Amazon, code Apps Script du lot 1 et site (`docs/`) sont sur `main`. Rien n'a encore tourné chez Google.
-0. **Antoni** : vérifier le site sur le S26 (colis présents, mode avion, thème sombre, export).
+État : lot 0, parseur Amazon, code Apps Script du lot 1 et site (`docs/`) sont sur `main`. Rien n'a encore tourné chez Google : le premier passage (point 1) passe avant tout le reste.
+0. Quand Antoni est devant le PC, il écrit « je suis au PC » : le guider une étape à la fois.
 1. **Antoni** : premier passage réel. Créer le projet Apps Script, coller les fichiers de `apps-script/` (ordre indifférent, dont `parsers/amazon.js`) et le manifeste `apps-script/appsscript.json` ; ajouter `DISCORD_WEBHOOK` dans Paramètres du projet > Propriétés du script (jamais dans le chat) ; lancer `verifierConfiguration`, puis `passage` (autoriser Gmail, Sheets, requêtes externes), puis `installerDeclencheur`. Attendu : une Sheet à 5 onglets (URL dans le journal) et un seul message Discord de bilan (« Premier passage : N mail(s) lu(s)… »), l'historique n'étant pas notifié ligne par ligne ; les changements suivants sont notifiés normalement (fenêtre de lecture : 3 jours). Coller ici le journal d'exécution ou l'erreur éventuelle.
 2. **Claude** : corriger d'après ce premier passage réel (c'est la première fois que le câblage tourne chez Google), puis afficher la liste « à vérifier sur le S26 ou le PC » du lot 1.
 3. **Antoni, quand l'un de ces mails arrive** : annulation, tentative de livraison, mise à jour de date, livraison du jour. Relancer `extraireMailsAmazon` (`lot0/d_extraction.js`) et coller le journal : ces 4 types ne sont pas revérifiés sur le vrai `getPlainBody()`.
 4. **Claude, lot 2** : import des 60 jours, découpé en plusieurs passages (budget de 4 min), fenêtre `FENETRE_JOURS` à élargir.
-5. **Claude** : retirer `lot0/` et `docs/lot0/` dans une PR séparée, en gardant `d_extraction.js` déplacé dans un dossier d'outils.
+5. **Claude** : retirer `lot0/`, `docs/lot0/` et `docs/maquette/` (encore publiés avec le site) dans une PR séparée, en gardant `d_extraction.js` déplacé dans un dossier d'outils.
 6. **Claude, lot 3** : fixtures anonymisées des transporteurs d'après le journal du 16/12/2026 (Chronopost ×4 types, FedEx ×4, Pickup/Chronopost, Pickup/Colissimo-Amazon, Mondial Relay), puis Paack, Fnac, AliExpress, eBay ; parseurs de retrait en relais ; table de transporteurs en données.
 7. **À vérifier dans la doc officielle** : nombre maximal de fils de `GmailApp.search` (non documenté, 50 par passage en attendant) ; La Poste Suivi v2 (URL de base, points d'accès, `X-Okapi-Key`, nombre de numéros par appel, format de réponse : inaccessibles sans connexion) ; version actuelle de `clasp` si on l'adopte.
 8. **En début de session** : `git fetch origin` puis relire le bloc « Règles communes » de `CLAUDE.md` sur `origin/main` ; sauvegarder (exporter la Sheet) avant toute opération destructive.
