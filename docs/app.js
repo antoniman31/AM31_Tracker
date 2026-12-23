@@ -221,7 +221,8 @@
     if (!b || !b.classList.contains('liste-choix')) return;
     var option = select.options[select.selectedIndex];
     var texte = option ? option.text : '';
-    b.replaceChildren(el('span', '', texte), icone('keyboard_arrow_down'));
+    // Une action ronde de la fiche garde son icône et son libellé : seul son nom accessible suit le choix.
+    if (!b.classList.contains('action')) b.replaceChildren(el('span', '', texte), icone('keyboard_arrow_down'));
     b.setAttribute('aria-label', b.dataset.titre + ' : ' + texte);
   }
   function etiqueterTout() { document.querySelectorAll('select').forEach(etiqueter); }
@@ -682,26 +683,40 @@
     return liste_;
   }
 
+  // Action de la fiche : une icône dans un rond, le libellé dessous.
+  function rond(noeud, nomIcone, texte) {
+    var r = el('span', 'rond-action');
+    r.append(icone(nomIcone));
+    noeud.className = 'action';
+    noeud.replaceChildren(r, el('span', '', texte));
+    return noeud;
+  }
+
   function panneauSuivi(c) {
     var p = [etapes(c)];
-    var lab = el('label', '', 'Statut');
+    var lab = el('label');
     var s = el('select');
     s.id = 'detail-statut';
     options(s, Colis.STATUTS, function (v) { return v; });
     s.value = c.statut;
     s.addEventListener('change', function () { changer(c, { statut: s.value }); });
-    lab.append(s);
+    lab.append(el('span', '', 'Statut'), s);
     habiller(s);
-    p.push(lab);
-    var barre = el('div', 'barre boutons');
+    // Le titre de la feuille de choix est lu : l'action porte déjà son libellé.
+    lab.firstElementChild.remove();
+    // Le choix du statut prend la forme des autres actions ; il garde sa feuille de choix.
+    var statut = rond(s.nextElementSibling, 'local_shipping', 'Statut');
+    statut.classList.add('liste-choix');
+    var barre = el('div', 'bloc actions');
     var suivi = Colis.lienSuivi(c);
     if (suivi) {
-      var a = lien(c.transporteur === 'amazon' ? 'Mes commandes' : 'Suivre', 'open_in_new', suivi);
+      var texte = c.transporteur === 'amazon' ? 'Mes commandes' : 'Suivre';
+      var a = rond(lien(texte, 'open_in_new', suivi), 'open_in_new', texte);
       a.classList.add('principal');
       barre.append(a);
     }
-    if (c.statut !== 'livre') barre.append(bouton('Livré', 'check', '', function () { appliquer([c], livrer, 'marqué livré'); }));
-    barre.append(bouton('Partager', 'share', '', function () { partager(c); }));
+    if (c.statut !== 'livre') barre.append(rond(bouton('', '', '', function () { appliquer([c], livrer, 'marqué livré'); }), 'check', 'Marquer livré'));
+    barre.append(rond(bouton('', '', '', function () { partager(c); }), 'share', 'Partager'), lab);
     p.push(barre);
     return p;
   }
@@ -736,8 +751,8 @@
       p.push(img);
     }
     if (!p.length) p.push(el('p', 'vide', 'Aucune note ni photo.'));
-    var barre = el('div', 'barre boutons');
-    barre.append(bouton('Modifier', 'edit', '', function () { ouvrirFiche(c); }));
+    var barre = el('div', 'bloc actions');
+    barre.append(rond(bouton('', '', '', function () { ouvrirFiche(c); }), 'edit', 'Modifier'));
     p.push(barre);
     return p;
   }

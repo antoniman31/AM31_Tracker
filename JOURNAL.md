@@ -397,3 +397,5 @@ Cartes (livrés compris), en-tête, barre du bas, fiches et feuilles ; le mode c
 ### Site : logo à la couleur du carton, étiquette sombre en mode sombre — 23/12/2026
 
 ### Site : fiche d'un colis reprise (carte en grand, panneaux en carton, onglets comme la barre du bas) — 23/12/2026
+
+### Site : actions de la fiche en ronds sur un carton — 23/12/2026

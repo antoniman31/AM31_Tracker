@@ -327,6 +327,13 @@ nav button[aria-current="page"] { background: var(--accent); color: var(--sur-ac
 #detail:has(.entete.livre) .contenu .bloc { background: var(--carton-livre); --carton-vide: var(--livre-vide); }
 #detail .contenu .bouton:not(.principal) { background: var(--etiquette); color: var(--encre); }
 #detail .contenu select { color: var(--encre); }
+/* Actions de la fiche : des ronds alignés sur un même carton. */
+#detail .actions { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; align-items: start; gap: var(--e1); margin-top: var(--e3); padding: var(--e3) var(--e1); }
+#detail .actions label { display: flex; justify-content: center; margin: 0; }
+#detail .action { display: flex; flex-direction: column; align-items: center; justify-content: flex-start; gap: var(--e1); width: 100%; min-width: 0; min-height: var(--cible); margin: 0; padding: 0; border: 0; background: none; color: var(--encre); font: inherit; font-size: var(--t-petit); font-weight: 600; text-align: center; text-decoration: none; cursor: pointer; }
+#detail .rond-action { display: grid; place-items: center; width: var(--d-56px); height: var(--d-56px); border-radius: 50%; border: 2px solid var(--carton-vide); background: var(--etiquette); color: var(--encre); }
+#detail .rond-action svg { fill: currentColor; }
+#detail .action.principal .rond-action { background: var(--accent); border-color: var(--accent); color: var(--sur-accent); }
 #detail .onglets.pied { position: sticky; top: auto; bottom: 0; flex: none; }
 #detail .onglets.pied { background: var(--carton); box-shadow: inset 0 4px 0 var(--carton-vide); gap: var(--e2); padding: var(--e2) var(--e2) max(var(--e2), env(safe-area-inset-bottom)); }
 #detail .onglets.pied button { min-height: var(--d-56px); border: 0; border-radius: var(--rayon); color: var(--encre); }

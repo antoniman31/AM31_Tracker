@@ -256,7 +256,13 @@ async function parcours(navigateur, url, theme) {
     assert.deepStrictEqual(fiche[5].filter((f) => f !== CARTON[theme]), [], `panneaux en carton (${nom})`);
     assert.deepStrictEqual(await page.locator('#detail .contenu .bouton:not(.principal)').evaluateAll((l) => [...new Set(l.map((b) => getComputedStyle(b).backgroundColor))].filter((c) => c !== 'rgb(247, 236, 216)')), [], `boutons crème (${nom})`);
     await controler(page, `${theme}, étiquette ${nom}`);
-    assert.deepStrictEqual(await page.locator('#detail .contenu .bouton').evaluateAll((l) => l.filter((b) => {
+    // Les actions sont des ronds sur un carton : crème, brun cuir pour la principale, 48 px au moins.
+    if (nom !== 'infos') {
+      const ronds = await page.locator('#detail .actions .action').evaluateAll((l) => l.map((b) => [b.classList.contains('principal') ? 'principal' : 'autre', getComputedStyle(b.firstElementChild).backgroundColor, b.getBoundingClientRect().height >= 48]));
+      assert.ok(ronds.length, `des actions rondes (${nom})`);
+      assert.deepStrictEqual(ronds, ronds.map(([r]) => [r, r === 'principal' ? 'rgb(111, 74, 34)' : 'rgb(247, 236, 216)', true]), nom);
+    }
+    assert.deepStrictEqual(await page.locator('#detail .contenu .bouton, #detail .action > span:last-child').evaluateAll((l) => l.filter((b) => {
       const t = [...b.childNodes].find((n) => n.nodeType === 3);
       if (!t) return false;
       return [...t.textContent.matchAll(/\S+/g)].some((m) => {
