@@ -137,6 +137,9 @@ async function controler(page, ou) {
   // Fiche ouverte : le haut dit où on est, le nom n'est écrit qu'une fois, sur la carte.
   const hautFiche = await page.evaluate(() => document.querySelector('#detail[open] #detail-titre')?.textContent ?? null);
   if (hautFiche !== null) assert.strictEqual(hautFiche, 'Détail du colis', ou);
+  // Les cartes n'ont que le ruban : pas de languette de scotch, elle touchait le nom (23/12/2026).
+  assert.deepStrictEqual(await page.evaluate(() => [...document.querySelectorAll('#liste .carte, #detail[open] .carte')]
+    .filter((c) => c.checkVisibility() && getComputedStyle(c, '::after').content !== 'none').map((c) => c.querySelector('.titre').textContent.slice(0, 20))), [], `languette de scotch (${ou})`);
   // Toutes les feuilles du bas : entièrement en carton, sans ruban, onglets en bas et aucun vide sous le contenu.
   const fautes = await page.evaluate((carton) => [...document.querySelectorAll('dialog.feuille[open]')].flatMap((d) => {
     d.getAnimations().forEach((a) => a.finish());
