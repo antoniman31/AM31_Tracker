@@ -413,3 +413,5 @@ Cartes (livrés compris), en-tête, barre du bas, fiches et feuilles ; le mode c
 ### Nom de l'appli : AM31_Tracker partout, étiquette d'expédition en en-tête sur les trois onglets — 23/12/2026
 
 ### Site : en vue liste, le compte à rebours passe au bout de la ligne du nom (il débordait de la carte) — 23/12/2026
+
+### Site : le compte à rebours passe en grand à droite de la date (grandes cartes) et à côté de l'icône (grille) — 23/12/2026

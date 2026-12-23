@@ -150,7 +150,8 @@
       t.append(img);
     } else t.append(icone(ICONE_CATEGORIE[c.categorie]));
     var reste = Colis.rebours(c, Date.now());
-    if (reste) t.append(el('span', 'rebours', reste));
+    // Au-delà de quatre signes (J-100 et plus), la pastille rapetisse pour ne pas toucher le menu en grille.
+    if (reste) t.append(el('span', 'rebours' + (reste.length > 4 ? ' long' : ''), reste));
     if (inerte) return t;
     t.type = 'button';
     t.setAttribute('aria-label', c.photo ? 'Agrandir la photo de ' + c.nom : 'Catégorie ' + Colis.CATEGORIES[c.categorie] + '. Changer');
@@ -531,7 +532,11 @@
     haut.append(tuile(c, !!selection), corps);
     var quand = el('span', 'quand', c.statut === 'livre' ? Colis.libelleLivraison(c, Date.now()) : Colis.quand(c, Date.now()));
     if (c.statut === 'livre') quand.prepend(icone('check'));
-    dedans.append(haut, quand, route(c));
+    // En grandes cartes, la place à droite de la date porte le compte à rebours.
+    var date = el('span', 'ligne-date');
+    date.append(quand);
+    if (reste) date.append(el('span', 'rebours', reste));
+    dedans.append(haut, date, route(c));
     var b = badgeRetrait(c);
     if (b) dedans.append(b);
     if (selection) {
