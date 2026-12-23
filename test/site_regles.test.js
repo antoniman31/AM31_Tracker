@@ -22,3 +22,12 @@ test('messages d\'erreur : une seule phrase', () => {
   assert.ok(textes.length > 20, 'messages non trouvés');
   assert.deepStrictEqual(textes.filter((t) => /[.!?] +[A-ZÀÉ]/.test(t.replace(/AM\.31/g, ''))), []);
 });
+
+test('en-tête et barre du bas : marges de sécurité latérales (encoche en paysage)', () => {
+  const css = lire('style.css');
+  for (const sel of ['header', 'nav']) {
+    // La dernière règle qui fixe la marge intérieure l'emporte.
+    const derniere = [...css.matchAll(new RegExp(`^${sel} \\{[^}]*?padding(?:-inline)?:[^;}]*`, 'gm'))].pop()[0];
+    assert.match(derniere, /safe-area-inset-left[\s\S]*safe-area-inset-right|safe-area-inset-right[\s\S]*safe-area-inset-left/, sel);
+  }
+});

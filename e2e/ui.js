@@ -876,6 +876,31 @@ async function horsLigne(navigateur, serveur, url) {
   await page.locator('.carte', { hasText: 'Hors ligne' }).waitFor();
 }
 
+// Audit du 23/12/2026 : conservation des données, zoom fort, compte à rebours lu en mots, titre d'écran.
+async function accessibilite(navigateur, url) {
+  const contexte = await navigateur.newContext({ viewport: { width: 206, height: 450 } });
+  await contexte.addInitScript(() => { navigator.storage.persist = () => { window.__garde = true; return Promise.resolve(true); }; });
+  const page = await contexte.newPage();
+  await page.goto(url);
+  assert.ok(await page.evaluate(() => window.__garde === true), 'conservation des données demandée');
+  const jour = (n) => new Date(Date.now() + n * 864e5).toISOString().slice(0, 10);
+  await page.setInputFiles('#fichier', { name: 'a.json', mimeType: 'application/json', buffer: Buffer.from(JSON.stringify({ colis: [
+    { id: 'z1', nom: 'Casque', transporteur: 'colissimo', statut: 'expedie', prevue: jour(18), numero: 'AB123456789' },
+    { id: 'z2', nom: 'Livre', transporteur: 'amazon', statut: 'expedie', prevue: jour(-3) }] })) });
+  await page.locator('#liste .carte').first().waitFor();
+  const lus = await page.locator('#liste .carte .ligne-date .rebours').evaluateAll((l) => l.map((e) => e.getAttribute('role') + ' ' + e.getAttribute('aria-label')).sort());
+  assert.deepStrictEqual(lus, ['img dans 18 jours', 'img en retard de 3 jours']);
+  for (const [vue, titre] of [['livres', 'Livrés'], ['reglages', 'Réglages'], ['encours', 'En cours']]) {
+    await page.click(`nav [data-vue=${vue}]`);
+    assert.strictEqual(await page.locator('main h2#titre-vue').textContent(), titre);
+  }
+  assert.strictEqual(await page.evaluate(() => getComputedStyle(document.querySelector('header')).position), 'static', 'en-tête non accroché au zoom fort');
+  assert.strictEqual(await page.locator('#liste .etat').first().evaluate((e) => e.scrollWidth <= e.clientWidth + 1 && getComputedStyle(e).whiteSpace), 'normal', 'transporteur et statut entiers');
+  await page.evaluate(() => { document.querySelector('#sauvegarde').hidden = false; document.querySelector('#sauvegarde-texte').textContent = 'Sauvegarde : 30 jours'; });
+  assert.ok(await page.locator('#sauvegarder').evaluate((b) => b.scrollWidth <= b.clientWidth + 1 && b.getBoundingClientRect().right <= b.parentElement.getBoundingClientRect().right), '« Exporter » tient dans le bandeau');
+  await contexte.close();
+}
+
 (async () => {
   const serveur = await servir();
   const url = `http://localhost:${serveur.address().port}/`;
@@ -883,6 +908,7 @@ async function horsLigne(navigateur, serveur, url) {
   try {
     for (const theme of ['light', 'dark']) await parcours(navigateur, url, theme);
     await stockagePlein(navigateur, url);
+    await accessibilite(navigateur, url);
     await horsLigne(navigateur, serveur, url);
     console.log('Contrôles navigateur : tout est passé.');
   } catch (e) {
