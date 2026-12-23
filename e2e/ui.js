@@ -307,6 +307,19 @@ async function parcours(navigateur, url, theme) {
     assert.strictEqual(await page.locator('.carte').count(), 10);
     await controler(page, `${theme}, ${nom}`);
     assert.strictEqual(await page.evaluate(() => document.documentElement.scrollWidth > innerWidth), false, `défilement horizontal (${nom})`);
+    // En liste : le nom va jusqu'au menu, la date passe en dessous et « livré » n'est pas écrit deux fois.
+    if (nom === 'liste') {
+      assert.deepStrictEqual(await page.locator('.carte').evaluateAll((l) => l.filter((c) => {
+        const r = (q) => c.querySelector(q).getBoundingClientRect();
+        return !(r('.quand').top >= r('.titre').bottom - 1 && r('.plus').left - r('.titre').right < 16);
+      }).map((c) => c.querySelector('.titre').textContent)), [], 'date sous le nom, nom jusqu\'au menu');
+      assert.ok(await page.locator('.carte').first().evaluate((c) => {
+        c.classList.add('livre');
+        const w = c.querySelector('.statut').getBoundingClientRect().width;
+        c.classList.remove('livre');
+        return w <= 1;
+      }), 'pas de « livré » à côté de la date');
+    }
   }
   await page.click('#affichage');
   await page.reload();
@@ -330,20 +343,23 @@ async function parcours(navigateur, url, theme) {
   assert.ok(rubans.every((r) => r.startsWith('linear-gradient')), 'ruban absent');
   assert.strictEqual(new Set(rubans).size, 10, 'un ruban par transporteur');
 
-  // Un nom trop long s'arrête à deux lignes avec « … », dans les quatre affichages.
+  // Un nom trop long reste sur une ligne avec « … », dans les quatre affichages ; les cartes gardent la même taille.
   await ajouter(page, { nom: 'Un nom de produit vraiment interminable '.repeat(3) });
+  const lignesDe = (t) => Math.round(t.clientHeight / parseFloat(getComputedStyle(t).lineHeight));
   for (let i = 0; i < 4; i++) {
     await page.click('#affichage');
-    const [lignes, coupe] = await page.locator('.carte .titre', { hasText: 'interminable' }).evaluate((t) =>
-      [Math.round(t.clientHeight / parseFloat(getComputedStyle(t).lineHeight)), t.scrollHeight > t.clientHeight]);
-    assert.deepStrictEqual([lignes, coupe], [2, true], 'nom long non coupé à deux lignes');
+    const nom = page.locator('.carte .titre', { hasText: 'interminable' });
+    assert.deepStrictEqual([await nom.evaluate(lignesDe), await nom.evaluate((t) => t.scrollWidth > t.clientWidth)], [1, true], 'nom long sur une ligne');
+    assert.deepStrictEqual(await page.locator('.carte .titre, .carte .etat').evaluateAll((l) => l.filter((t) => Math.round(t.clientHeight / parseFloat(getComputedStyle(t).lineHeight)) > 1).map((t) => t.textContent)), [], 'nom ou transporteur sur deux lignes');
+    const hauteurs = await page.locator('.carte').evaluateAll((l) => l.filter((c) => !c.querySelector('.retrait')).map((c) => Math.round(c.querySelector('.dedans').getBoundingClientRect().height)));
+    assert.strictEqual(new Set(hauteurs).size, 1, `cartes de tailles différentes : ${[...new Set(hauteurs)]}`);
   }
   // Pareil dans Livrés.
   await page.locator('.carte', { hasText: 'interminable' }).locator('.plus').click();
   await page.click('#menu-actions >> text=Archiver');
   await aller(page, 'livres');
   const titre = page.locator('.carte .titre', { hasText: 'interminable' });
-  assert.strictEqual(await titre.evaluate((t) => Math.round(t.clientHeight / parseFloat(getComputedStyle(t).lineHeight))), 2, 'Livrés : deux lignes');
+  assert.strictEqual(await titre.evaluate(lignesDe), 1, 'Livrés : une ligne');
   await page.locator('.carte', { hasText: 'interminable' }).locator('.plus').click();
   await page.click('#menu-actions >> text=Désarchiver');
   await aller(page, 'encours');

@@ -73,8 +73,10 @@ button.tuile { border: 0; padding: 0; pointer-events: auto; }
 .tuile img { width: 100%; height: 100%; object-fit: cover; }
 .corps { flex: 1; min-width: 0; display: flex; flex-direction: column; }
 .titre { font-weight: 700; }
-/* Deux lignes au plus, puis « … » ; le nom entier reste dans la fiche. */
-.grille .titre { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; overflow: hidden; }
+/* Une seule ligne puis « … », pour des cartes de même taille ; le nom entier reste dans la fiche. */
+.grille :is(.titre, .etat) { position: relative; display: block; min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.grille :is(.fond-glisse, .carte), .grille > * { min-width: 0; }
+.grille .haut { min-width: 0; }
 .etat { font-size: var(--t-petit); font-weight: 600; color: var(--c); }
 /* Déjà écrit sous les segments : masqué à l'œil seulement, la barre étant muette pour les lecteurs d'écran. */
 :is([data-affichage="grandes"], [data-affichage="petites"]) .statut { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
@@ -184,21 +186,26 @@ dialog.feuille { width: min(100%, var(--d-560px)); max-width: 100%; max-height: 
 [data-affichage="grandes"] .tuile { width: var(--d-68px); height: var(--d-68px); border-radius: var(--r-tuile-grande); }
 [data-affichage="grandes"] .quand { font-size: var(--t-enorme); }
 [data-affichage="petites"] { gap: var(--e2); }
-[data-affichage="petites"] .dedans { display: grid; grid-template-columns: 1fr auto; column-gap: var(--e2); align-items: center; padding-bottom: var(--e2); }
+[data-affichage="petites"] .dedans { display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: var(--e2); align-items: center; padding-bottom: var(--e2); }
 [data-affichage="petites"] .haut { padding-right: 0; }
 [data-affichage="petites"] .tuile { width: var(--d-48px); height: var(--d-48px); border-radius: var(--r-vignette); }
 [data-affichage="petites"] .quand { margin: 0 var(--cible) 0 0; font-size: var(--t-texte); }
 [data-affichage="petites"] .route, [data-affichage="petites"] .retrait { grid-column: 1 / -1; margin-top: 0; justify-self: stretch; }
 [data-affichage="petites"] .route { margin-top: var(--e3); }
 [data-affichage="petites"] .retrait { justify-self: start; }
-[data-affichage="liste"] { gap: var(--e1); }
-[data-affichage="liste"] .dedans { display: flex; flex-wrap: wrap; align-items: center; gap: 0 var(--e3); padding: var(--e2) var(--cible) var(--e2) var(--e3); }
-[data-affichage="liste"] .haut { flex: 1 1 50%; min-width: 0; padding-right: 0; }
+[data-affichage="liste"] { gap: var(--e1); grid-template-columns: minmax(0, 1fr); }
+/* Liste : le nom prend toute la largeur jusqu'au menu ; la date partage la ligne du transporteur. */
+[data-affichage="liste"] .dedans { display: grid; grid-template-columns: auto auto minmax(0, 1fr) auto; align-items: center; padding: var(--e2) var(--cible) var(--e2) var(--e3); }
+[data-affichage="liste"] :is(.haut, .corps) { display: contents; }
+[data-affichage="liste"] .coche { grid-area: 1 / 1 / 3 / 2; margin-right: var(--e3); }
+[data-affichage="liste"] .tuile { grid-area: 1 / 2 / 3 / 3; margin-right: var(--e3); }
+[data-affichage="liste"] .titre { grid-area: 1 / 3 / 2 / 5; min-width: 0; align-self: end; }
+[data-affichage="liste"] .etat { grid-area: 2 / 3 / 3 / 4; overflow-wrap: normal; align-self: start; }
+[data-affichage="liste"] .quand { grid-area: 2 / 4 / 3 / 5; align-self: start; margin: 0; padding-left: var(--e2); font-size: var(--t-petit); }
+[data-affichage="liste"] .retrait { grid-area: 3 / 3 / 4 / 5; justify-self: start; margin-top: var(--e1); }
+[data-affichage="liste"] .livre .statut { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 [data-affichage="liste"] .route { display: none; }
 [data-affichage="liste"] .tuile { width: var(--d-48px); height: var(--d-48px); border-radius: var(--r-vignette); }
-[data-affichage="liste"] .haut { align-items: center; }
-[data-affichage="liste"] .quand { margin: 0; font-size: var(--t-texte); }
-[data-affichage="liste"] .retrait { margin-top: var(--e1); }
 [data-affichage="liste"] .plus { top: 50%; transform: translateY(-50%); right: 0; height: var(--cible); }
 [data-affichage="grille"] { grid-template-columns: repeat(auto-fill, minmax(min(45%, 150px), 1fr)); gap: var(--e2); }
 [data-affichage="grille"] .carte { align-self: stretch; }
