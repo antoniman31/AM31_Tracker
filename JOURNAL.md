@@ -415,3 +415,5 @@ Cartes (livrés compris), en-tête, barre du bas, fiches et feuilles ; le mode c
 ### Site : en vue liste, le compte à rebours passe au bout de la ligne du nom (il débordait de la carte) — 23/12/2026
 
 ### Site : le compte à rebours passe en grand à droite de la date (grandes cartes) et à côté de l'icône (grille) — 23/12/2026
+
+### Site : mode sombre en kraft foncé, texte crème et étiquettes en papier kraft ; clair en kraft et papier, même grain de carton — 23/12/2026

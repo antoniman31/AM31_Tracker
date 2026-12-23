@@ -1,13 +1,16 @@
 /* Jetons : couleurs, tailles et espacements ne sont écrits qu'ici. */
 :root {
-  --fond: #f7ecd8; --surface: #f7ecd8; --texte: #1f1204; --texte2: #3d2a12; --bord: #8a6638;
-  --accent: #6f4a22; --sur-accent: #fbf2e2; --piste: #c9ab7c; --focus: #6f4a22; --halo: #fbf2e2;
+  --fond: #f1dfb9; --surface: #f1dfb9; --texte: #1f1204; --texte2: #3d2a12; --bord: #8a6638;
+  --accent: #5a3a18; --sur-accent: #fbf2e2; --piste: #c9ab7c; --focus: #5a3a18; --halo: #fbf2e2;
   /* Fond « étiquette posée » : suit le thème, comme le carton (plus sombre en mode sombre). */
-  --page: #d9c09a; --label: #f7ecd8; --label-texte: #1f1204; --label-panneau: #e8d3ac;
+  --page: #e9d8b8; --label: #e9d8b8; --label-texte: #1f1204; --label-panneau: #ddc593;
   --t-autre: #756b58; --f-autre: #f8f5ee; --t-amazon: #945900; --f-amazon: #ffedd1; --t-colissimo: #a4450d; --f-colissimo: #fbe3d4; --t-chronopost: #006998; --f-chronopost: #d1edf9; --t-mondialrelay: #ac0040; --f-mondialrelay: #f0d1dd; --t-dpd: #b9002a; --f-dpd: #f9d1da; --t-ups: #351c15; --f-ups: #dbd6d5; --t-fedex: #4d148c; --f-fedex: #dfd5ea; --t-dhl: #7f6600; --f-dhl: #fff6d1; --t-gls: #061ab1; --f-gls: #d2d6f1; --alerte: #6e0b05; --logo-contour: #2464c0; --logo-remplissage: #4aabff;
   /* Rubans adhésifs : couleurs de marque, les mêmes dans les deux thèmes. Carton et encre : idem, un carton reste un carton. */
   --r-autre: #D9C7A3; --r2-autre: #8d7a55; --r-amazon: #FF9900; --r2-amazon: #232F3E; --r-colissimo: #EA6212; --r2-colissimo: #FFE413; --r-chronopost: #009ADF; --r2-chronopost: #414042; --r-mondialrelay: #AC0040; --r2-mondialrelay: #FFFFFF; --r-dpd: #DC0032; --r2-dpd: #414042; --r-ups: #351C15; --r2-ups: #FFB500; --r-fedex: #4D148C; --r2-fedex: #FF6600; --r-dhl: #FFCC00; --r2-dhl: #D40511; --r-gls: #061AB1; --r2-gls: #FFD100;
-  --carton: #b98d58; --carton-livre: #b8b6b2; --encre: #1f1204; --carton-vide: #8a6638; --etiquette: #f7ecd8; --etiquette-sombre: #e8d3ac; --alerte-carton: #6e0b05;
+  --carton: #c29a66; --carton-livre: #b8b6b2; --encre: #1f1204; --carton-vide: #8a6638; --etiquette: #f1dfb9; --etiquette-sombre: #e3cb9b; --alerte-carton: #6e0b05;
+  /* Encre et alerte des étiquettes et boutons : la nuit le carton s'écrit en clair, le papier reste écrit en foncé. */
+  --encre-etiquette: #1f1204; --alerte-etiquette: #6e0b05;
+  --matiere: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='f'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8 .35' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .25 0 0 0 0 .14 0 0 0 0 .02 0 0 0 1.1 -.35'/%3E%3C/filter%3E%3Crect width='220' height='220' filter='url(%23f)'/%3E%3C/svg%3E");
   --e1: 4px; --e2: 8px; --e3: 12px; --e4: 16px; --e5: 24px;
   --cible: 48px; --rayon: 12px; --t-petit: 0.875rem;
   --ombre: rgb(0 0 0 / 0.3); --voile: rgb(0 0 0 / 0.5);
@@ -20,13 +23,19 @@
   color-scheme: light;
 }
 :root[data-theme="sombre"] {
-  --page: #150f08; --label: #150f08; --label-texte: #f3e3c6; --label-panneau: #2b2116;
-  --carton: #9a7244; --carton-livre: #8c8a86; --carton-vide: #634626; --livre-vide: #464440; --encre: #120a02;
+  --page: #1a120a; --label: #1a120a; --label-texte: #f3e3c6; --label-panneau: #2b2116;
+    --carton: #6e4c2b; --carton-livre: #514c45; --carton-vide: #3f2a15; --livre-vide: #35322d; --encre: #fbf0da; --alerte-carton: #ffd9d2;
+    --etiquette: #e3c99b; --etiquette-sombre: #d3b47f; --encre-etiquette: #241606; --livre-etiquette: #d6d0c4; --livre-etiquette-sombre: #c4beb2;
+    --accent: #dcb477; --sur-accent: #241606;
+    --matiere: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='f'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8 .35' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .1 0 0 0 0 .05 0 0 0 0 0 0 0 0 1.1 -.35'/%3E%3C/filter%3E%3Crect width='220' height='220' filter='url(%23f)'/%3E%3C/svg%3E");
 }
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="clair"]) {
-    --page: #150f08; --label: #150f08; --label-texte: #f3e3c6; --label-panneau: #2b2116;
-    --carton: #9a7244; --carton-livre: #8c8a86; --carton-vide: #634626; --livre-vide: #464440; --encre: #120a02;
+    --page: #1a120a; --label: #1a120a; --label-texte: #f3e3c6; --label-panneau: #2b2116;
+    --carton: #6e4c2b; --carton-livre: #514c45; --carton-vide: #3f2a15; --livre-vide: #35322d; --encre: #fbf0da; --alerte-carton: #ffd9d2;
+    --etiquette: #e3c99b; --etiquette-sombre: #d3b47f; --encre-etiquette: #241606; --livre-etiquette: #d6d0c4; --livre-etiquette-sombre: #c4beb2;
+    --accent: #dcb477; --sur-accent: #241606;
+    --matiere: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='f'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8 .35' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .1 0 0 0 0 .05 0 0 0 0 0 0 0 0 1.1 -.35'/%3E%3C/filter%3E%3Crect width='220' height='220' filter='url(%23f)'/%3E%3C/svg%3E");
   }
 }
 [data-t="autre"] { --c: var(--t-autre); --f: var(--f-autre); --r: var(--r-autre); --r2: var(--r2-autre); }
@@ -382,3 +391,9 @@ main { width: calc(100% - var(--e4)); margin: var(--e2) auto 0; padding-inline: 
 /* Logo sur une étiquette à talon qui suit le thème ; il prend la couleur du carton (dérogation dans CLAUDE.md). */
 dialog.feuille .apropos { padding: var(--e3) var(--e3) 0; border-radius: var(--r-carton); background: var(--label); color: var(--label-texte); box-shadow: inset 0 -4px 0 var(--carton-vide); --accent: var(--carton); }
 dialog.feuille .apropos p { justify-self: stretch; margin: var(--e3) calc(-1 * var(--e3)) 0; padding: var(--e3) var(--e3) var(--e4); border-top: 3px dashed var(--carton-vide); }
+
+/* Sur une étiquette ou un bouton, on écrit à l'encre du papier. Sélecteur au poids d'une balise : un bouton choisi ou principal garde ses couleurs. */
+html :where(.caisse :is(input, select, textarea, .bouton, .copie, .bandeau, .chiffres div, .bloc, .puces button, .reglage.danger, .message.alerte), header .bouton, header .puces button, dialog .tete .bouton, #detail :is(input, select, textarea, .copie:not(.bloc), .bouton, .rond-action), :is(#liste, #detail) .tuile, .tuile-reglage svg, .caisse .reglage > svg, .etiquette-titre) {
+  --encre: var(--encre-etiquette); --texte: var(--encre-etiquette); --texte2: var(--encre-etiquette); --alerte: var(--alerte-etiquette); color: var(--encre-etiquette); }
+/* Grain du carton, dessiné dans l'appli (aucune image chargée), de jour comme de nuit. */
+:is(#liste, #detail) .carte, header, nav, .barre-fiche, dialog.feuille, dialog.feuille .tete, .caisse .pied, .caisse .pied .onglets, #detail .contenu .bloc, #detail .onglets.pied, .tuile-reglage { background-image: var(--matiere); }
