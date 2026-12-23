@@ -421,3 +421,5 @@ Cartes (livrés compris), en-tête, barre du bas, fiches et feuilles ; le mode c
 ### Site : sur la fiche, le compte à rebours passe à droite de la date, comme en grandes cartes — 23/12/2026
 
 ### Site : toutes les barres d'onglets en intercalaires de carton — 23/12/2026
+
+### Site : la fiche ne répète plus le statut ni la barre à segments — 23/12/2026

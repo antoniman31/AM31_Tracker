@@ -290,6 +290,11 @@ async function parcours(navigateur, url, theme) {
     assert.deepStrictEqual(fiche[5].filter((f) => f !== CARTON[theme]), [], `panneaux en carton (${nom})`);
     assert.deepStrictEqual(await page.locator('#detail .contenu .bouton:not(.principal)').evaluateAll((l, papier) => [...new Set(l.map((b) => getComputedStyle(b).backgroundColor))].filter((c) => c !== papier), PAPIER[theme]), [], `boutons crème (${nom})`);
     await controler(page, `${theme}, étiquette ${nom}`);
+    // La fiche ne redit pas ce que le suivi montre : ni statut dans l'en-tête, ni barre à segments.
+    assert.deepStrictEqual(await page.evaluate(() => {
+      const e = document.querySelector('#detail .entete');
+      return [e.querySelectorAll('.route').length, e.querySelector('.etat').textContent.includes(',')];
+    }), [0, false], `en-tête de la fiche sans redite (${nom})`);
     // Sur la fiche comme en grandes cartes : une seule pastille, grande, à droite de la date.
     assert.deepStrictEqual(await page.evaluate(() => {
       const vues = [...document.querySelectorAll('#detail .rebours')].filter((p) => p.checkVisibility());

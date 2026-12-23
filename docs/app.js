@@ -792,9 +792,10 @@
     var fiche = el('article', 'carte entete' + (c.statut === 'livre' ? ' livre' : ''));
     fiche.dataset.t = c.transporteur;
     var dedans = el('div', 'dedans'), haut = el('span', 'haut'), corps = el('span', 'corps');
-    corps.append(el('span', 'titre', c.nom), el('span', 'etat', Colis.TRANSPORTEURS[c.transporteur].nom + ', ' + Colis.STATUTS[c.statut].toLowerCase()));
+    // Ni statut ni barre à segments ici : le suivi, juste en dessous, les montre déjà.
+    corps.append(el('span', 'titre', c.nom), el('span', 'etat', Colis.TRANSPORTEURS[c.transporteur].nom));
     haut.append(tuile(c), corps);
-    dedans.append(haut, ligneDate(c), route(c));
+    dedans.append(haut, ligneDate(c));
     var b = badgeRetrait(c);
     if (b) dedans.append(b);
     fiche.append(dedans);
