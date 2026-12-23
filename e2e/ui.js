@@ -367,7 +367,7 @@ async function parcours(navigateur, url, theme) {
   await page.evaluate(() => scrollTo(0, 0));
 
   // Photo : réduite sur place et affichée sans requête extérieure.
-  await page.locator('.plus').first().click();
+  await page.locator('#liste .carte').first().click({ button: 'right' });
   await controler(page, `${theme}, menu`);
   // Le menu « ⋮ » monte du bas, comme les catégories.
   await page.waitForFunction(() => Math.abs(document.querySelector('#menu').getBoundingClientRect().bottom - innerHeight) < 1);
@@ -384,6 +384,8 @@ async function parcours(navigateur, url, theme) {
     assert.match(await page.getAttribute('#affichage', 'aria-label'), new RegExp(nom));
     assert.strictEqual(await page.locator('.carte').count(), 10);
     await controler(page, `${theme}, ${nom}`);
+    // Pas de « ⋮ » sur les cartes (23/12/2026) : le menu s'ouvre par appui long et depuis la fiche.
+    assert.strictEqual(await page.locator('#liste .carte [aria-label^="Actions"]').count(), 0, `menu sur la carte (${nom})`);
     assert.strictEqual(await page.evaluate(() => document.documentElement.scrollWidth > innerWidth), false, `défilement horizontal (${nom})`);
     // En liste : le nom va jusqu'au menu, la date passe en dessous et « livré » n'est pas écrit deux fois.
     // Compte à rebours : une seule pastille par carte, au-dessus du rebord. En grandes cartes à droite de la date, en grille à côté de l'icône, en liste au bout de la ligne du nom, en petites cartes au bout, après la date, sinon sur le bas de l'icône.
@@ -393,10 +395,10 @@ async function parcours(navigateur, url, theme) {
       const vues = [...c.querySelectorAll('.rebours')].filter((x) => x.getClientRects().length);
       if (vues.length !== 1) return [`${vues.length} pastilles visibles`];
       const p = vues[0].getBoundingClientRect(), t = c.querySelector('.tuile').getBoundingClientRect(), n = c.querySelector('.titre').getBoundingClientRect(), k = c.getBoundingClientRect();
-      const couvre = [...c.querySelectorAll('.titre, .etat, .quand, .plus')].some((x) => { const q = x.getBoundingClientRect(); return q.width > 1 && p.left < q.right - 0.5 && p.right > q.left + 0.5 && p.top < q.bottom - 0.5 && p.bottom > q.top + 0.5; });
+      const couvre = [...c.querySelectorAll('.titre, .etat, .quand')].some((x) => { const q = x.getBoundingClientRect(); return q.width > 1 && p.left < q.right - 0.5 && p.right > q.left + 0.5 && p.top < q.bottom - 0.5 && p.bottom > q.top + 0.5; });
       const d = c.querySelector('.quand').getBoundingClientRect();
       const place = grandes ? p.left >= d.right - 0.5 && p.top < d.bottom && p.bottom > d.top && k.right - p.right < 32 && p.height >= 24
-        : grille ? p.left >= t.right && Math.abs((p.top + p.bottom) - (t.top + t.bottom)) < 3 && p.height >= 24
+        : grille ? p.left >= t.right && k.right - p.right < 16 && Math.abs((p.top + p.bottom) - (t.top + t.bottom)) < 3 && p.height >= 24
         : liste ? p.left >= n.right - 0.5 && p.top < n.bottom && p.bottom > n.top && p.left > t.right
         : petites ? p.left >= d.right - 0.5 && p.top < d.bottom && p.bottom > d.top && p.left > t.right
         : p.top < t.bottom && p.bottom > t.bottom && Math.abs((p.left + p.right) - (t.left + t.right)) < 3;
@@ -406,14 +408,14 @@ async function parcours(navigateur, url, theme) {
     if (nom === 'petites cartes') {
       assert.deepStrictEqual(await page.locator('.carte').evaluateAll((l) => l.filter((c) => {
         const r = (q) => c.querySelector(q).getBoundingClientRect();
-        return !(r('.quand').top >= r('.titre').bottom - 1 && r('.plus').left - r('.titre').right < 16);
+        return !(r('.quand').top >= r('.titre').bottom - 1 && c.getBoundingClientRect().right - r('.titre').right < 24);
       }).map((c) => c.querySelector('.titre').textContent)), [], 'petites : date sous le nom, nom jusqu\'au menu');
     }
     if (nom === 'liste') {
       assert.deepStrictEqual(await page.locator('.carte').evaluateAll((l) => l.filter((c) => {
         const r = (q) => c.querySelector(q).getBoundingClientRect();
         // En liste, le bout de la ligne du nom est pris par la pastille : c'est la ligne entière qui va jusqu'au menu.
-        return !(r('.quand').top >= r('.titre').bottom - 1 && r('.plus').left - r('.ligne-nom').right < 16);
+        return !(r('.quand').top >= r('.titre').bottom - 1 && c.getBoundingClientRect().right - r('.ligne-nom').right < 24);
       }).map((c) => c.querySelector('.titre').textContent)), [], 'date sous le nom, nom jusqu\'au menu');
       assert.ok(await page.locator('.carte').first().evaluate((c) => {
         c.classList.add('livre');
@@ -460,7 +462,7 @@ async function parcours(navigateur, url, theme) {
     assert.strictEqual(new Set(hauteurs).size, 1, `cartes de tailles différentes : ${[...new Set(hauteurs)]}`);
   }
   // Pareil dans Livrés.
-  await page.locator('.carte', { hasText: 'interminable' }).locator('.plus').click();
+  await page.locator('.carte', { hasText: 'interminable' }).click({ button: 'right' });
   await page.click('#menu-actions >> text=Archiver');
   await aller(page, 'livres');
   const titre = page.locator('.carte .titre', { hasText: 'interminable' });
@@ -470,10 +472,10 @@ async function parcours(navigateur, url, theme) {
   assert.ok(await page.locator('#detail .carte .titre').evaluate((t) => t.scrollHeight <= t.clientHeight + 1 && t.scrollWidth <= t.clientWidth + 1), 'nom entier sur la fiche');
   assert.ok(await page.locator('#detail .carte .titre').evaluate((t) => parseFloat(getComputedStyle(t).fontSize) > parseFloat(getComputedStyle(t.closest('.carte').querySelector('.quand')).fontSize)), 'fiche : nom plus gros que la date');
   await page.click('#detail .barre-fiche button[aria-label=Retour]');
-  await page.locator('.carte', { hasText: 'interminable' }).locator('.plus').click();
+  await page.locator('.carte', { hasText: 'interminable' }).click({ button: 'right' });
   await page.click('#menu-actions >> text=Désarchiver');
   await aller(page, 'encours');
-  await page.locator('.carte', { hasText: 'interminable' }).locator('.plus').click();
+  await page.locator('.carte', { hasText: 'interminable' }).click({ button: 'right' });
   await page.click('#menu-actions >> text=Supprimer');
 
   // Toucher l'icône : choix de la catégorie, sans ouvrir la fiche ; dans les quatre affichages et dans la fiche.
@@ -541,7 +543,7 @@ async function parcours(navigateur, url, theme) {
   await aller(page, 'encours');
 
   // Suppression réversible.
-  await page.locator('.plus').first().click();
+  await page.locator('#liste .carte').first().click({ button: 'right' });
   await page.click('#menu-actions >> text=Supprimer');
   assert.strictEqual(await page.locator('.carte').count(), 8);
   await controler(page, `${theme}, annulation`);
@@ -606,7 +608,7 @@ async function parcours(navigateur, url, theme) {
   await page.click('#ouvrir-recherche');
 
   // Filtre par transporteur, sélection multiple, glissement, statistiques. Plus rien sur les achats.
-  await page.locator('.plus').first().click();
+  await page.locator('#liste .carte').first().click({ button: 'right' });
   await page.click('#menu-actions >> text=Modifier');
   assert.deepStrictEqual(await page.locator('#fiche [data-onglet]').allTextContents(), ['Colis', 'Livraison', 'Note', 'Dates']);
   assert.strictEqual(await page.locator('[name=prix], [name=retour], [name=garantie], [name=rembourse], #r-retour').count(), 0);
@@ -617,7 +619,7 @@ async function parcours(navigateur, url, theme) {
   await page.click('#puces >> text=Tous');
   const debut = await page.locator('.carte').count();
 
-  await page.locator('.plus').first().click();
+  await page.locator('#liste .carte').first().click({ button: 'right' });
   await page.click('#menu-actions >> text=Sélectionner');
   await page.locator('.ouvrir').nth(1).click();
   assert.match(await page.textContent('#selection-texte'), /^2 /);
