@@ -455,3 +455,6 @@ nav { padding: var(--e2) max(var(--e2), env(safe-area-inset-right)) max(var(--e2
 
 /* Même largeur pour « J-3 » et « J-100 » : la pastille commence et finit au même endroit sur toutes les cartes. */
 :is([data-affichage="grandes"], #detail) .ligne-date .rebours, [data-affichage="liste"] .ligne-nom .rebours, [data-affichage="grille"] .tuile .rebours { min-width: 4.5em; text-align: center; }
+
+/* À propos : la date sous le numéro de version, sinon « (heure de Paris) » était coupé au hasard. */
+#version { white-space: pre-line; }

@@ -740,7 +740,8 @@ async function parcours(navigateur, url, theme) {
   await page.click('#ouvrir-reglages');
   await controler(page, `${theme}, réglages`);
   assert.match(await page.textContent('#reglages'), /Fait par AntoniMan31\/Claude Code/);
-  assert.match(await page.textContent('#version'), /^Version [0-9a-f]{7} · \d{2}\/\d{2}\/\d{4}/, 'version absente');
+  assert.match(await page.textContent('#version'), /^Version [0-9a-f]{7}\n\d{2}\/\d{2}\/\d{4}/, 'version absente, ou date sur la même ligne');
+  assert.strictEqual(await page.locator('#version').evaluate((v) => getComputedStyle(v).whiteSpace), 'pre-line', 'retour à la ligne affiché');
   // Focus visible au clavier.
   await page.keyboard.press('Shift+Tab'); // le bouton cliqué est le dernier de la page
   assert.deepStrictEqual(await page.evaluate(() => { const s = getComputedStyle(document.activeElement); return [s.outlineStyle, parseFloat(s.outlineWidth) >= 2]; }), ['solid', true], 'focus invisible');

@@ -1207,7 +1207,7 @@
       afficher();
     });
   });
-  $('#version').textContent = 'Version ' + window.VERSION.commit + ' · ' + window.VERSION.date + ' (heure de Paris)';
+  $('#version').textContent = 'Version ' + window.VERSION.commit + '\n' + window.VERSION.date + ' (heure de Paris)';
   // Deux appuis rapprochés plutôt que « dblclick » : marche au doigt et au clavier (comme dans les autres applis AM.31).
   var dernierAppui = 0;
   $('#logo').addEventListener('click', function () {
