@@ -457,3 +457,5 @@ Cartes (livrés compris), en-tête, barre du bas, fiches et feuilles ; le mode c
 ### Site : pastilles « J- » de même largeur dans les quatre vues — 23/12/2026
 
 ### Site : À propos, la date à la ligne sous la version — 23/12/2026
+
+### Suivi : reste à faire mis à jour après les retouches du soir — 23/12/2026
