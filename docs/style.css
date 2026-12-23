@@ -129,8 +129,7 @@ dialog.plein { width: min(100%, var(--d-560px)); max-width: 100%; height: 100%; 
 .copie { display: flex; align-items: center; justify-content: space-between; gap: var(--e3); background: var(--surface); border-radius: var(--rayon); padding: var(--e2) var(--e3); margin-bottom: var(--e2); }
 .copie .sous { margin: 0; }
 .onglets { display: flex; position: sticky; top: 0; z-index: 1; background: var(--fond); }
-.onglets button { flex: 1; min-height: var(--cible); border: 0; border-bottom: 3px solid var(--piste); background: none; color: var(--texte2); font-weight: 700; }
-.onglets button[aria-selected="true"] { color: var(--texte); border-bottom-color: var(--accent); }
+.onglets button { flex: 1; min-height: var(--cible); border: 0; background: none; color: var(--texte2); font-weight: 700; }
 .etapes { list-style: none; margin: 0; }
 .etapes li { display: flex; align-items: center; gap: var(--e3); padding: var(--e2) 0; color: var(--texte2); }
 .etapes li.fait { color: var(--texte); }
@@ -330,8 +329,6 @@ dialog.feuille.a-pied .caisse { padding-bottom: 0; }
 .caisse .pied { position: sticky; top: auto; bottom: 0; z-index: 1; margin: var(--e3) 0 0; padding-bottom: max(var(--e2), env(safe-area-inset-bottom)); background: var(--carton); }
 .caisse .pied .onglets { position: static; background: var(--carton); }
 /* Onglets en bas : le repère passe au-dessus du libellé. */
-.pied button, .onglets.pied button { border-bottom: 0; border-top: 3px solid var(--piste); }
-.pied button[aria-selected="true"], .onglets.pied button[aria-selected="true"] { border-top-color: var(--accent); }
 .pied .barre button { border: 2px solid var(--bord); }
 .pied .barre button.principal { border-color: var(--accent); }
 /* La fiche d'un colis : mêmes onglets en bas, même quand le contenu est court. */
@@ -354,10 +351,9 @@ header .bouton.rond { background: var(--etiquette); color: var(--encre); }
 .etiquette-titre .barres { display: block; height: var(--e2); background: repeating-linear-gradient(90deg, var(--encre) 0 2px, transparent 2px 4px, var(--encre) 4px 5px, transparent 5px 7px, var(--encre) 7px 10px, transparent 10px 11px); }
 header .puces { flex-basis: 100%; min-width: 0; margin-top: var(--e2); padding-bottom: 0; }
 nav { background: var(--carton); border-top: 0; box-shadow: inset 0 4px 0 var(--carton-vide); gap: var(--e2); padding: var(--e2) var(--e2) max(var(--e2), env(safe-area-inset-bottom)); }
-nav button { color: var(--encre); min-height: var(--d-56px); border-radius: var(--rayon); }
-nav button[aria-current="page"] { background: var(--accent); color: var(--sur-accent); }
+nav button { color: var(--encre); min-height: var(--d-56px); }
 
-/* La fiche d'un colis : l'en-tête de la liste, la carte en grand, des panneaux en carton, les onglets de la barre du bas. */
+/* La fiche d'un colis : l'en-tête de la liste, la carte en grand, des panneaux en carton, les mêmes intercalaires que partout. */
 #detail { background: var(--label); color: var(--label-texte); }
 .barre-fiche { display: flex; align-items: center; gap: var(--e3); padding: max(var(--e3), env(safe-area-inset-top)) var(--e4) var(--e3); background: var(--carton); box-shadow: inset 0 -4px 0 var(--carton-vide); color: var(--encre); }
 .barre-fiche h2 { flex: 1; min-width: 0; margin: 0; overflow-wrap: anywhere; color: var(--encre); }
@@ -379,9 +375,6 @@ nav button[aria-current="page"] { background: var(--accent); color: var(--sur-ac
 #detail .rond-action svg { fill: currentColor; }
 #detail .action.principal .rond-action { background: var(--accent); border-color: var(--accent); color: var(--sur-accent); }
 #detail .onglets.pied { position: sticky; top: auto; bottom: 0; flex: none; }
-#detail .onglets.pied { background: var(--carton); box-shadow: inset 0 4px 0 var(--carton-vide); gap: var(--e2); padding: var(--e2) var(--e2) max(var(--e2), env(safe-area-inset-bottom)); }
-#detail .onglets.pied button { min-height: var(--d-56px); border: 0; border-radius: var(--rayon); color: var(--encre); }
-#detail .onglets.pied button[aria-selected="true"] { background: var(--accent); color: var(--sur-accent); }
 
 /* Le corps de la page est une étiquette posée sur un carton plus sombre ; les deux suivent le thème. */
 main { width: calc(100% - var(--e4)); margin: var(--e2) auto 0; padding-inline: var(--e2); min-height: calc(100vh - var(--d-8rem)); background: var(--label); border-top: 3px dashed var(--carton-vide); border-radius: var(--r-carton); }
@@ -397,3 +390,12 @@ html :where(.caisse :is(input, select, textarea, .bouton, .copie, .bandeau, .chi
   --encre: var(--encre-etiquette); --texte: var(--encre-etiquette); --texte2: var(--encre-etiquette); --alerte: var(--alerte-etiquette); color: var(--encre-etiquette); }
 /* Grain du carton, dessiné dans l'appli (aucune image chargée), de jour comme de nuit. */
 :is(#liste, #detail) .carte, header, nav, .barre-fiche, dialog.feuille, dialog.feuille .tete, .caisse .pied, .caisse .pied .onglets, #detail .contenu .bloc, #detail .onglets.pied, .tuile-reglage { background-image: var(--matiere); }
+
+/* Toutes les barres d'onglets : des intercalaires de carton, l'onglet choisi accroché au bord haut. */
+:is(nav, .onglets, .caisse .pied .onglets, #detail .onglets.pied) { gap: var(--e1); padding: 0 var(--e2) max(var(--e2), env(safe-area-inset-bottom)); background-color: var(--carton); box-shadow: inset 0 4px 0 var(--carton-vide); }
+:is(nav button, .onglets button, #detail .onglets.pied button) { min-height: var(--d-56px); border: 0; border-radius: 0 0 var(--rayon) var(--rayon); color: var(--encre); padding-inline: var(--d-6px); }
+:is(nav button[aria-current="page"], .onglets button[aria-selected="true"], #detail .onglets.pied button[aria-selected="true"]) { background: var(--accent); color: var(--sur-accent); box-shadow: 0 3px 0 var(--carton-vide); }
+/* Les sept onglets des catégories : serrés, et sur deux rangées plutôt que coupés sur un écran étroit. */
+#categories .onglets.pied { flex-wrap: wrap; gap: 0; padding-inline: 0; overflow: visible; }
+#categories .onglets.pied button { padding-inline: 0; }
+#categories .onglets.pied button[aria-selected="true"] { padding-inline: var(--d-6px); }

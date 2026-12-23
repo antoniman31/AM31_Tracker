@@ -108,6 +108,17 @@ async function controler(page, ou) {
   await page.evaluate((t) => { const r = document.documentElement; if (t) r.dataset.taille = t; else delete r.dataset.taille; }, avant);
   if (colles.length) { console.log('collé', ou, JSON.stringify([...new Set(colles)])); process.exitCode = 1; }
   assert.strictEqual(await page.locator('select:visible').count(), 0, `liste déroulante visible (${ou})`);
+  // Toutes les barres d'onglets : un intercalaire accroché en haut, à la couleur de la sélection, sans trait.
+  assert.deepStrictEqual(await page.evaluate(() => [...document.querySelectorAll('nav [aria-current=page], .onglets [aria-selected=true]')]
+    .filter((b) => b.checkVisibility()).flatMap((b) => {
+      const s = getComputedStyle(b), barre = getComputedStyle(b.parentElement), accent = getComputedStyle(b).getPropertyValue('--accent').trim();
+      const rvb = `rgb(${[1, 3, 5].map((i) => parseInt(accent.slice(i, i + 2), 16)).join(', ')})`;
+      const ok = s.backgroundColor === rvb && s.borderTopWidth === '0px' && s.borderBottomWidth === '0px' && s.borderTopLeftRadius === '0px'
+        && parseFloat(s.borderBottomLeftRadius) > 0 && barre.paddingTop === '0px' && Math.abs(b.getBoundingClientRect().top - b.parentElement.getBoundingClientRect().top) < 1;
+      return ok ? [] : [b.textContent.trim()];
+    })), [], `onglet sans intercalaire (${ou})`);
+  // Les sept onglets des catégories se voient tous, quitte à passer sur deux rangées.
+  assert.deepStrictEqual(await page.evaluate(() => [...document.querySelectorAll('#categories .onglets')].filter((o) => o.checkVisibility() && o.scrollWidth > o.clientWidth).map((o) => o.scrollWidth)), [], `onglets coupés (${ou})`);
   // L'icône d'un bouton se voit sur son fond (3:1) : le contraste des textes ne regarde pas les dessins.
   assert.deepStrictEqual(await page.evaluate(() => {
     const lum = (c) => c.match(/[\d.]+/g).slice(0, 3).map((x) => x / 255).map((x) => (x <= 0.03928 ? x / 12.92 : ((x + 0.055) / 1.055) ** 2.4)).reduce((t, x, i) => t + x * [0.2126, 0.7152, 0.0722][i], 0);
