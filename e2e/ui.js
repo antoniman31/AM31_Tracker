@@ -386,7 +386,7 @@ async function parcours(navigateur, url, theme) {
     await controler(page, `${theme}, ${nom}`);
     assert.strictEqual(await page.evaluate(() => document.documentElement.scrollWidth > innerWidth), false, `défilement horizontal (${nom})`);
     // En liste : le nom va jusqu'au menu, la date passe en dessous et « livré » n'est pas écrit deux fois.
-    // Compte à rebours : une seule pastille par carte, au-dessus du rebord. En grandes cartes à droite de la date, en grille à côté de l'icône, en liste au bout de la ligne du nom, en petites cartes devant la date, sinon sur le bas de l'icône.
+    // Compte à rebours : une seule pastille par carte, au-dessus du rebord. En grandes cartes à droite de la date, en grille à côté de l'icône, en liste au bout de la ligne du nom, en petites cartes au bout, après la date, sinon sur le bas de l'icône.
     assert.deepStrictEqual(await page.locator('.carte').evaluateAll((l, [liste, grandes, grille, petites]) => {
       const c = l.find((x) => x.querySelector('.rebours'));
       if (!c) return ['aucune pastille'];
@@ -398,7 +398,7 @@ async function parcours(navigateur, url, theme) {
       const place = grandes ? p.left >= d.right - 0.5 && p.top < d.bottom && p.bottom > d.top && k.right - p.right < 32 && p.height >= 24
         : grille ? p.left >= t.right && Math.abs((p.top + p.bottom) - (t.top + t.bottom)) < 3 && p.height >= 24
         : liste ? p.left >= n.right - 0.5 && p.top < n.bottom && p.bottom > n.top && p.left > t.right
-        : petites ? p.right <= d.left + 0.5 && p.top < d.bottom && p.bottom > d.top && p.left > t.right
+        : petites ? p.left >= d.right - 0.5 && p.top < d.bottom && p.bottom > d.top && p.left > t.right
         : p.top < t.bottom && p.bottom > t.bottom && Math.abs((p.left + p.right) - (t.left + t.right)) < 3;
       return [/^J[-+]\d+$/.test(vues[0].textContent), p.width > 0 && p.left >= k.left && p.right <= k.right && p.bottom <= k.bottom - 4, place, !couvre];
     }, [nom === 'liste', nom === 'grandes cartes', nom === 'grille', nom === 'petites cartes']), [true, true, true, true], `pastille du compte à rebours (${nom})`);
@@ -941,6 +941,21 @@ async function rail(navigateur, url, theme) {
   }
 }
 
+// Petites cartes : la pastille est au même endroit et de la même largeur, quels que soient la date et le délai.
+async function alignement(navigateur, url) {
+  const contexte = await navigateur.newContext({ viewport: { width: 390, height: 844 } });
+  const page = await contexte.newPage();
+  await page.goto(url);
+  const jour = (n) => new Date(Date.now() + n * 864e5).toISOString().slice(0, 10);
+  await page.setInputFiles('#fichier', { name: 'a.json', mimeType: 'application/json', buffer: Buffer.from(JSON.stringify({ colis:
+    [3, 36, 100].map((n) => ({ id: 'p' + n, nom: 'Colis ' + n, transporteur: 'colissimo', statut: 'commande', prevue: jour(n) })) })) });
+  await page.locator('#liste .carte').first().waitFor();
+  await page.click('#affichage');
+  const places = await page.locator('#liste .carte .ligne-date .rebours').evaluateAll((l) => l.map((p) => { const r = p.getBoundingClientRect(); return `${Math.round(r.left)}-${Math.round(r.right)}`; }));
+  assert.deepStrictEqual([places.length, new Set(places).size], [3, 1], `pastilles non alignées : ${places}`);
+  await contexte.close();
+}
+
 (async () => {
   const serveur = await servir();
   const url = `http://localhost:${serveur.address().port}/`;
@@ -949,6 +964,7 @@ async function rail(navigateur, url, theme) {
     for (const theme of ['light', 'dark']) await parcours(navigateur, url, theme);
     await stockagePlein(navigateur, url);
     await accessibilite(navigateur, url);
+    await alignement(navigateur, url);
     for (const theme of ['light', 'dark']) await rail(navigateur, url, theme);
     await horsLigne(navigateur, serveur, url);
     console.log('Contrôles navigateur : tout est passé.');

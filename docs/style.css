@@ -445,8 +445,8 @@ nav { padding: var(--e2) max(var(--e2), env(safe-area-inset-right)) max(var(--e2
 :is([data-affichage="grandes"], #detail) .carte .quand { font-size: var(--t-moyen); }
 :is([data-affichage="grandes"], #detail) .ligne-date .rebours { font-size: var(--t-texte); padding: var(--d-2px) var(--d-10px); }
 
-/* Petites cartes : le compte à rebours se lit devant la date, l'icône reste dégagée (choix d'Antoni, 23/12/2026). */
+/* Petites cartes : le compte à rebours au bout de la ligne, au même endroit sur toutes les cartes (choix d'Antoni, 23/12/2026). */
 [data-affichage="petites"] .ligne-date { display: flex; justify-content: flex-end; align-items: center; gap: var(--e2); grid-area: 2 / 4 / 3 / 5; align-self: start; margin-right: var(--cible); }
 [data-affichage="petites"] .ligne-date .quand { margin: 0; }
-[data-affichage="petites"] .ligne-date .rebours { display: inline-block; position: static; transform: none; border: 0; order: -1; flex: none; }
+[data-affichage="petites"] .ligne-date .rebours { display: inline-block; position: static; transform: none; border: 0; order: 1; flex: none; min-width: 4em; text-align: center; }
 [data-affichage="petites"] .tuile .rebours { display: none; }

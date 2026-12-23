@@ -439,3 +439,5 @@ Cartes (livrés compris), en-tête, barre du bas, fiches et feuilles ; le mode c
 ### Site : cartes sans languette de scotch, il ne reste que le ruban — 23/12/2026
 
 ### Site : petites cartes, le compte à rebours devant la date — 23/12/2026
+
+### Site : petites cartes, pastilles alignées au bout de la ligne — 23/12/2026
