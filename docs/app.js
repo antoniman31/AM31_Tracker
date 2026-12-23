@@ -150,8 +150,7 @@
       t.append(img);
     } else t.append(icone(ICONE_CATEGORIE[c.categorie]));
     var reste = Colis.rebours(c, Date.now());
-    // Au-delà de quatre signes (J-100 et plus), la pastille rapetisse pour ne pas toucher le menu en grille.
-    if (reste) t.append(pastille(reste, 'rebours' + (reste.length > 4 ? ' long' : '')));
+    if (reste) t.append(pastille(reste));
     if (inerte) return t;
     t.type = 'button';
     t.setAttribute('aria-label', c.photo ? 'Agrandir la photo de ' + c.nom : 'Catégorie ' + Colis.CATEGORIES[c.categorie] + '. Changer');

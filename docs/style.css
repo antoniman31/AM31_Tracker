@@ -91,7 +91,6 @@ button.tuile { border: 0; padding: 0; pointer-events: auto; }
 :is([data-affichage="grandes"], #detail) .tuile .rebours { display: none; }
 /* En grille, la pastille passe à droite de l'icône ; elle laisse passer le doigt, qui viserait le menu voisin. */
 [data-affichage="grille"] .tuile .rebours { left: calc(100% + var(--e1)); top: 50%; bottom: auto; transform: translateY(-50%); border: 0; padding: var(--e1); font-size: var(--t-texte); pointer-events: none; }
-[data-affichage="grille"] .tuile .rebours.long { font-size: var(--t-petit); }
 .corps { flex: 1; min-width: 0; display: flex; flex-direction: column; }
 .titre { font-weight: 700; }
 /* Une seule ligne puis « … », pour des cartes de même taille ; le nom entier reste dans la fiche. */
@@ -443,7 +442,7 @@ nav { padding: var(--e2) max(var(--e2), env(safe-area-inset-right)) max(var(--e2
 /* Petites cartes : le compte à rebours au bout de la ligne, au même endroit sur toutes les cartes (choix d'Antoni, 23/12/2026). */
 [data-affichage="petites"] .ligne-date { display: flex; justify-content: flex-end; align-items: center; gap: var(--e2); grid-area: 2 / 4 / 3 / 5; align-self: start; }
 [data-affichage="petites"] .ligne-date .quand { margin: 0; }
-[data-affichage="petites"] .ligne-date .rebours { display: inline-block; position: static; transform: none; border: 0; order: 1; flex: none; min-width: 4em; text-align: center; }
+[data-affichage="petites"] .ligne-date .rebours { display: inline-block; position: static; transform: none; border: 0; order: 1; flex: none; min-width: 4.5em; text-align: center; }
 [data-affichage="petites"] .tuile .rebours { display: none; }
 
 /* Grille : le compte à rebours collé au bord droit de la carte, à hauteur de l'icône (choix d'Antoni, 23/12/2026). */
@@ -453,3 +452,6 @@ nav { padding: var(--e2) max(var(--e2), env(safe-area-inset-right)) max(var(--e2
 
 /* Fiche d'un colis livré : la date de livraison à droite, là où les autres ont leur compte à rebours. */
 #detail .carte.livre .ligne-date { justify-content: flex-end; }
+
+/* Même largeur pour « J-3 » et « J-100 » : la pastille commence et finit au même endroit sur toutes les cartes. */
+:is([data-affichage="grandes"], #detail) .ligne-date .rebours, [data-affichage="liste"] .ligne-nom .rebours, [data-affichage="grille"] .tuile .rebours { min-width: 4.5em; text-align: center; }
