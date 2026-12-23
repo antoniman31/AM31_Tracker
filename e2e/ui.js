@@ -272,6 +272,8 @@ async function parcours(navigateur, url, theme) {
     }).map((b) => b.textContent)), [], `mot coupé (${nom})`);
   }
   await page.click('#onglet-suivi');
+  // Pas de menu sur la carte de la fiche : le nom va jusqu'à son bord, sans place réservée.
+  assert.strictEqual(await page.locator('#detail .carte .haut').evaluate((h) => getComputedStyle(h).paddingRight), '0px', 'nom jusqu\'au bord de la carte');
   await page.click('#detail [aria-label=Retour]');
 
   // Feuille ouverte : la liste derrière ne défile pas.
