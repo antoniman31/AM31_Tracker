@@ -386,8 +386,8 @@ async function parcours(navigateur, url, theme) {
     await controler(page, `${theme}, ${nom}`);
     assert.strictEqual(await page.evaluate(() => document.documentElement.scrollWidth > innerWidth), false, `défilement horizontal (${nom})`);
     // En liste : le nom va jusqu'au menu, la date passe en dessous et « livré » n'est pas écrit deux fois.
-    // Compte à rebours : une seule pastille par carte, au-dessus du rebord. En grandes cartes à droite de la date, en grille à côté de l'icône, en liste au bout de la ligne du nom, sinon sur le bas de l'icône.
-    assert.deepStrictEqual(await page.locator('.carte').evaluateAll((l, [liste, grandes, grille]) => {
+    // Compte à rebours : une seule pastille par carte, au-dessus du rebord. En grandes cartes à droite de la date, en grille à côté de l'icône, en liste au bout de la ligne du nom, en petites cartes devant la date, sinon sur le bas de l'icône.
+    assert.deepStrictEqual(await page.locator('.carte').evaluateAll((l, [liste, grandes, grille, petites]) => {
       const c = l.find((x) => x.querySelector('.rebours'));
       if (!c) return ['aucune pastille'];
       const vues = [...c.querySelectorAll('.rebours')].filter((x) => x.getClientRects().length);
@@ -398,9 +398,10 @@ async function parcours(navigateur, url, theme) {
       const place = grandes ? p.left >= d.right - 0.5 && p.top < d.bottom && p.bottom > d.top && k.right - p.right < 32 && p.height >= 24
         : grille ? p.left >= t.right && Math.abs((p.top + p.bottom) - (t.top + t.bottom)) < 3 && p.height >= 24
         : liste ? p.left >= n.right - 0.5 && p.top < n.bottom && p.bottom > n.top && p.left > t.right
+        : petites ? p.right <= d.left + 0.5 && p.top < d.bottom && p.bottom > d.top && p.left > t.right
         : p.top < t.bottom && p.bottom > t.bottom && Math.abs((p.left + p.right) - (t.left + t.right)) < 3;
       return [/^J[-+]\d+$/.test(vues[0].textContent), p.width > 0 && p.left >= k.left && p.right <= k.right && p.bottom <= k.bottom - 4, place, !couvre];
-    }, [nom === 'liste', nom === 'grandes cartes', nom === 'grille']), [true, true, true, true], `pastille du compte à rebours (${nom})`);
+    }, [nom === 'liste', nom === 'grandes cartes', nom === 'grille', nom === 'petites cartes']), [true, true, true, true], `pastille du compte à rebours (${nom})`);
     // Petites cartes comme la liste : la date partage la ligne du transporteur, le nom va jusqu'au menu.
     if (nom === 'petites cartes') {
       assert.deepStrictEqual(await page.locator('.carte').evaluateAll((l) => l.filter((c) => {
