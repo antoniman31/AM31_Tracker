@@ -149,6 +149,8 @@
       img.alt = '';
       t.append(img);
     } else t.append(icone(ICONE_CATEGORIE[c.categorie]));
+    var reste = Colis.rebours(c, Date.now());
+    if (reste) t.append(el('span', 'rebours', reste));
     if (inerte) return t;
     t.type = 'button';
     t.setAttribute('aria-label', c.photo ? 'Agrandir la photo de ' + c.nom : 'Catégorie ' + Colis.CATEGORIES[c.categorie] + '. Changer');

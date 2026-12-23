@@ -407,3 +407,5 @@ Cartes (livrés compris), en-tête, barre du bas, fiches et feuilles ; le mode c
 ### Site : petites cartes, nom jusqu'au menu et date sur la ligne du transporteur — 23/12/2026
 
 ### Reste à faire mis à jour : esthétique terminée, choix des API de suivi — 23/12/2026
+
+### Site : compte à rebours en pastille sur l'icône des colis en cours — 23/12/2026

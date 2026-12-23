@@ -74,12 +74,13 @@ const croixAbsente = (page) => page.evaluate(() => [...document.querySelectorAll
 }).map((d) => d.id));
 
 // Aucun texte collé au bord d'un bouton qui a un fond ou un contour : au moins 6 px de chaque côté.
+// .rebours est exclu : la pastille chevauche exprès le bas de l'icône, un autre contrôle vérifie qu'elle reste entière et ne couvre aucun texte.
 const textesColles = (page) => page.evaluate(() => Array.from(document.querySelectorAll('button, a.bouton, summary, .retrait')).flatMap((b) => {
   const r = b.getBoundingClientRect(), s = getComputedStyle(b);
   if (!r.width || !b.checkVisibility() || (parseFloat(s.borderLeftWidth) === 0 && s.backgroundColor === 'rgba(0, 0, 0, 0)')) return [];
   const marche = document.createTreeWalker(b, NodeFilter.SHOW_TEXT), trop = [];
   for (let n = marche.nextNode(); n; n = marche.nextNode()) {
-    if (!n.textContent.trim() || n.parentElement.closest('.statut, [hidden]')) continue;
+    if (!n.textContent.trim() || n.parentElement.closest('.statut, .rebours, [hidden]')) continue;
     const plage = document.createRange();
     plage.selectNodeContents(n);
     for (const t of plage.getClientRects()) if (t.left - r.left < 6 || r.right - t.right < 6) trop.push(n.textContent.trim().slice(0, 30));
@@ -308,6 +309,14 @@ async function parcours(navigateur, url, theme) {
     await controler(page, `${theme}, ${nom}`);
     assert.strictEqual(await page.evaluate(() => document.documentElement.scrollWidth > innerWidth), false, `défilement horizontal (${nom})`);
     // En liste : le nom va jusqu'au menu, la date passe en dessous et « livré » n'est pas écrit deux fois.
+    // Compte à rebours en pastille sur l'icône : entière, dans la carte, sans la faire grossir.
+    assert.deepStrictEqual(await page.locator('.carte').evaluateAll((l) => {
+      const c = l.find((x) => x.querySelector('.rebours'));
+      if (!c) return ['aucune pastille'];
+      const p = c.querySelector('.rebours').getBoundingClientRect(), t = c.querySelector('.tuile').getBoundingClientRect(), k = c.getBoundingClientRect();
+      const couvre = [...c.querySelectorAll('.titre, .etat, .quand')].some((x) => { const q = x.getBoundingClientRect(); return q.width > 1 && p.left < q.right && p.right > q.left && p.top < q.bottom && p.bottom > q.top; });
+      return [/^J[-+]\d+$/.test(c.querySelector('.rebours').textContent), p.width > 0 && p.left >= k.left && p.right <= k.right && p.bottom <= k.bottom, p.top < t.bottom && p.bottom > t.bottom, Math.abs((p.left + p.right) - (t.left + t.right)) < 3, !couvre];
+    }), [true, true, true, true, true], `pastille du compte à rebours (${nom})`);
     // Petites cartes comme la liste : la date partage la ligne du transporteur, le nom va jusqu'au menu.
     if (nom === 'petites cartes') {
       assert.deepStrictEqual(await page.locator('.carte').evaluateAll((l) => l.filter((c) => {
