@@ -35,3 +35,12 @@ test('logo AM.31 : les trois masques existent et sont gardés hors ligne', () =>
     assert.ok(fs.existsSync(path.join(docs, f)), `${f} introuvable`);
   }
 });
+
+test('l\'appli s\'appelle AM31_Tracker partout où son nom s\'affiche', () => {
+  const lire = (f) => require('node:fs').readFileSync(require('node:path').join(__dirname, '..', f), 'utf8');
+  const m = JSON.parse(lire('docs/manifest.webmanifest'));
+  assert.deepStrictEqual([m.name, m.short_name], ['AM31_Tracker', 'AM31_Tracker']);
+  assert.match(lire('docs/index.html'), /<title>AM31_Tracker<\/title>/);
+  assert.match(lire('docs/colis.js'), /PRODID:-\/\/AM31_Tracker\/\//);
+  assert.match(lire('apps-script/Sheet.js'), /SpreadsheetApp\.create\('AM31_Tracker'\)/);
+});

@@ -21,7 +21,7 @@ function classeur_() {
   if (id) {
     ss = SpreadsheetApp.openById(id);
   } else {
-    ss = SpreadsheetApp.create('AM31 Tracker');
+    ss = SpreadsheetApp.create('AM31_Tracker');
     props.setProperty('SHEET_ID', ss.getId());
     Logger.log('Sheet créée : ' + ss.getUrl());
   }

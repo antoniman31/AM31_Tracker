@@ -89,6 +89,13 @@ const textesColles = (page) => page.evaluate(() => Array.from(document.querySele
 }));
 
 async function controler(page, ou) {
+  // En-tête : l'étiquette « AM31_Tracker » sur les trois onglets, entière, nom sur une ligne, code-barres compris.
+  assert.deepStrictEqual(await page.evaluate(() => {
+    const h = document.querySelector('#titre-page'), e = h.querySelector('.etiquette-titre'), n = h.querySelector('.nom'), c = h.querySelector('.barres');
+    if (!e || !n || !c) return ['pas d\'étiquette'];
+    const r = e.getBoundingClientRect();
+    return [h.textContent.trim(), getComputedStyle(e).backgroundColor, r.left >= 0 && r.right <= innerWidth && e.scrollWidth <= e.clientWidth + 1, n.getClientRects().length === 1, c.getBoundingClientRect().height > 3];
+  }), ['AM31_Tracker', 'rgb(247, 236, 216)', true, true, true], `étiquette de l'en-tête (${ou})`);
   // Deux passes : telle quelle, puis sur un écran étroit avec le plus grand texte, là où les libellés débordent.
   const colles = await textesColles(page), taille = page.viewportSize();
   const avant = await page.evaluate(() => { const r = document.documentElement, t = r.dataset.taille || ''; r.dataset.taille = 'tresgrande'; return t; });
