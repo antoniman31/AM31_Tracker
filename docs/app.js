@@ -151,7 +151,7 @@
     } else t.append(icone(ICONE_CATEGORIE[c.categorie]));
     var reste = Colis.rebours(c, Date.now());
     // Au-delà de quatre signes (J-100 et plus), la pastille rapetisse pour ne pas toucher le menu en grille.
-    if (reste) t.append(el('span', 'rebours' + (reste.length > 4 ? ' long' : ''), reste));
+    if (reste) t.append(pastille(reste, 'rebours' + (reste.length > 4 ? ' long' : '')));
     if (inerte) return t;
     t.type = 'button';
     t.setAttribute('aria-label', c.photo ? 'Agrandir la photo de ' + c.nom : 'Catégorie ' + Colis.CATEGORIES[c.categorie] + '. Changer');
@@ -506,13 +506,22 @@
   }
 
   // La date et, à sa droite en grandes cartes et sur la fiche, le compte à rebours.
+  // « J-18 » se lirait « J moins 18 » : le lecteur d'écran reçoit la phrase.
+  function pastille(reste, classe) {
+    var r = el('span', classe || 'rebours', reste), n = Number(reste.slice(2));
+    var jours = n + (n > 1 ? ' jours' : ' jour');
+    r.setAttribute('role', 'img');
+    r.setAttribute('aria-label', !n ? "aujourd'hui" : reste.charAt(1) === '+' ? 'en retard de ' + jours : 'dans ' + jours);
+    return r;
+  }
+
   function ligneDate(c) {
     var quand = el('span', 'quand', c.statut === 'livre' ? Colis.libelleLivraison(c, Date.now()) : Colis.quand(c, Date.now()));
     if (c.statut === 'livre') quand.prepend(icone('check'));
     var date = el('span', 'ligne-date');
     date.append(quand);
     var reste = Colis.rebours(c, Date.now());
-    if (reste) date.append(el('span', 'rebours', reste));
+    if (reste) date.append(pastille(reste));
     return date;
   }
 
@@ -533,7 +542,7 @@
     var ligne = el('span', 'ligne-nom');
     ligne.append(el('span', 'titre', c.nom));
     var reste = Colis.rebours(c, Date.now());
-    if (reste) ligne.append(el('span', 'rebours', reste));
+    if (reste) ligne.append(pastille(reste));
     corps.append(ligne, etat);
     if (selection) {
       var coche = el('span', 'coche' + (selection.has(c.id) ? ' oui' : ''));
@@ -567,6 +576,7 @@
   function afficher() {
     var zone = $('#liste');
     var enReglages = vue === 'reglages';
+    $('#titre-vue').textContent = enReglages ? 'Réglages' : vue === 'livres' ? 'Livrés' : 'En cours';
     $('#reglages').hidden = !enReglages;
     ['.outils-tete', '#resume', '#liste'].forEach(function (s) { $(s).hidden = enReglages; });
     $('#ajouter').hidden = enReglages || !!selection;
@@ -1044,6 +1054,8 @@
   }
   function ajusterEntete() {
     var e = document.querySelector('header');
+    // Très zoomé, la feuille de style le décroche : il défile avec la page, en entier.
+    if (getComputedStyle(e).position !== 'sticky') { regler(e, 0); e.style.marginBottom = ''; tailles = null; return; }
     if (!tailles) mesurer(e);
     var k = Math.min(1, Math.max(0, scrollY / tailles.course));
     // Animations réduites : une bascule nette, sans étape intermédiaire.
@@ -1317,6 +1329,9 @@
     }
   }
 
+  // Les colis ne sont que sur cet appareil : demander au navigateur de ne pas les effacer pour faire de la place.
+  // Un refus ne change rien à l'appli, le rappel d'export reste le filet.
+  if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(function () {});
   if ('serviceWorker' in navigator) {
     navigator.serviceWorker.register('sw.js').catch(function () {
       dire('#message-reglages', 'Mode hors ligne indisponible : recharge la page avec du réseau.', true);

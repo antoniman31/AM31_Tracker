@@ -411,3 +411,18 @@ html :where(.caisse :is(input, select, textarea, .bouton, .copie, .bandeau, .chi
 #categories .onglets.pied { flex-wrap: wrap; gap: 0; padding-inline: 0; overflow: visible; }
 #categories .onglets.pied button { padding-inline: 0; }
 #categories .onglets.pied button[aria-selected="true"] { padding-inline: var(--d-6px); }
+
+/* Titre d'écran pour les lecteurs d'écran : l'en-tête affiche le nom de l'appli. */
+/* top: 0 : laissé à sa place dans la page, il empêchait l'en-tête de se réduire. */
+.lecteur-seul { position: absolute; top: 0; margin: 0; color: var(--label-texte); width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+/* Encoche en paysage : en-tête et barre du bas restent hors de la zone masquée. */
+header { padding-inline: max(var(--e4), env(safe-area-inset-left), (100% - var(--d-900px)) / 2) max(var(--e4), env(safe-area-inset-right), (100% - var(--d-900px)) / 2); }
+nav { padding: var(--e2) max(var(--e2), env(safe-area-inset-right)) max(var(--e2), env(safe-area-inset-bottom)) max(var(--e2), env(safe-area-inset-left)); }
+.bandeau { flex-wrap: wrap; }
+.bandeau .bouton { flex: none; }
+/* Zoom fort : l'en-tête accroché mangerait la moitié de l'écran, et le texte coupé serait perdu. En em : un jeton ne peut pas servir dans une condition @media. */
+@media (max-width: 20em) {
+  header { position: static; }
+  [data-affichage] .etat { white-space: normal; }
+  [data-affichage="grandes"] .statut { white-space: nowrap; }
+}
