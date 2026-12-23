@@ -409,3 +409,5 @@ Cartes (livrés compris), en-tête, barre du bas, fiches et feuilles ; le mode c
 ### Reste à faire mis à jour : esthétique terminée, choix des API de suivi — 23/12/2026
 
 ### Site : compte à rebours en pastille sur l'icône des colis en cours — 23/12/2026
+
+### Nom de l'appli : AM31_Tracker partout, étiquette d'expédition en en-tête sur les trois onglets — 23/12/2026

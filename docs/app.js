@@ -552,7 +552,6 @@
   function afficher() {
     var zone = $('#liste');
     var enReglages = vue === 'reglages';
-    $('#titre-page').textContent = enReglages ? 'Réglages' : 'Mes colis';
     $('#reglages').hidden = !enReglages;
     ['.outils-tete', '#resume', '#liste'].forEach(function (s) { $(s).hidden = enReglages; });
     $('#ajouter').hidden = enReglages || !!selection;
@@ -1253,7 +1252,7 @@
     document.querySelectorAll('select').forEach(habiller);
     afficher();
     entretenir();
-    // « Partager vers AM31 » depuis une autre appli (manifeste share_target) : l'adresse est nettoyée ensuite.
+    // « Partager vers AM31_Tracker » depuis une autre appli (manifeste share_target) : l'adresse est nettoyée ensuite.
     var partage = new URLSearchParams(location.search);
     var recu = [partage.get('texte'), partage.get('lien')].filter(Boolean).join(' ');
     if (partage.has('ajouter')) {

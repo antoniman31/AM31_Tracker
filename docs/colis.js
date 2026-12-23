@@ -447,7 +447,7 @@
     var jour = function (ms) { return new Date(ms).toISOString().slice(0, 10).replace(/-/g, ''); };
     var debut = Date.parse(date);
     var propre = function (v) { return String(v).replace(/[\\;,]/g, '\\$&').replace(/\r?\n/g, '\\n'); };
-    return ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//AM31//Tracker//FR', 'BEGIN:VEVENT',
+    return ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//AM31_Tracker//FR', 'BEGIN:VEVENT',
       'UID:' + colis.id + '@am31', 'DTSTAMP:' + new Date(maintenant).toISOString().replace(/[-:]|\.\d{3}/g, ''),
       'DTSTART;VALUE=DATE:' + jour(debut), 'DTEND;VALUE=DATE:' + jour(debut + 86400000),
       'SUMMARY:' + propre(titre)]

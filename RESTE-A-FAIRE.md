@@ -3,7 +3,7 @@
 ## Site (mis à jour le 23/12/2026)
 Esthétique terminée (Antoni, 23/12/2026) : les PR #1 à #9 sont fusionnées et publiées.
 - **Antoni**, avant tout : exporter les colis (Réglages › Sauvegarde › Exporter) ; ils ne sont que sur le téléphone.
-- **Antoni**, sur le S26 : colis présents, mode avion après installation, gestes sur les cartes, les quatre affichages avec de vrais noms longs, la fiche à onglets, « Partager vers AM31 », scan d'une vraie étiquette et transporteur proposé, export et import, liens « Suivre » par transporteur (non vérifiés), rappel de retrait dans l'agenda, appui long sur l'icône, photo, coller depuis le presse-papiers.
+- **Antoni**, sur le S26 : colis présents, mode avion après installation, gestes sur les cartes, les quatre affichages avec de vrais noms longs, la fiche à onglets, « Partager vers AM31_Tracker », scan d'une vraie étiquette et transporteur proposé, export et import, liens « Suivre » par transporteur (non vérifiés), rappel de retrait dans l'agenda, appui long sur l'icône, photo, coller depuis le presse-papiers.
 - **Antoni** : copier un vrai mail Amazon depuis Gmail et le coller dans le site ; dire ce qui est mal lu (une commande en plusieurs colis suit le mail le plus avancé).
 - Thème, affichage et date d'export restent dans localStorage, partagé avec game-library : si la réserve est saturée, ils peuvent ne pas être mémorisés.
 - Demande le script Google : suivi automatique, historique des transporteurs, notifications, synchro PC / téléphone, import des commandes.
