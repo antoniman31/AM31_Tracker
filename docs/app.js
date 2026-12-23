@@ -1025,14 +1025,41 @@
   }
   matchMedia('(prefers-color-scheme: dark)').addEventListener('change', teinterBarre);
 
-  // L'en-tête s'amincit en défilant. Deux seuils éloignés, et seulement si la page est assez longue :
-  // sa propre réduction déplace le contenu et le ferait sinon clignoter entre les deux tailles.
-  function ajusterEntete() {
-    var e = document.querySelector('header'), reste = document.documentElement.scrollHeight - innerHeight;
-    if (scrollY <= 8) e.classList.remove('reduit');
-    else if (scrollY > 140 && reste > 240) e.classList.add('reduit');
+  // L'en-tête se réduit au rythme du défilement (--k va de 0 à 1). La hauteur perdue est rendue en marge :
+  // la page ne change pas de longueur, donc ni à-coup ni clignotement.
+  var tailles = null;
+  function regler(e, k) {
+    e.style.setProperty('--k', k);
+    e.classList.toggle('partiel', k > 0 && k < 1);
+    e.classList.toggle('reduit', k === 1);
   }
+  function mesurer(e) {
+    e.style.marginBottom = '';
+    regler(e, 0);
+    var puces = e.querySelector('.puces');
+    e.style.setProperty('--h-puces', (puces ? puces.offsetHeight : 0) + 'px');
+    var plein = e.offsetHeight;
+    regler(e, 1);
+    tailles = { plein: plein, course: Math.max(1, plein - e.offsetHeight) };
+  }
+  function ajusterEntete() {
+    var e = document.querySelector('header');
+    if (!tailles) mesurer(e);
+    var k = Math.min(1, Math.max(0, scrollY / tailles.course));
+    // Animations réduites : une bascule nette, sans étape intermédiaire.
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) k = k < 1 ? 0 : 1;
+    regler(e, k);
+    // La marge du contenu fusionne avec celle-ci (marges qui se chevauchent) : il faut l'ajouter.
+    var perdu = tailles.plein - e.offsetHeight;
+    e.style.marginBottom = perdu ? (perdu + parseFloat(getComputedStyle(document.querySelector('main')).marginTop)) + 'px' : '';
+  }
+  function remesurer() { tailles = null; ajusterEntete(); }
   addEventListener('scroll', ajusterEntete, { passive: true });
+  addEventListener('resize', remesurer);
+  // Filtres redessinés, onglet ou taille du texte changés : les hauteurs sont à reprendre.
+  var suivi = new MutationObserver(remesurer);
+  suivi.observe(document.querySelector('header'), { childList: true, subtree: true });
+  suivi.observe(document.documentElement, { attributes: true, attributeFilter: ['data-taille'] });
   document.querySelector('.etiquette-titre').addEventListener('click', function () {
     scrollTo({ top: 0, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
   });

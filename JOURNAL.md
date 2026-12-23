@@ -425,3 +425,5 @@ Cartes (livrés compris), en-tête, barre du bas, fiches et feuilles ; le mode c
 ### Site : la fiche ne répète plus le statut ni la barre à segments — 23/12/2026
 
 ### Site : en-tête accroché qui s'amincit en défilant, toucher le nom remonte en haut — 23/12/2026
+
+### Site : l'en-tête se réduit au rythme du défilement — 23/12/2026
