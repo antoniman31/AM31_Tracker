@@ -322,6 +322,7 @@ nav button[aria-current="page"] { background: var(--accent); color: var(--sur-ac
 #detail .carte.entete { flex: none; margin: var(--e3) var(--e4) 0; }
 #detail .carte .tuile { width: var(--d-68px); height: var(--d-68px); border-radius: var(--r-tuile-grande); }
 #detail .carte .quand { font-size: var(--t-enorme); }
+#detail .carte .haut { padding-right: 0; }
 #detail .contenu { flex: 1 0 auto; padding: 0 var(--e4) var(--e4); color-scheme: light; --fond: var(--label); --surface: var(--etiquette); --texte: var(--label-texte); --texte2: var(--label-texte); --bord: var(--carton-vide); --piste: var(--carton-vide); }
 #detail .contenu .bloc { background: var(--carton); color: var(--encre); box-shadow: inset 0 -4px 0 var(--carton-vide); border-radius: var(--r-carton); --texte: var(--encre); --texte2: var(--encre); --alerte: var(--alerte-carton); }
 #detail:has(.entete.livre) .contenu .bloc { background: var(--carton-livre); --carton-vide: var(--livre-vide); }
