@@ -505,6 +505,17 @@
     $('#stats-contenu').replaceChildren.apply($('#stats-contenu'), blocs);
   }
 
+  // La date et, à sa droite en grandes cartes et sur la fiche, le compte à rebours.
+  function ligneDate(c) {
+    var quand = el('span', 'quand', c.statut === 'livre' ? Colis.libelleLivraison(c, Date.now()) : Colis.quand(c, Date.now()));
+    if (c.statut === 'livre') quand.prepend(icone('check'));
+    var date = el('span', 'ligne-date');
+    date.append(quand);
+    var reste = Colis.rebours(c, Date.now());
+    if (reste) date.append(el('span', 'rebours', reste));
+    return date;
+  }
+
   function carte(c) {
     var a = el('article', 'carte' + (c.statut === 'livre' ? ' livre' : ''));
     a.dataset.t = c.transporteur;
@@ -530,13 +541,7 @@
       haut.append(coche);
     }
     haut.append(tuile(c, !!selection), corps);
-    var quand = el('span', 'quand', c.statut === 'livre' ? Colis.libelleLivraison(c, Date.now()) : Colis.quand(c, Date.now()));
-    if (c.statut === 'livre') quand.prepend(icone('check'));
-    // En grandes cartes, la place à droite de la date porte le compte à rebours.
-    var date = el('span', 'ligne-date');
-    date.append(quand);
-    if (reste) date.append(el('span', 'rebours', reste));
-    dedans.append(haut, date, route(c));
+    dedans.append(haut, ligneDate(c), route(c));
     var b = badgeRetrait(c);
     if (b) dedans.append(b);
     if (selection) {
@@ -789,9 +794,7 @@
     var dedans = el('div', 'dedans'), haut = el('span', 'haut'), corps = el('span', 'corps');
     corps.append(el('span', 'titre', c.nom), el('span', 'etat', Colis.TRANSPORTEURS[c.transporteur].nom + ', ' + Colis.STATUTS[c.statut].toLowerCase()));
     haut.append(tuile(c), corps);
-    var quand = el('span', 'quand', c.statut === 'livre' ? Colis.libelleLivraison(c, Date.now()) : Colis.quand(c, Date.now()));
-    if (c.statut === 'livre') quand.prepend(icone('check'));
-    dedans.append(haut, quand, route(c));
+    dedans.append(haut, ligneDate(c), route(c));
     var b = badgeRetrait(c);
     if (b) dedans.append(b);
     fiche.append(dedans);
