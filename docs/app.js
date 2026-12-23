@@ -684,7 +684,7 @@
     return d;
   }
 
-  var ONGLETS = { suivi: 'Suivi', infos: 'Infos', notes: 'Notes' };
+  var ONGLETS = { suivi: 'Suivi', infos: 'Infos' };
   var ETAPES_NOMS = ['Commandé', 'Expédié', 'En livraison', 'Livré'];
 
   // Les quatre étapes, la plus avancée en haut ; la date est celle du dernier passage à ce niveau.
@@ -759,11 +759,7 @@
     ligne('Livraison prévue', jour(c.prevue));
     ligne('Retrait avant le', jour(c.retrait));
     p.push(bloc);
-    return p;
-  }
-
-  function panneauNotes(c) {
-    var p = [];
+    // La note et la photo suivent les numéros : un onglet à part pour elles seules était souvent vide.
     if (c.note) p.push(el('p', 'bloc note', c.note));
     if (c.photo) {
       var img = el('img', 'grande-photo');
@@ -771,11 +767,10 @@
       img.alt = 'Photo de ' + c.nom;
       p.push(img);
     }
-    if (!p.length) p.push(el('p', 'vide', 'Aucune note ni photo.'));
     return p;
   }
 
-  var PANNEAUX = { suivi: panneauSuivi, infos: panneauInfos, notes: panneauNotes };
+  var PANNEAUX = { suivi: panneauSuivi, infos: panneauInfos };
 
   function dessinerDetail() {
     var zone = $('#detail');

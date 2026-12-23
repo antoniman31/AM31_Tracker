@@ -309,7 +309,7 @@ async function parcours(navigateur, url, theme) {
   assert.strictEqual(await page.locator('header #puces button').count() > 1, true, 'filtres dans l\'en-tête');
   // La fiche d'un colis : en-tête comme la liste, la carte avec son ruban, onglets comme la barre du bas.
   await page.locator('.ouvrir').first().click();
-  for (const nom of ['suivi', 'infos', 'notes']) {
+  for (const nom of ['suivi', 'infos']) {
     await page.click(`#onglet-${nom}`);
     const fiche = await page.evaluate(() => {
       const st = (q, pseudo) => getComputedStyle(document.querySelector(q), pseudo);
@@ -335,8 +335,8 @@ async function parcours(navigateur, url, theme) {
       return [vues.length, r.left >= q.right, r.top < q.bottom && r.bottom > q.top, r.height >= 24];
     }), [1, true, true, true], `compte à rebours de la fiche (${nom})`);
     // Les actions sont des ronds sur un carton : crème, brun cuir pour la principale, 48 px au moins.
-    // Notes n'a plus de bloc « Modifier » : le « ⋮ » du haut le propose déjà (23/12/2026).
-    if (nom === 'notes') assert.strictEqual(await page.locator('#detail .contenu .action').count(), 0, 'Notes sans bouton Modifier');
+    // La note n'a plus de bloc « Modifier » : le « ⋮ » du haut le propose déjà (23/12/2026).
+    if (nom === 'infos') assert.strictEqual(await page.locator('#detail .contenu .action').count(), 0, 'Infos sans bouton Modifier');
     if (nom === 'suivi') {
       const ronds = await page.locator('#detail .actions .action').evaluateAll((l) => l.map((b) => [b.classList.contains('principal') ? 'principal' : 'autre', getComputedStyle(b.firstElementChild).backgroundColor, b.getBoundingClientRect().height >= 48]));
       assert.ok(ronds.length, `des actions rondes (${nom})`);
@@ -527,7 +527,7 @@ async function parcours(navigateur, url, theme) {
   await controler(page, `${theme}, détail`);
   await choisir(page, '#detail-statut', 'expedie');
   assert.strictEqual(await page.locator('.etapes li.fait').count(), 2);
-  for (const nom of ['infos', 'notes']) {
+  for (const nom of ['infos']) {
     await page.click(`#onglet-${nom}`);
     await controler(page, `${theme}, onglet ${nom}`);
   }
@@ -960,6 +960,20 @@ async function alignement(navigateur, url) {
   await contexte.close();
 }
 
+// La fiche : deux onglets, et la note sous les numéros dans « Infos ».
+async function fiches(navigateur, url) {
+  const contexte = await navigateur.newContext({ viewport: { width: 390, height: 844 } });
+  const page = await contexte.newPage();
+  await page.goto(url);
+  await page.setInputFiles('#fichier', { name: 'a.json', mimeType: 'application/json', buffer: Buffer.from(JSON.stringify({ colis:
+    [{ id: 'f1', nom: 'Sac', transporteur: 'amazon', statut: 'commande', commande: '404-0000000-0000000', note: 'Ma note' }] })) });
+  await page.locator('#liste .ouvrir').first().click();
+  assert.deepStrictEqual(await page.locator('#detail [role=tab]').allTextContents(), ['Suivi', 'Infos'], 'onglets de la fiche');
+  await page.click('#onglet-infos');
+  assert.deepStrictEqual(await page.locator('#panneau > *').evaluateAll((l) => [l.length > 1, l[l.length - 1].textContent]), [true, 'Ma note'], 'note en bas de Infos');
+  await contexte.close();
+}
+
 (async () => {
   const serveur = await servir();
   const url = `http://localhost:${serveur.address().port}/`;
@@ -969,6 +983,7 @@ async function alignement(navigateur, url) {
     await stockagePlein(navigateur, url);
     await accessibilite(navigateur, url);
     await alignement(navigateur, url);
+    await fiches(navigateur, url);
     for (const theme of ['light', 'dark']) await rail(navigateur, url, theme);
     await horsLigne(navigateur, serveur, url);
     console.log('Contrôles navigateur : tout est passé.');

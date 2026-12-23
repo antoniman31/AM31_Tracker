@@ -445,3 +445,5 @@ Cartes (livrés compris), en-tête, barre du bas, fiches et feuilles ; le mode c
 ### Site : cartes sans bouton « ⋮ », compte à rebours à droite en grille — 23/12/2026
 
 ### Site : fiche, onglet Notes sans bloc « Modifier » — 23/12/2026
+
+### Site : fiche, onglets Infos et Notes réunis — 23/12/2026
