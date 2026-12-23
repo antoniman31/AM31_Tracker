@@ -282,9 +282,8 @@ dialog.feuille { width: min(100%, var(--d-560px)); max-width: 100%; max-height: 
 /* Cartes en carton, fermées par un ruban à la couleur du transporteur. */
 :is(#liste, #detail) .carte { background: var(--carton); border-radius: var(--r-carton); box-shadow: inset 0 -4px 0 var(--carton-vide); --c: var(--encre); --f: var(--carton); --texte: var(--encre); --texte2: var(--encre); color: var(--encre); }
 :is(#liste, #detail) .carte.livre { background: var(--carton-livre); --f: var(--carton-livre); --carton-vide: var(--livre-vide); --etiquette: var(--livre-etiquette); }
-:is(#liste, #detail) .carte::before, :is(#liste, #detail) .carte::after { content: ''; position: absolute; top: 0; pointer-events: none; }
+:is(#liste, #detail) .carte::before { content: ''; position: absolute; top: 0; pointer-events: none; }
 :is(#liste, #detail) .carte::before { left: 0; right: 0; height: var(--d-14px); border-radius: var(--r-carton) var(--r-carton) 0 0; background: linear-gradient(var(--r) 0 70%, var(--r2) 70%); }
-:is(#liste, #detail) .carte::after { left: 50%; width: var(--d-34px); margin-left: calc(-1 * var(--d-17px)); height: var(--d-24px); background: var(--r); opacity: .85; }
 :is(#liste, #detail) .dedans { padding-top: var(--e5); }
 #liste .plus { top: var(--e4); }
 :is(#liste, #detail) .tuile { background: var(--etiquette); color: var(--encre); }
@@ -294,7 +293,6 @@ dialog.feuille { width: min(100%, var(--d-560px)); max-width: 100%; max-height: 
 .quand svg { width: .9em; height: .9em; fill: currentColor; margin-right: var(--e1); vertical-align: -.1em; }
 /* En liste, le ruban passe sur le côté : en haut il mangerait la ligne. */
 #liste [data-affichage="liste"] .carte::before { right: auto; bottom: 0; height: auto; width: var(--d-10px); border-radius: var(--r-carton) 0 0 var(--r-carton); background: linear-gradient(90deg, var(--r) 0 70%, var(--r2) 70%); }
-#liste [data-affichage="liste"] .carte::after { display: none; }
 #liste [data-affichage="liste"] .dedans { padding-top: var(--e2); padding-left: var(--e4); }
 #liste [data-affichage="liste"] .plus { top: 50%; }
 
