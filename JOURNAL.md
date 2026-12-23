@@ -419,3 +419,5 @@ Cartes (livrés compris), en-tête, barre du bas, fiches et feuilles ; le mode c
 ### Site : mode sombre en kraft foncé, texte crème et étiquettes en papier kraft ; clair en kraft et papier, même grain de carton — 23/12/2026
 
 ### Site : sur la fiche, le compte à rebours passe à droite de la date, comme en grandes cartes — 23/12/2026
+
+### Site : toutes les barres d'onglets en intercalaires de carton — 23/12/2026
