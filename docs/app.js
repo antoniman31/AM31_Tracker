@@ -772,9 +772,6 @@
       p.push(img);
     }
     if (!p.length) p.push(el('p', 'vide', 'Aucune note ni photo.'));
-    var barre = el('div', 'bloc actions');
-    barre.append(rond(bouton('', '', '', function () { ouvrirFiche(c); }), 'edit', 'Modifier'));
-    p.push(barre);
     return p;
   }
 
