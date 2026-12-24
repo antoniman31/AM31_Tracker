@@ -273,9 +273,22 @@ async function plusieursColis(navigateur, url) {
   assert.strictEqual((await bouton.textContent()).includes('Détails'), true, 'bouton vers la commande');
   assert.ok((await bouton.getAttribute('href')).includes('order-details'));
   assert.strictEqual(await etat.textContent(), 'Amazon · Plusieurs colis');
+  await page.click('#detail [aria-label="Retour"]');
+  // Sur les cartes : en toutes lettres en grandes, en pastille ailleurs (le texte reste lu).
+  for (const vue of ['grandes', 'petites', 'liste', 'grille']) {
+    await page.evaluate((v) => { document.querySelector('[data-affichage]').dataset.affichage = v; }, vue);
+    const carte = page.locator('#liste .carte');
+    const large = (await carte.locator('.multi').boundingBox()).width > 2;
+    assert.strictEqual(large, vue === 'grandes', `texte visible : ${vue}`);
+    assert.strictEqual(await carte.locator('.badge-multi').isVisible(), vue !== 'grandes', `pastille : ${vue}`);
+    assert.ok((await carte.locator('.etat').textContent()).includes('Plusieurs colis'), `lu : ${vue}`);
+  }
+  await page.click('[aria-label="Ouvrir Jeu"]');
+  assert.strictEqual(await page.locator('#detail .badge-multi').isVisible(), false, 'pas de pastille sur la fiche');
   await modifier(false);
   assert.strictEqual(await etat.textContent(), 'Amazon');
   await page.click('#detail [aria-label="Retour"]');
+  assert.strictEqual(await page.locator('#liste .badge-multi').count(), 0);
   // La case n'a de sens que pour Amazon.
   await page.click('#ajouter');
   await page.click('#manuel');

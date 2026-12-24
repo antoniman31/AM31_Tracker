@@ -140,6 +140,8 @@
     vetements: 'apparel', autre: 'package_2' };
 
   // En bouton : un toucher change la catégorie, ou agrandit la photo s'il y en a une.
+  function plusieursColis(c) { return !!c.plusieurs && c.transporteur === 'amazon'; }
+
   function tuile(c, inerte) {
     var t = el(inerte ? 'span' : 'button', 'tuile');
     t.dataset.categorie = c.categorie;
@@ -151,6 +153,12 @@
     } else t.append(icone(ICONE_CATEGORIE[c.categorie]));
     var reste = Colis.rebours(c, Date.now());
     if (reste) t.append(pastille(reste));
+    if (plusieursColis(c)) {
+      var badge = el('span', 'badge-multi');
+      badge.setAttribute('aria-hidden', 'true');
+      badge.append(icone('content_copy'));
+      t.append(badge);
+    }
     if (inerte) return t;
     t.type = 'button';
     t.setAttribute('aria-label', c.photo ? 'Agrandir la photo de ' + c.nom : 'Catégorie ' + Colis.CATEGORIES[c.categorie] + '. Changer');
@@ -536,6 +544,7 @@
     var haut = el('span', 'haut');
     var corps = el('span', 'corps');
     var etat = el('span', 'etat', Colis.TRANSPORTEURS[c.transporteur].nom);
+    if (plusieursColis(c)) etat.append(el('span', 'multi', ' · Plusieurs colis'));
     etat.append(el('span', 'statut', ', ' + Colis.STATUTS[c.statut].toLowerCase()));
     // En liste, la carte est trop basse pour la pastille sur l'icône : elle passe au bout de la ligne du nom.
     var ligne = el('span', 'ligne-nom');
@@ -803,7 +812,7 @@
     fiche.dataset.t = c.transporteur;
     var dedans = el('div', 'dedans'), haut = el('span', 'haut'), corps = el('span', 'corps');
     // Ni statut ni barre à segments ici : le suivi, juste en dessous, les montre déjà.
-    corps.append(el('span', 'titre', c.nom), el('span', 'etat', Colis.TRANSPORTEURS[c.transporteur].nom + (c.plusieurs && c.transporteur === 'amazon' ? ' · Plusieurs colis' : '')));
+    corps.append(el('span', 'titre', c.nom), el('span', 'etat', Colis.TRANSPORTEURS[c.transporteur].nom + (plusieursColis(c) ? ' · Plusieurs colis' : '')));
     haut.append(tuile(c), corps);
     dedans.append(haut, ligneDate(c));
     var b = badgeRetrait(c);
