@@ -479,3 +479,7 @@ Sur son S26, le suivi direct échoue pour une commande en plusieurs colis. Case 
 ### Site : « Détails » pour les vieilles commandes Amazon — 24/12/2026
 
 Sur le S26, le suivi ne s'ouvre plus pour les commandes d'avant septembre. Un colis Amazon livré depuis plus de 90 jours ouvre la commande. Contrôle vu échouer puis passer.
+
+### Site : « plusieurs colis » visible sur les cartes — 24/12/2026
+
+En toutes lettres en grandes cartes, pastille sur la vignette dans les trois autres vues (choix d'Antoni). Contrôle vu échouer puis passer.

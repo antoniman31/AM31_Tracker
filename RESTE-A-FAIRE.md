@@ -76,3 +76,7 @@ Variante A de la maquette retenue, avec une miniature carrée de 64 px à gauche
 ## Vieilles commandes Amazon (24/12/2026)
 
 - Vérifier sur le S26 qu'un colis livré depuis plus de 90 jours affiche « Détails » ; la limite réelle d'Amazon n'est pas connue.
+
+## « Plusieurs colis » sur les cartes (24/12/2026)
+
+- Vérifier sur le S26 la mention et la pastille dans les quatre affichages.
