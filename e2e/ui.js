@@ -358,7 +358,24 @@ async function etapesCochables(navigateur, url) {
   assert.strictEqual(await page.locator('#detail .etapes li.fait').count(), 1);
   await page.click('#etape >> text=Aujourd’hui');
   await page.click('#detail .etape[data-niveau="4"]');
-  assert.strictEqual(await page.locator('#etape .lieux [aria-pressed=true]').textContent(), 'À domicile', 'choix gardé');
+  assert.strictEqual(await page.locator('#etape .lieux').count(), 0, 'lieu déjà choisi : pas redemandé');
+  await page.locator('#etape [data-fermer]').click();
+  // En sautant « En livraison » sans lieu choisi, la question reste.
+  await page.click('#detail [aria-label=Retour]');
+  await ajouter(page, { nom: 'Sac', transporteur: 'colissimo' });
+  await page.click('[aria-label="Ouvrir Sac"]');
+  await page.click('#detail .etape[data-niveau="4"]');
+  assert.strictEqual(await page.locator('#etape .lieux').count(), 1, 'lieu jamais choisi : demandé');
+  await page.click('#etape >> text=Aujourd’hui');
+  // Ancien colis déjà livré : passer « En livraison » en point relais met tout le reste à jour.
+  await page.click('#detail .etape[data-niveau="3"]');
+  await page.click('#etape >> text=Point relais');
+  await page.locator('#etape [data-fermer]').click();
+  assert.deepStrictEqual(await noms(), ['Retiré', 'À retirer', 'Expédié', 'Commandé']);
+  assert.match(await page.locator('#detail .quand').textContent(), /^Retiré le /);
+  await page.click('#detail [aria-label=Retour]');
+  await page.click('nav [data-vue=livres]');
+  assert.match(await page.textContent('#liste'), /Retiré le /, 'la carte suit');
   await contexte.close();
 }
 

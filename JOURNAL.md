@@ -504,3 +504,7 @@ Demande d'Antoni : toujours à retirer. Mondial Relay livre aussi à domicile (s
 ### Étapes : lieu de livraison retenu et appliqué tout de suite — 24/12/2026
 
 Signalé par Antoni sur Mondial Relay : « Point relais » sans date n'enregistrait rien. Le choix est désormais gardé sur le colis et appliqué au toucher ; Mondial Relay affiche « À retirer » / « Retiré » dès le départ. Contrôles vus échouer puis passer.
+
+### Étapes : le lieu n'est demandé qu'une fois — 24/12/2026
+
+Demande d'Antoni : la feuille « Livré » / « Retiré » ne redemande pas « Où ? » quand le lieu est déjà choisi. Contrôle vu échouer puis passer. Ajouté aussi le cas d'un colis déjà livré passé en point relais (il passait déjà).
