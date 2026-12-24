@@ -725,7 +725,9 @@
   // Feuille du bas d'une étape : où (à partir de la livraison), puis quand.
   function ouvrirEtape(c, n) {
     var d = $('#etape'), coche = n <= Colis.etapes(c.statut);
-    var auRelais = Colis.relais(c) || c.historique.some(function (e) { return e.statut === 'a_retirer'; });
+    // Mondial Relay livre surtout en relais ou en consigne : précoché tant qu'aucun lieu n'a été choisi.
+    var auRelais = Colis.relais(c) || c.historique.some(function (e) { return e.statut === 'a_retirer'; })
+      || (c.transporteur === 'mondialrelay' && !c.historique.some(function (e) { return e.statut === 'en_livraison'; }));
     var erreur = el('p', 'erreur');
     erreur.setAttribute('role', 'alert');
     function faire(transformer) {
