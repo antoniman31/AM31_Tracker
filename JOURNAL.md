@@ -525,3 +525,7 @@ Demande d'Antoni ; celui d'« À propos » reste (son choix). Contrôle vu écho
 ### Site : moins d'espace sous l'en-tête — 24/12/2026
 
 Choix d'Antoni (40 px au lieu de 56, mesurés dans Chromium). Contrôle vu échouer puis passer.
+
+### Site : barre de défilement masquée, chevron du côté caché — 24/12/2026
+
+Demande d'Antoni : la barre d'Android traversait les filtres. Variante C1 : petit chevron au bord, non cliquable (trop étroit pour 48 px), seulement du côté où il reste des boutons. Sur les filtres, les années et les onglets. Contrôle vu échouer puis passer.

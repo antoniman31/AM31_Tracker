@@ -382,6 +382,32 @@ async function etapesCochables(navigateur, url) {
   await contexte.close();
 }
 
+// La barre de défilement d'Android traversait les boutons : elle est masquée, un chevron au bord dit de quel côté il en reste.
+async function fleches(navigateur, url) {
+  const contexte = await navigateur.newContext({ viewport: { width: 360, height: 780 }, serviceWorkers: 'block' });
+  const page = await contexte.newPage();
+  await page.goto(url);
+  await ajouter(page, { nom: 'A', transporteur: 'amazon' });
+  await ajouter(page, { nom: 'B', transporteur: 'fedex' });
+  const rang = page.locator('header .puces'), gauche = page.locator('header .fleche.gauche'), droite = page.locator('header .fleche.droite');
+  assert.strictEqual(await page.locator('header .fleche:visible').count(), 0, 'rangée entière à l\'écran : pas de chevron');
+  for (const t of ['chronopost', 'mondialrelay', 'colissimo']) await ajouter(page, { nom: t, transporteur: t });
+  assert.strictEqual(await rang.evaluate((e) => getComputedStyle(e).scrollbarWidth), 'none', 'barre de défilement masquée');
+  const aller = (part) => rang.evaluate((e, k) => { e.scrollLeft = (e.scrollWidth - e.clientWidth) * k; }, part);
+  const voir = async (g, d, ou) => {
+    await gauche.waitFor({ state: g ? 'visible' : 'hidden' });
+    await droite.waitFor({ state: d ? 'visible' : 'hidden' });
+  };
+  await voir(false, true, 'au début');
+  await aller(0.5); await voir(true, true, 'au milieu');
+  await aller(1); await voir(true, false, 'au bout');
+  await aller(0); await voir(false, true, 'revenu au début');
+  // Le chevron ne recouvre aucun bouton.
+  const [c, r] = [await droite.boundingBox(), await rang.boundingBox()];
+  assert.ok(c.x >= r.x + r.width - 1, `chevron sur la rangée : ${c.x} < ${r.x + r.width}`);
+  await contexte.close();
+}
+
 async function parcours(navigateur, url, theme) {
   const contexte = await navigateur.newContext({ viewport: { width: 390, height: 844 }, colorScheme: theme });
   const page = await contexte.newPage();
@@ -1171,6 +1197,7 @@ async function fiches(navigateur, url) {
   try {
     await suiviDansLaFiche(navigateur, url);
     await plusieursColis(navigateur, url);
+    await fleches(navigateur, url);
     await etapesCochables(navigateur, url);
     for (const theme of ['light', 'dark']) await parcours(navigateur, url, theme);
     await stockagePlein(navigateur, url);

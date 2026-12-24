@@ -1217,6 +1217,38 @@
     pied.append(barre, onglets);
     caisse.append(pied);
   });
+  // Rangées qui débordent (filtres, années, onglets) : barre de défilement masquée, un chevron indique le côté caché.
+  function fleches(rang) {
+    var boite = el('div', 'defile');
+    rang.replaceWith(boite);
+    boite.append(rang);
+    // Une rangée collée en bas d'une fiche : c'est l'enveloppe qui doit coller, sinon elle défile avec le contenu.
+    if (rang.classList.contains('pied')) { rang.classList.remove('pied'); boite.classList.add('pied'); }
+    var cotes = ['gauche', 'droite'].map(function (cote) {
+      var c = el('span', 'fleche ' + cote);
+      c.hidden = true;
+      c.setAttribute('aria-hidden', 'true');
+      c.append(icone('keyboard_arrow_down'));
+      boite.append(c);
+      return c;
+    });
+    function voir() {
+      boite.hidden = rang.hidden;
+      // Comparée à l'enveloppe, marges des chevrons comprises : sinon elles se déclencheraient elles-mêmes.
+      boite.classList.toggle('deborde', rang.scrollWidth > boite.clientWidth + 1);
+      cotes[0].hidden = rang.scrollLeft <= 1;
+      cotes[1].hidden = rang.scrollLeft >= rang.scrollWidth - rang.clientWidth - 1;
+    }
+    rang.addEventListener('scroll', voir, { passive: true });
+    // Largeur (fiche ouverte, rotation), contenu (boutons recréés) et rangée masquée changent les chevrons.
+    var taille = new ResizeObserver(voir);
+    var suivre = function () { Array.from(rang.children).forEach(function (x) { taille.observe(x); }); voir(); };
+    taille.observe(rang);
+    new MutationObserver(suivre).observe(rang, { childList: true, attributes: true, attributeFilter: ['hidden'] });
+    suivre();
+  }
+  // Après la mise en carton : elle déplace les onglets.
+  document.querySelectorAll('.puces, #stats .onglets, #formulaire .onglets').forEach(fleches);
   // Croix, « Annuler », retour du téléphone ou toucher dehors : une saisie ne se perd pas sans le dire.
   function abandonner(d) {
     var modifie = d.id === 'fiche' ? empreinte() !== depart : d.id === 'ajout' && !!$('#colle').value.trim();
