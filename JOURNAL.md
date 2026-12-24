@@ -513,3 +513,7 @@ Demande d'Antoni : la feuille « Livré » / « Retiré » ne redemande pas « O
 ### Site : icône de l'appli sans ruban, grand colis — 24/12/2026
 
 Choix d'Antoni (carton seul, colis grand), après retrait de la languette des cartes. Contrôle des pixels vu échouer puis passer.
+
+### Suivi : README et reste à faire remis à jour — 24/12/2026
+
+Demande d'Antoni. Le README disait encore que rien n'avait tourné sur le S26 ; les sections du 24/12 du reste à faire sont regroupées sous « Site ». Essai « Suivre le colis » (commande en un colis) confirmé sur le S26, cadre 17TRACK vu.
