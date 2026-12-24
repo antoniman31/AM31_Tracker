@@ -479,6 +479,8 @@ async function cadrage(navigateur, url) {
   await page.locator('#cadrer[open]').waitFor();
   await page.locator('#cadre-carre').press('End');
   await page.click('#cadrer-valider');
+  // L'écran change avant la fin de l'écriture : recharger trop tôt relirait l'ancien cadrage (vu en CI).
+  await page.waitForFunction(async () => (await Stockage.lire()).includes('"cadrage":"50,100"'));
   await page.reload();
   await page.locator('.carte .tuile img').waitFor();
   assert.strictEqual(await page.locator('.carte .tuile img').evaluate((i) => i.style.objectPosition), '50% 100%');
