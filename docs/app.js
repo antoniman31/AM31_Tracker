@@ -712,8 +712,22 @@
     return noeud;
   }
 
+  // Suivi du transporteur, chez 17TRACK (dérogation du 24/12/2026) : un cadre isolé, qui ne peut rien lire
+  // de l'appli, et aucun script tiers. Amazon est exclu : ses mails ne donnent pas de numéro.
+  function cadreSuivi(c) {
+    var bloc = el('section', 'bloc suivi-ext');
+    var f = document.createElement('iframe');
+    f.title = 'Suivi du colis par 17TRACK';
+    f.setAttribute('sandbox', 'allow-scripts allow-same-origin allow-popups allow-popups-to-escape-sandbox');
+    f.referrerPolicy = 'origin';
+    f.src = 'https://extcall.17track.net/fr/track?apitype=1&uheight=560&fc=0&nums=' + encodeURIComponent(c.numero);
+    bloc.append(el('p', 'sous', 'Suivi par 17TRACK (connexion nécessaire)'), f);
+    return bloc;
+  }
+
   function panneauSuivi(c) {
     var p = [etapes(c)];
+    if (c.numero && c.transporteur !== 'amazon') p.unshift(cadreSuivi(c));
     var lab = el('label');
     var s = el('select');
     s.id = 'detail-statut';

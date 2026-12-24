@@ -1,5 +1,7 @@
 /* Jetons : couleurs, tailles et espacements ne sont écrits qu'ici. */
 :root {
+  --h-suivi: 35rem;
+  --h-suivi: 35rem;
   --fond: #f1dfb9; --surface: #f1dfb9; --texte: #1f1204; --texte2: #3d2a12; --bord: #8a6638;
   --accent: #5a3a18; --sur-accent: #fbf2e2; --piste: #c9ab7c; --focus: #5a3a18; --halo: #fbf2e2;
   /* Fond « étiquette posée » : suit le thème, comme le carton (plus sombre en mode sombre). */
@@ -177,6 +179,9 @@ video { display: block; width: 100%; max-height: 40vh; margin-bottom: var(--e2);
 .chiffres { display: grid; grid-template-columns: 1fr 1fr; gap: var(--e2); margin-top: var(--e3); }
 .chiffres div, .bloc { flex: 1; background: var(--surface); border-radius: var(--rayon); padding: var(--e3); }
 .bloc { margin-top: var(--e3); }
+.suivi-ext { background: var(--surface); border-radius: var(--rayon); padding: var(--e3); }
+.suivi-ext .sous { margin: 0 0 var(--e2); }
+.suivi-ext iframe { display: block; width: 100%; height: var(--h-suivi); border: 0; border-radius: var(--rayon); }
 .chiffres strong { display: block; font-size: var(--t-tres-grand); }
 .colonnes { display: flex; align-items: flex-end; gap: var(--d-3px); margin-top: var(--e3); }
 .colonnes div { flex: 1; min-width: 0; text-align: center; font-size: var(--t-mini); }

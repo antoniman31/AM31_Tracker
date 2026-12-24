@@ -223,13 +223,46 @@ async function ajouter(page, champs) {
   await page.click('#formulaire [type=submit]');
 }
 
+// Le cadre de suivi est la seule requête permise hors du site (dérogation du 24/12/2026) ; les contrôles
+// le remplacent par une page vide pour ne rien envoyer à 17TRACK.
+const SUIVI = 'https://extcall.17track.net/';
+const fauxSuivi = (contexte) => contexte.route(SUIVI + '**', (r) => r.fulfill({ contentType: 'text/html', body: '<p>suivi factice</p>' }));
+
+async function suiviDansLaFiche(navigateur, url) {
+  const contexte = await navigateur.newContext({ viewport: { width: 390, height: 844 } });
+  await fauxSuivi(contexte);
+  const page = await contexte.newPage();
+  const dehors = [];
+  page.on('request', (r) => { if (!r.url().startsWith(url) && !/^(blob|data):/.test(r.url())) dehors.push(r.url()); });
+  await page.goto(url);
+  await ajouter(page, { nom: 'Piece', transporteur: 'colissimo', numero: '6A123&x=1' });
+  await ajouter(page, { nom: 'Jeu', transporteur: 'amazon', numero: 'FR999' });
+  await ajouter(page, { nom: 'Sans', transporteur: 'colissimo' });
+  assert.deepStrictEqual(dehors, [], 'rien n’est envoyé tant que la fiche est fermée');
+  for (const [nom, attendu] of [['Piece', 1], ['Jeu', 0], ['Sans', 0]]) {
+    await page.click(`[aria-label="Ouvrir ${nom}"]`);
+    assert.strictEqual(await page.locator('#detail iframe').count(), attendu, `cadre de suivi : ${nom}`);
+    if (attendu) {
+      await page.frameLocator('#detail iframe').getByText('suivi factice').waitFor();
+      const src = new URL(await page.getAttribute('#detail iframe', 'src'));
+      assert.strictEqual(src.origin + '/', SUIVI);
+      assert.strictEqual(src.searchParams.get('nums'), '6A123&x=1', 'numéro encodé');
+      assert.ok(await page.getAttribute('#detail iframe', 'title'), 'cadre nommé pour les lecteurs d’écran');
+    }
+    await page.click('#detail [aria-label="Retour"]');
+  }
+  assert.strictEqual(dehors.length, 1, 'une seule requête dehors : ' + dehors.join(' '));
+  await contexte.close();
+}
+
 async function parcours(navigateur, url, theme) {
   const contexte = await navigateur.newContext({ viewport: { width: 390, height: 844 }, colorScheme: theme });
   const page = await contexte.newPage();
+  await fauxSuivi(contexte);
   const erreurs = [], dehors = [];
   page.on('pageerror', (e) => erreurs.push(e.message));
   page.on('console', (m) => m.type() === 'error' && erreurs.push(m.text()));
-  page.on('request', (r) => { if (!r.url().startsWith(url) && !/^(blob|data):/.test(r.url())) dehors.push(r.url()); });
+  page.on('request', (r) => { if (!r.url().startsWith(url) && !r.url().startsWith(SUIVI) && !/^(blob|data):/.test(r.url())) dehors.push(r.url()); });
   await page.goto(url);
   await controler(page, `${theme}, liste vide`);
   // Icônes de l'appli : carton kraft, ruban orange en haut (coins arrondis transparents, sauf « maskable »).
@@ -994,6 +1027,7 @@ async function fiches(navigateur, url) {
   const url = `http://localhost:${serveur.address().port}/`;
   const navigateur = await chromium.launch();
   try {
+    await suiviDansLaFiche(navigateur, url);
     for (const theme of ['light', 'dark']) await parcours(navigateur, url, theme);
     await stockagePlein(navigateur, url);
     await accessibilite(navigateur, url);
