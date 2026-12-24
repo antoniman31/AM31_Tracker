@@ -541,3 +541,7 @@ Signalé par Antoni. Depuis les chevrons, les filtres sautaient de 12 px de côt
 ### Site : filtres qui disparaissaient d'un coup au défilement — 24/12/2026
 
 Vidéo d'Antoni. Depuis les chevrons, au chargement, l'en-tête mesurait les filtres encore cachés (hauteur 0). Contrôle avec rechargement de la page, vu échouer puis passer ; les précédents ne rechargeaient jamais.
+
+### Suivi : tests du S26 par Antoni — 24/12/2026
+
+Confirmés : étapes cochables et retour, point relais et « Retiré », Mondial Relay en relais d'office, commande en plusieurs colis, « Détails » après trois mois, chevrons des filtres, animation de l'en-tête, titre en Courier Prime, nouvelle icône, mode avion, export, partage vers l'appli. Pas testé : scan.
