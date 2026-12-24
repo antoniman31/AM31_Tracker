@@ -283,6 +283,7 @@ async function plusieursColis(navigateur, url) {
     assert.strictEqual(await carte.locator('.badge-multi').isVisible(), vue !== 'grandes', `pastille : ${vue}`);
     assert.ok((await carte.locator('.etat').textContent()).includes('Plusieurs colis'), `lu : ${vue}`);
   }
+  assert.ok(await page.evaluate(() => !!window.ICONES.stacks && document.querySelector('#liste .badge-multi path').getAttribute('d') === window.ICONES.stacks), 'icône « pile » sur la pastille');
   await page.click('[aria-label="Ouvrir Jeu"]');
   assert.strictEqual(await page.locator('#detail .badge-multi').isVisible(), false, 'pas de pastille sur la fiche');
   await modifier(false);
