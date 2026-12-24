@@ -744,7 +744,7 @@
     var barre = el('div', 'bloc actions');
     var suivi = Colis.lienSuivi(c);
     if (suivi) {
-      var texte = c.transporteur === 'amazon' ? (suivi.indexOf('orderID=') > 0 ? 'Ma commande' : 'Mes commandes') : 'Suivre';
+      var texte = c.transporteur === 'amazon' ? (suivi.indexOf('orderId=') > 0 ? 'Suivre le colis' : 'Mes commandes') : 'Suivre';
       var a = rond(lien(texte, 'open_in_new', suivi), 'open_in_new', texte);
       a.classList.add('principal');
       barre.append(a);
