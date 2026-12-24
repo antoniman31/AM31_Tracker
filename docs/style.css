@@ -152,7 +152,7 @@ dialog.plein { width: min(100%, var(--d-560px)); max-width: 100%; height: 100%; 
 .choix { display: grid; gap: var(--e2); margin-top: var(--e3); }
 .choix .bouton { justify-content: flex-start; }
 .photo-champ { display: flex; flex-wrap: wrap; align-items: center; gap: var(--e2); margin-top: var(--e3); }
-#photo-cadrer { display: block; margin: var(--e3) auto 0; }
+#photo-actions { justify-content: center; }
 #photo-cadrer[hidden] { display: none; }
 /* Cadrage : la photo entière, assombrie hors du carré qui sera visible dans la vignette. */
 #cadre-zone { position: relative; margin: var(--e3) auto 0; overflow: hidden; touch-action: none; user-select: none; }
@@ -505,6 +505,10 @@ nav { padding: var(--e2) max(var(--e2), env(safe-area-inset-right)) max(var(--e2
 /* Plusieurs colis : en toutes lettres en grandes cartes, ailleurs une pastille sur la vignette (le texte serait coupé). */
 .multi { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 [data-affichage="grandes"] .multi { position: static; width: auto; height: auto; overflow: visible; clip-path: none; }
+/* Catégorie sur une photo : même case de grille que l'image, sans position absolue (la grille d'affichage décroche la vignette). */
+.tuile img, .tuile .badge-cat { grid-area: 1 / 1; }
+.badge-cat { place-self: end; z-index: 1; display: grid; place-items: center; width: var(--d-24px); height: var(--d-24px); margin: 0 calc(-1 * var(--d-6px)) calc(-1 * var(--d-6px)) 0; border: var(--d-2px) solid var(--encre); border-radius: var(--d-6px); background: var(--etiquette); color: var(--encre); box-sizing: border-box; pointer-events: none; }
+.tuile .badge-cat svg { width: var(--e4); height: var(--e4); }
 .badge-multi { position: absolute; top: calc(-1 * var(--e2)); left: calc(-1 * var(--e2)); display: grid; place-items: center; width: var(--d-24px); height: var(--d-24px); border-radius: 50%; background: var(--etiquette); color: var(--encre-etiquette); border: 2px solid var(--encre-etiquette); pointer-events: none; }
 .tuile .badge-multi svg { width: 1em; height: 1em; }
 :is([data-affichage="grandes"], #detail) .badge-multi { display: none; }

@@ -472,7 +472,16 @@ async function cadrage(navigateur, url) {
     const v = await page.locator('.carte .tuile').evaluate((t) => { const i = t.querySelector('img'); return { case: [t.clientWidth, t.clientHeight], photo: [i.getBoundingClientRect().width, i.getBoundingClientRect().height].map(Math.round), place: i.style.objectPosition }; });
     assert.deepStrictEqual(v.photo, v.case, `${nom} : la photo déborde de sa case`);
     assert.strictEqual(v.place, '50% 0%', nom);
+    // Avec une photo, la catégorie reste visible : petit carré au coin bas droit, à cheval sur la vignette.
+    const coin = await page.locator('.carte .tuile').evaluate((t) => { const b = t.querySelector('.badge-cat'); if (!b) return null; const r = b.getBoundingClientRect(), v = t.getBoundingClientRect(); return { visible: b.checkVisibility() && !!b.querySelector('svg')?.getBoundingClientRect().width, droite: Math.round(r.right - v.right), bas: Math.round(r.bottom - v.bottom) }; });
+    assert.ok(coin && coin.visible && coin.droite >= 0 && coin.droite <= 8 && coin.bas >= 0 && coin.bas <= 8, `${nom} : icône de catégorie ${JSON.stringify(coin)}`);
   }
+  // Depuis la photo agrandie : changer la catégorie.
+  await page.click('.carte button.tuile');
+  await page.click('#photo-categorie');
+  await categorie(page, 'sport');
+  await page.waitForFunction(async () => (await Stockage.lire()).includes('"categorie":"sport"'));
+  assert.strictEqual(await page.locator('.carte .tuile').getAttribute('data-categorie'), 'sport');
   // Depuis la photo agrandie : recadrer une photo déjà enregistrée.
   await page.click('.carte button.tuile');
   await page.click('#photo-cadrer');

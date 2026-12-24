@@ -553,3 +553,7 @@ Confirmés : les quatre affichages, gestes, ancien colis passé en relais, barre
 ### Site : photos cadrées dans la vignette — 24/12/2026
 
 Capture d'Antoni : une jaquette en hauteur débordait de la vignette et cachait la date. La photo reste dans sa case ; un écran « Cadrer la photo » (variante A, glisser) s'ouvre à l'ajout d'une photo non carrée et depuis les boutons « Cadrer ». Seul le cadrage est enregistré. Contrôles vus échouer puis passer.
+
+### Site : catégorie visible sur les photos — 24/12/2026
+
+Choix d'Antoni : petit carré au coin bas droit de la vignette, et bouton « Catégorie » sur la photo agrandie. Contrôle vu échouer puis passer.

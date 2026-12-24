@@ -150,7 +150,11 @@
       img.src = c.photo;
       img.alt = '';
       img.style.objectPosition = position(c.cadrage);
-      t.append(img);
+      // La photo remplace l'icône : la catégorie reste lisible dans un coin.
+      var coin = el('span', 'badge-cat');
+      coin.setAttribute('aria-hidden', 'true');
+      coin.append(icone(ICONE_CATEGORIE[c.categorie]));
+      t.append(img, coin);
     } else t.append(icone(ICONE_CATEGORIE[c.categorie]));
     var reste = Colis.rebours(c, Date.now());
     if (reste) t.append(pastille(reste));
@@ -162,7 +166,7 @@
     }
     if (inerte) return t;
     t.type = 'button';
-    t.setAttribute('aria-label', c.photo ? 'Agrandir la photo de ' + c.nom : 'Catégorie ' + Colis.CATEGORIES[c.categorie] + '. Changer');
+    t.setAttribute('aria-label', c.photo ? 'Agrandir la photo de ' + c.nom + ' (catégorie ' + Colis.CATEGORIES[c.categorie] + ')' : 'Catégorie ' + Colis.CATEGORIES[c.categorie] + '. Changer');
     t.addEventListener('click', function () { if (c.photo) montrerGrandePhoto(c); else choisirCategorie('Catégorie de « ' + c.nom + ' »', c.categorie, function (cle) { changer(c, { categorie: cle }); }); });
     return t;
   }
@@ -1061,6 +1065,11 @@
   $('#cadrer-photo').addEventListener('click', cadrerFiche);
   $('#apercu').addEventListener('load', function () { $('#cadrer-photo').hidden = !rognee(this); });
   $('#photo-grande').addEventListener('load', function () { $('#photo-cadrer').hidden = !rognee(this); });
+  $('#photo-categorie').addEventListener('click', function () {
+    var c = enPhoto;
+    fermer('#photo');
+    choisirCategorie('Catégorie de « ' + c.nom + ' »', c.categorie, function (cle) { changer(c, { categorie: cle }); });
+  });
   $('#photo-cadrer').addEventListener('click', function () {
     var c = enPhoto;
     fermer('#photo');
