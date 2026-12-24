@@ -475,3 +475,7 @@ Amazon refuse l'affichage dans un cadre : quand le numéro de commande est connu
 ### Site : case « Commande en plusieurs colis » — 24/12/2026
 
 Sur son S26, le suivi direct échoue pour une commande en plusieurs colis. Case à cocher (Amazon) : le bouton « Détails » ouvre alors la commande, et la fiche le signale. Contrôles vus échouer puis passer.
+
+### Site : « Détails » pour les vieilles commandes Amazon — 24/12/2026
+
+Sur le S26, le suivi ne s'ouvre plus pour les commandes d'avant septembre. Un colis Amazon livré depuis plus de 90 jours ouvre la commande. Contrôle vu échouer puis passer.
