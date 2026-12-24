@@ -219,3 +219,24 @@ test('étapes cochées à la main : date choisie, point relais et « Retiré »'
   assert.deepStrictEqual([C.relais(m), C.nomStatut(m)], [false, 'Livré']);
   assert.throws(() => C.cocher(c, 4, '2026-12-25', false, T), /futur/);
 });
+
+test('lieu de livraison : Mondial Relay en relais dès le départ, choix gardé avant et après l’étape', () => {
+  const T = Date.parse('2026-12-24T12:00:00Z');
+  const neuf = (transporteur) => C.creerColis({ nom: 'Robe', transporteur }, T - 864e5, 'a');
+  assert.deepStrictEqual([C.lieuRelais(neuf('mondialrelay')), C.lieuRelais(neuf('colissimo'))], [true, false]);
+  // Choisi avant l'étape : retenu, sans rien cocher, et conservé par une modification.
+  let c = C.situer(neuf('colissimo'), true, T);
+  assert.deepStrictEqual([c.statut, c.historique.length, C.lieuRelais(c)], ['commande', 1, true]);
+  assert.strictEqual(C.lieuRelais(C.modifierColis(c, { nom: 'Robe', transporteur: 'colissimo', statut: 'expedie' }, T)), true);
+  assert.strictEqual(C.lieuRelais(C.lire(C.ecrire([c]))[0]), true);
+  // Sur une étape déjà cochée, le choix s'applique sans redonner la date.
+  c = C.cocher(c, 3, '2026-12-24', false, T);
+  const le = c.historique[c.historique.length - 1].le;
+  c = C.situer(c, true, T + 1000);
+  assert.deepStrictEqual([c.statut, C.nomStatut(c), c.historique[c.historique.length - 1].le], ['a_retirer', 'À retirer', le]);
+  c = C.situer(c, false, T + 2000);
+  assert.deepStrictEqual([c.statut, C.relais(c)], ['en_livraison', false]);
+  // « Marquer livré » d'un Mondial Relay sans étape de livraison : il a été retiré.
+  const m = neuf('mondialrelay');
+  assert.strictEqual(C.nomStatut(C.modifierColis(m, Object.assign({}, m, { statut: 'livre' }), T)), 'Retiré');
+});

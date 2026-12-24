@@ -499,3 +499,8 @@ Relecture demandée par Antoni, tableau avant/après validé. En point relais, l
 ### Étapes : « Point relais » précoché pour Mondial Relay — 24/12/2026
 
 Demande d'Antoni : toujours à retirer. Mondial Relay livre aussi à domicile (sources tierces), d'où précoché et modifiable (son choix). Contrôle vu échouer puis passer.
+
+
+### Étapes : lieu de livraison retenu et appliqué tout de suite — 24/12/2026
+
+Signalé par Antoni sur Mondial Relay : « Point relais » sans date n'enregistrait rien. Le choix est désormais gardé sur le colis et appliqué au toucher ; Mondial Relay affiche « À retirer » / « Retiré » dès le départ. Contrôles vus échouer puis passer.

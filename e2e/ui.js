@@ -348,9 +348,14 @@ async function etapesCochables(navigateur, url) {
   await page.click('#detail [aria-label=Retour]');
   await ajouter(page, { nom: 'Robe', transporteur: 'mondialrelay' });
   await page.click('[aria-label="Ouvrir Robe"]');
+  const noms = () => page.locator('#detail .etape strong').allTextContents();
+  assert.deepStrictEqual(await noms(), ['Retiré', 'À retirer', 'Expédié', 'Commandé'], 'relais dès le départ');
   await page.click('#detail .etape[data-niveau="3"]');
   assert.strictEqual(await page.locator('#etape .lieux [aria-pressed=true]').textContent(), 'Point relais');
+  // Toucher un lieu change les noms tout de suite, sans date.
   await page.click('#etape >> text=À domicile');
+  assert.deepStrictEqual(await noms(), ['Livré', 'En livraison', 'Expédié', 'Commandé'], 'lieu appliqué sans date');
+  assert.strictEqual(await page.locator('#detail .etapes li.fait').count(), 1);
   await page.click('#etape >> text=Aujourd’hui');
   await page.click('#detail .etape[data-niveau="4"]');
   assert.strictEqual(await page.locator('#etape .lieux [aria-pressed=true]').textContent(), 'À domicile', 'choix gardé');
