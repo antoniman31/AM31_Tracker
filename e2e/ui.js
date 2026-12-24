@@ -255,6 +255,38 @@ async function suiviDansLaFiche(navigateur, url) {
   await contexte.close();
 }
 
+async function plusieursColis(navigateur, url) {
+  const contexte = await navigateur.newContext({ viewport: { width: 390, height: 844 } });
+  const page = await contexte.newPage();
+  await page.goto(url);
+  await ajouter(page, { nom: 'Jeu', transporteur: 'amazon', commande: '123-1234567-1234567' });
+  const bouton = page.locator('#detail .actions a.principal'), etat = page.locator('#detail .carte .etat');
+  const modifier = async (coche) => {
+    await page.click('#detail [aria-label="Actions"]');
+    await page.click('#menu >> text=Modifier');
+    await page.getByLabel('Commande en plusieurs colis').setChecked(coche);
+    await page.click('#formulaire [type=submit]');
+  };
+  await page.click('[aria-label="Ouvrir Jeu"]');
+  assert.strictEqual(await bouton.textContent().then((t) => t.includes('Suivre le colis')), true);
+  await modifier(true);
+  assert.strictEqual((await bouton.textContent()).includes('Détails'), true, 'bouton vers la commande');
+  assert.ok((await bouton.getAttribute('href')).includes('order-details'));
+  assert.strictEqual(await etat.textContent(), 'Amazon · Plusieurs colis');
+  await modifier(false);
+  assert.strictEqual(await etat.textContent(), 'Amazon');
+  await page.click('#detail [aria-label="Retour"]');
+  // La case n'a de sens que pour Amazon.
+  await page.click('#ajouter');
+  await page.click('#manuel');
+  await choisir(page, '#formulaire [name=transporteur]', 'colissimo');
+  assert.strictEqual(await page.getByLabel('Commande en plusieurs colis').isVisible(), false);
+  await choisir(page, '#formulaire [name=transporteur]', 'amazon');
+  assert.ok(await page.getByLabel('Commande en plusieurs colis').isVisible());
+  assert.ok((await page.locator('#formulaire .case').boundingBox()).height >= 48, 'zone tactile');
+  await contexte.close();
+}
+
 async function parcours(navigateur, url, theme) {
   const contexte = await navigateur.newContext({ viewport: { width: 390, height: 844 }, colorScheme: theme });
   const page = await contexte.newPage();
@@ -1028,6 +1060,7 @@ async function fiches(navigateur, url) {
   const navigateur = await chromium.launch();
   try {
     await suiviDansLaFiche(navigateur, url);
+    await plusieursColis(navigateur, url);
     for (const theme of ['light', 'dark']) await parcours(navigateur, url, theme);
     await stockagePlein(navigateur, url);
     await accessibilite(navigateur, url);

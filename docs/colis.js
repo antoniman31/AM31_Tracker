@@ -58,7 +58,7 @@
   function nettoyer_(x) {
     var nom = texte_(x.nom, 120);
     if (!nom) throw new Error('Le nom est vide : saisis un nom pour reconnaître le colis.');
-    return {
+    var c = {
       nom: nom,
       numero: texte_(x.numero, 200).replace(/\s+/g, '').slice(0, 40),
       transporteur: connu_(TRANSPORTEURS, x.transporteur) ? x.transporteur : 'autre',
@@ -73,6 +73,9 @@
       // Seule une image réduite par l'appli elle-même est acceptée : jamais d'adresse distante venue d'un fichier importé.
       photo: /^data:image\/jpeg;base64,[A-Za-z0-9+\/=]{1,200000}$/.test(x.photo || '') ? x.photo : ''
     };
+    // Posé seulement quand il est vrai : les colis déjà enregistrés gardent leur forme.
+    if (x.plusieurs === true || x.plusieurs === '1') c.plusieurs = true;
+    return c;
   }
 
   function historique_(h) {
@@ -147,8 +150,10 @@
     // Amazon refuse l'affichage dans un cadre : on ouvre sa page de suivi. Elle exige un « itemId » mais n'en
     // vérifie pas la valeur (essayé par Antoni sur son S26 le 24/12/2026) ; rien ne garantit que cela dure.
     if (t.sansNumero) {
-      return /^\d{3}-\d{7}-\d{7}$/.test(colis.commande || '')
-        ? 'https://www.amazon.fr/progress-tracker/package?itemId=x&orderId=' + colis.commande : t.lien;
+      if (!/^\d{3}-\d{7}-\d{7}$/.test(colis.commande || '')) return t.lien;
+      // En plusieurs colis, la page de suivi échoue sans numéro d'expédition : on ouvre la commande.
+      return (colis.plusieurs ? 'https://www.amazon.fr/gp/your-account/order-details?orderID='
+        : 'https://www.amazon.fr/progress-tracker/package?itemId=x&orderId=') + colis.commande;
     }
     return colis.numero ? t.lien + encodeURIComponent(colis.numero) : null;
   }

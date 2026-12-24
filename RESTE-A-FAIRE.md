@@ -70,5 +70,5 @@ Variante A de la maquette retenue, avec une miniature carrée de 64 px à gauche
 
 ## Bouton « Suivre le colis » Amazon (24/12/2026)
 
-- Vérifier sur le S26 qu'il ouvre le suivi de la bonne commande, et ce qu'il montre pour une commande en plusieurs colis.
+- Suivi direct vérifié par Antoni sur le S26 (commande en un colis) ; il échoue en plusieurs colis, d'où la case à cocher, à vérifier sur le S26.
 - Plus tard : suivi 17TRACK à ses couleurs (quota gratuit à relever sur api.17track.net).

@@ -176,3 +176,15 @@ test('Amazon : le lien ouvre le suivi quand son numéro est connu', () => {
   // Un numéro saisi à la main et mal formé ne doit pas mener à une page d'erreur.
   assert.strictEqual(C.lienSuivi({ transporteur: 'amazon', commande: 'abc&x=1' }), liste);
 });
+
+test('Amazon en plusieurs colis : la commande au lieu du suivi, et le choix se garde', () => {
+  const saisie = { nom: 'Jeu', transporteur: 'amazon', commande: '123-1234567-1234567', plusieurs: '1' };
+  const c = C.creerColis(saisie, 1000, 'a');
+  assert.strictEqual(c.plusieurs, true);
+  assert.strictEqual(C.lienSuivi(c), 'https://www.amazon.fr/gp/your-account/order-details?orderID=123-1234567-1234567');
+  assert.strictEqual(C.appliquerMail(c, { statut: 'expedie' }, 2000, 'x').plusieurs, true, 'un mail ne décoche pas la case');
+  // Case décochée : le formulaire n'envoie pas le champ.
+  const d = C.modifierColis(c, { nom: 'Jeu', transporteur: 'amazon', commande: c.commande }, 3000);
+  assert.ok(!d.plusieurs);
+  assert.ok(C.lienSuivi(d).includes('progress-tracker'));
+});
