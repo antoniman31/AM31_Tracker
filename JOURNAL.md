@@ -521,3 +521,7 @@ Demande d'Antoni. Le README disait encore que rien n'avait tourné sur le S26 ; 
 ### Site : pointillés sous l'en-tête retirés — 24/12/2026
 
 Demande d'Antoni ; celui d'« À propos » reste (son choix). Contrôle vu échouer puis passer.
+
+### Site : moins d'espace sous l'en-tête — 24/12/2026
+
+Choix d'Antoni (40 px au lieu de 56, mesurés dans Chromium). Contrôle vu échouer puis passer.

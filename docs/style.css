@@ -160,7 +160,7 @@ video { display: block; width: 100%; max-height: 40vh; margin-bottom: var(--e2);
 .puces { display: flex; gap: var(--e2); overflow-x: auto; padding: var(--e2) var(--d-2px); }
 .puces button { flex: none; padding: 0 var(--e4); border: 2px solid var(--bord); border-radius: var(--r-pilule); background: var(--surface); font-size: var(--t-petit); font-weight: 700; }
 .puces button[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: var(--sur-accent); }
-.resume { font-weight: 700; }
+.resume { font-weight: 700; margin: 0 0 var(--e2); }
 .bandeau { display: flex; align-items: center; justify-content: space-between; gap: var(--e3); background: var(--surface); border: 2px solid var(--bord); border-radius: var(--rayon); padding: var(--e2) var(--e3); margin-top: var(--e2); }
 .glisse { touch-action: pan-y; }
 @media (prefers-reduced-motion: no-preference) { .glisse { transition: transform .15s; } .glisse.suit { transition: none; } }
@@ -389,7 +389,7 @@ nav button { color: var(--encre); min-height: var(--d-56px); }
 #detail .onglets.pied { position: sticky; top: auto; bottom: 0; flex: none; }
 
 /* Le corps de la page est une étiquette posée sur un carton plus sombre ; les deux suivent le thème. */
-main { width: calc(100% - var(--e4)); margin: var(--e2) auto 0; padding-inline: var(--e2); min-height: calc(100vh - var(--d-8rem)); background: var(--label); border-radius: var(--r-carton); }
+main { width: calc(100% - var(--e4)); margin: 0 auto; padding-block-start: var(--e2); padding-inline: var(--e2); min-height: calc(100vh - var(--d-8rem)); background: var(--label); border-radius: var(--r-carton); }
 #resume, main .vide, #outils label { color: var(--label-texte); }
 .coche.oui { background: var(--accent); border-color: var(--accent); color: var(--sur-accent); }
 
