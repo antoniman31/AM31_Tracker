@@ -389,15 +389,24 @@ async function parcours(navigateur, url, theme) {
   page.on('request', (r) => { if (!r.url().startsWith(url) && !r.url().startsWith(SUIVI) && !/^(blob|data):/.test(r.url())) dehors.push(r.url()); });
   await page.goto(url);
   await controler(page, `${theme}, liste vide`);
-  // Icônes de l'appli : carton kraft, ruban orange en haut (coins arrondis transparents, sauf « maskable »).
-  const points = (f) => page.evaluate(async (src) => {
+  // Icônes de l'appli : carton seul et grand colis, sans ruban ni languette (coins arrondis transparents, sauf « maskable »).
+  const dessin = (f) => page.evaluate(async (src) => {
     const i = new Image(); i.src = src; await i.decode();
     const c = document.createElement('canvas'); c.width = c.height = 512; const x = c.getContext('2d'); x.drawImage(i, 0, 0, 512, 512);
-    return [[256, 30], [256, 470], [2, 2]].map(([a, b]) => { const [r, g, bl, al] = x.getImageData(a, b, 1, 1).data; return al < 200 ? 'vide' : `${r},${g},${bl}`; });
+    const d = x.getImageData(0, 0, 512, 512).data;
+    const point = (a, b) => { const n = (b * 512 + a) * 4; return d[n + 3] < 200 ? 'vide' : `${d[n]},${d[n + 1]},${d[n + 2]}`; };
+    // Étendue du colis (pixels sombres) : sa largeur, et son point le plus loin du centre.
+    let g = 512, dr = 0, loin = 0;
+    for (let b = 0; b < 512; b++) for (let a = 0; a < 512; a++) {
+      const n = (b * 512 + a) * 4;
+      if (d[n + 3] > 200 && d[n] < 90) { g = Math.min(g, a); dr = Math.max(dr, a); loin = Math.max(loin, Math.hypot(a - 256, b - 256)); }
+    }
+    return { points: [point(256, 30), point(256, 62), point(2, 2)], grand: dr - g > 300, sur: loin <= 204.8 };
   }, f);
-  assert.deepStrictEqual(await points('icone-512.png'), ['242,154,31', '185,141,88', 'vide']);
-  assert.deepStrictEqual(await points('icone-192.png'), ['242,154,31', '185,141,88', 'vide']);
-  assert.deepStrictEqual(await points('icone-maskable-512.png'), ['242,154,31', '185,141,88', '242,154,31']);
+  const carton = '185,141,88';
+  assert.deepStrictEqual(await dessin('icone-512.png'), { points: [carton, carton, 'vide'], grand: true, sur: true });
+  assert.deepStrictEqual(await dessin('icone-192.png'), { points: [carton, carton, 'vide'], grand: true, sur: true });
+  assert.deepStrictEqual(await dessin('icone-maskable-512.png'), { points: [carton, carton, carton], grand: true, sur: true });
 
   await page.click('#ajouter');
   await controler(page, `${theme}, ajout`);

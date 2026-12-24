@@ -85,3 +85,8 @@ Variante A de la maquette retenue, avec une miniature carrée de 64 px à gauche
 
 - Vérifier sur le S26 : cocher une étape, choisir une date au calendrier, point relais puis « Retiré », revenir à une étape.
 - « Suivre le colis » (commande en un colis) confirmé par Antoni sur le S26.
+
+
+## Icône de l'appli (24/12/2026)
+
+- Vérifier sur le S26 que la nouvelle icône apparaît (Android peut tarder à la remplacer).
