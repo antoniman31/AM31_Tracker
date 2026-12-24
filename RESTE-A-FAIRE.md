@@ -2,10 +2,8 @@
 
 ## Site (mis à jour le 24/12/2026)
 - **Antoni** : réexporter de temps en temps (Réglages › Sauvegarde) ; les colis ne sont que sur le téléphone.
-- **Antoni**, sur le S26 : ancien colis livré passé en relais ; barre de sélection et nouveaux textes.
-- **Antoni**, sur le S26, restés ouverts : les quatre affichages (noms longs, pastilles « J- », dates), gestes, scan d'une vraie étiquette, import d'une sauvegarde, liens « Suivre » des transporteurs, rappel de retrait dans l'agenda, appui long sur l'icône, photo, coller depuis le presse-papiers.
+- **Antoni**, sur le S26, restés ouverts : scan d'une vraie étiquette, rappel de retrait dans l'agenda, import d'une sauvegarde (exporter juste avant), appui long sur l'icône.
 - **Antoni**, sur le PC : rail de navigation à gauche, clic droit sur une carte.
-- **Antoni** : copier un vrai mail Amazon depuis Gmail et le coller dans le site ; dire ce qui est mal lu (une commande en plusieurs colis suit le mail le plus avancé).
 - Connu, non corrigé : en texte « Très grande », l'onglet « Catégories » des statistiques dépasse à 360 px ; « Mes commandes » coupé en « commande / s » à 360 px ; le test des zones sûres de la barre du bas est faible (il vise une règle CSS remplacée par une autre).
 - Plus tard : suivi 17TRACK à ses couleurs (quota gratuit à relever sur api.17track.net ; gratuité du cadre actuel non annoncée).
 - Thème, affichage et date d'export restent dans localStorage, partagé avec game-library : si la réserve est saturée, ils peuvent ne pas être mémorisés.
