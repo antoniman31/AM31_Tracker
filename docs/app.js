@@ -268,7 +268,7 @@
     var niveau = Colis.etapes(c.statut);
     var r = el('span', 'route');
     r.setAttribute('aria-hidden', 'true');
-    ['Cmdé', 'Expédié', c.statut === 'a_retirer' || (c.statut === 'livre' && Colis.relais(c)) ? 'Retrait' : 'Livraison', Colis.relais(c) ? 'Retiré' : 'Livré'].forEach(function (nom, i) {
+    ['Cmdé', 'Expédié', Colis.lieuRelais(c) ? 'Retrait' : 'Livraison', Colis.lieuRelais(c) ? 'Retiré' : 'Livré'].forEach(function (nom, i) {
       var pas = el('span', (i < niveau ? 'fait' : '') + (i + 1 === niveau ? ' ici' : ''));
       pas.append(el('i'), el('span', '', nom));
       r.append(pas);
@@ -295,7 +295,7 @@
       if (choix === 'archiver') return { texte: c.archive ? 'Désarchiver' : 'Archiver', icone: c.archive ? 'unarchive' : 'archive',
         faire: function () { appliquer([c], function (x) { return Colis.archiver(x, !c.archive, Date.now()); }, c.archive ? 'désarchivé' : 'archivé'); } };
       if (choix === 'supprimer') return { texte: 'Supprimer', icone: 'delete', faire: function () { appliquer([c], null, 'supprimé'); } };
-      var fait = Colis.relais(c) ? 'retiré' : 'livré';
+      var fait = Colis.lieuRelais(c) ? 'retiré' : 'livré';
       if (choix === 'livrer') return c.statut === 'livre' ? { texte: 'Déjà ' + fait, icone: 'check' }
         : { texte: 'Marquer ' + fait, icone: 'check', faire: function () { appliquer([c], livrer, 'marqué ' + fait); } };
       return null;
@@ -701,7 +701,7 @@
 
   // Les quatre étapes, la plus avancée en haut ; la date est celle du dernier passage à ce niveau.
   function etapes(c) {
-    var niveau = Colis.etapes(c.statut), auRelais = Colis.relais(c);
+    var niveau = Colis.etapes(c.statut), auRelais = Colis.lieuRelais(c);
     var liste_ = el('ol', 'etapes bloc');
     for (var n = 4; n >= 1; n--) {
       var passage = c.historique.filter(function (e) { return Colis.etapes(e.statut) === n; }).pop();
@@ -725,9 +725,7 @@
   // Feuille du bas d'une étape : où (à partir de la livraison), puis quand.
   function ouvrirEtape(c, n) {
     var d = $('#etape'), coche = n <= Colis.etapes(c.statut);
-    // Mondial Relay livre surtout en relais ou en consigne : précoché tant qu'aucun lieu n'a été choisi.
-    var auRelais = Colis.relais(c) || c.historique.some(function (e) { return e.statut === 'a_retirer'; })
-      || (c.transporteur === 'mondialrelay' && !c.historique.some(function (e) { return e.statut === 'en_livraison'; }));
+    var auRelais = Colis.lieuRelais(c);
     var erreur = el('p', 'erreur');
     erreur.setAttribute('role', 'alert');
     function faire(transformer) {
@@ -745,7 +743,13 @@
       if (n >= 3) {
         var lieux = el('div', 'lieux');
         [[false, 'À domicile'], [true, 'Point relais']].forEach(function (l) {
-          var b = bouton(l[1], l[0] === auRelais ? 'check' : '', l[0] === auRelais ? 'principal' : '', function () { auRelais = l[0]; dessiner(); });
+          var b = bouton(l[1], l[0] === auRelais ? 'check' : '', l[0] === auRelais ? 'principal' : '', function () {
+            // Enregistré tout de suite, sans attendre une date : les noms des étapes suivent.
+            c = Colis.situer(c, l[0], Date.now());
+            remplacer(c);
+            auRelais = l[0];
+            dessiner();
+          });
           b.setAttribute('aria-pressed', String(l[0] === auRelais));
           lieux.append(b);
         });
@@ -939,7 +943,7 @@
   // Les dates ne concernent qu'un colis existant : à l'ajout, l'onglet est masqué.
   function remplirDates(c) {
     // En point relais, on « retire » : les libellés suivent, à l'ouverture de la fiche.
-    var auRelais = !!c && Colis.relais(c);
+    var auRelais = !!c && Colis.lieuRelais(c);
     [['date_3', auRelais ? 'À retirer le' : 'En livraison le'], ['date_4', auRelais ? 'Retiré le' : 'Livré le']].forEach(function (l) {
       form.elements[l[0]].parentElement.firstChild.textContent = l[1];
     });

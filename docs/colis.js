@@ -75,6 +75,10 @@
     };
     // Posé seulement quand il est vrai : les colis déjà enregistrés gardent leur forme.
     if (x.plusieurs === true || x.plusieurs === '1') c.plusieurs = true;
+    // Lieu choisi à la main ; un statut de livraison ou de retrait le contredit et l'emporte.
+    if (x.lieu === 'relais' || x.lieu === 'domicile') {
+      c.lieu = c.statut === 'a_retirer' ? 'relais' : c.statut === 'en_livraison' ? 'domicile' : x.lieu;
+    }
     return c;
   }
 
@@ -93,7 +97,8 @@
   }
 
   function modifierColis(colis, saisie, maintenant) {
-    var c = nettoyer_(saisie), h = historique_(colis.historique);
+    // Le formulaire ne porte pas le lieu : sans lui, une modification l'effacerait.
+    var c = nettoyer_(Object.assign({ lieu: colis.lieu }, saisie)), h = historique_(colis.historique);
     if (c.statut !== colis.statut) h = h.concat({ statut: c.statut, le: maintenant });
     return assembler_(colis.id, c, colis.archive, h, colis.creeLe, maintenant);
   }
@@ -138,13 +143,17 @@
   }
 
   // Le passage à « livré » ; à défaut (archivé sans avoir été livré), la dernière modification.
-  // Passé par un point relais : la dernière étape de livraison connue est « à retirer ».
-  function relais(c) {
-    if (etapes(c.statut) < 3) return false;
+  // Où le colis est ou sera remis : le statut d'abord, puis le choix fait à la main, puis l'historique.
+  // Sans rien de tout ça, Mondial Relay est supposé en relais (il livre surtout ainsi).
+  function lieuRelais(c) {
     if (c.statut === 'a_retirer') return true;
+    if (c.statut === 'en_livraison') return false;
+    if (c.lieu) return c.lieu === 'relais';
     var e = (c.historique || []).filter(function (x) { return x.statut === 'en_livraison' || x.statut === 'a_retirer'; }).pop();
-    return !!e && e.statut === 'a_retirer';
+    return e ? e.statut === 'a_retirer' : c.transporteur === 'mondialrelay';
   }
+  // Passé par un point relais : la livraison est atteinte et elle s'est faite là.
+  function relais(c) { return etapes(c.statut) >= 3 && lieuRelais(c); }
   function nomStatut(c) { return c.statut === 'livre' && relais(c) ? 'Retiré' : STATUTS[c.statut]; }
 
   // Note sur l'étape 3 de l'historique où le colis est attendu : à la maison ou au relais.
@@ -155,6 +164,15 @@
     else if (auRelais) h.push({ statut: 'a_retirer', le: le });
   }
 
+  // Choisit le lieu sans toucher aux dates ; avant la livraison, seul le choix est retenu.
+  function situer(colis, auRelais, maintenant) {
+    var h = historique_(colis.historique), statut = colis.statut;
+    if (etapes(statut) >= 3) situer_(h, auRelais, statut === 'livre' ? dateLivraison(colis) : maintenant);
+    if (etapes(statut) === 3) statut = auRelais ? 'a_retirer' : 'en_livraison';
+    h.sort(function (a, b) { return a.le - b.le; });
+    return Object.assign({}, colis, { statut: statut, historique: h.slice(-50), lieu: auRelais ? 'relais' : 'domicile', majLe: maintenant });
+  }
+
   // Coche une étape pas encore atteinte, au jour choisi.
   function cocher(colis, niveau, jour, auRelais, maintenant) {
     var h = historique_(colis.historique).filter(function (e) { return ETAPES[e.statut] < niveau; });
@@ -162,7 +180,9 @@
     var statut = niveau === 3 ? (auRelais ? 'a_retirer' : 'en_livraison') : ['commande', 'expedie', null, 'livre'][niveau - 1];
     if (niveau === 4) situer_(h, auRelais, le);
     h.push({ statut: statut, le: le });
-    return Object.assign({}, colis, { statut: statut, historique: h.slice(-50), majLe: maintenant });
+    var c = Object.assign({}, colis, { statut: statut, historique: h.slice(-50), majLe: maintenant });
+    if (niveau >= 3) c.lieu = auRelais ? 'relais' : 'domicile';
+    return c;
   }
 
   // Change la date (et le lieu) d'une étape déjà cochée.
@@ -170,7 +190,9 @@
     var h = historique_(colis.historique), statut = colis.statut;
     if (niveau >= 3) situer_(h, auRelais, surLeJour_(maintenant, jour, maintenant));
     if (niveau >= 3 && ETAPES[statut] === 3) statut = auRelais ? 'a_retirer' : 'en_livraison';
-    return dateEtape(Object.assign({}, colis, { statut: statut, historique: h }), niveau, jour, maintenant);
+    var c = Object.assign({}, colis, { statut: statut, historique: h });
+    if (niveau >= 3) c.lieu = auRelais ? 'relais' : 'domicile';
+    return dateEtape(c, niveau, jour, maintenant);
   }
 
   // Revient à une étape : les suivantes sont effacées, sans ajouter de date.
@@ -539,7 +561,7 @@
 
   var api = {
     STATUTS: STATUTS, CATEGORIES: CATEGORIES, TRANSPORTEURS: TRANSPORTEURS, creerColis: creerColis, modifierColis: modifierColis, archiver: archiver,
-    relais: relais, nomStatut: nomStatut, cocher: cocher, dater: dater, revenir: revenir,
+    relais: relais, lieuRelais: lieuRelais, situer: situer, nomStatut: nomStatut, cocher: cocher, dater: dater, revenir: revenir,
     lienSuivi: lienSuivi, choisir: choisir, quand: quand, rebours: rebours, extraire: extraire, agenda: agenda, depuisMail: depuisMail, libelleLivraison: libelleLivraison, statistiques: statistiques, joursSansSauvegarde: joursSansSauvegarde, appliquerMail: appliquerMail, ecrire: ecrire, lire: lire, fusionner: fusionner, libellePrevue: libellePrevue,
     devinerTransporteur: devinerTransporteur, etapes: etapes, reglages: reglages, entretien: entretien, GROUPES: GROUPES, frequentes: frequentes, dateLivraison: dateLivraison, majMois: majMois, evolution: evolution, dateAjout: dateAjout, dateEtape: dateEtape, jourParis: function (le) { return JOUR_PARIS.format(le); }
   };
