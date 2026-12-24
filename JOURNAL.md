@@ -545,3 +545,7 @@ Vidéo d'Antoni. Depuis les chevrons, au chargement, l'en-tête mesurait les fil
 ### Suivi : tests du S26 par Antoni — 24/12/2026
 
 Confirmés : étapes cochables et retour, point relais et « Retiré », Mondial Relay en relais d'office, commande en plusieurs colis, « Détails » après trois mois, chevrons des filtres, animation de l'en-tête, titre en Courier Prime, nouvelle icône, mode avion, export, partage vers l'appli. Pas testé : scan.
+
+### Suivi : suite des tests du S26 par Antoni — 24/12/2026
+
+Confirmés : les quatre affichages, gestes, ancien colis passé en relais, barre de sélection, liens « Suivre », photo, mail Amazon collé. Pas testé : rappel agenda.
