@@ -420,6 +420,19 @@ async function fleches(navigateur, url) {
   });
   assert.deepStrictEqual(anim.places, Array(5).fill(anim.depart), 'les filtres sautent de côté');
   assert.deepStrictEqual(anim.etat, { partiel: true, chevron: true }, 'chevron disparu pendant l\'animation');
+  // Page rechargée avec des colis déjà là : les filtres se replient peu à peu, ils ne disparaissent pas d'un coup.
+  await page.reload();
+  await page.locator('header .puces button').first().waitFor();
+  await page.waitForTimeout(300);
+  const replie = await page.evaluate(async () => {
+    const image = () => new Promise(requestAnimationFrame), puces = document.querySelector('header .puces'), plein = puces.getBoundingClientRect().height;
+    document.body.style.minHeight = '3000px';
+    scrollTo(0, 16); await image(); await image();
+    const reste = puces.getBoundingClientRect().height;
+    scrollTo(0, 0); await image(); document.body.style.minHeight = '';
+    return { plein, reste };
+  });
+  assert.ok(replie.reste > replie.plein / 2 && replie.reste < replie.plein, `filtres après 16 px de défilement : ${replie.reste} sur ${replie.plein}`);
   await contexte.close();
 }
 
