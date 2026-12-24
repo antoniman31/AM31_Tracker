@@ -533,3 +533,7 @@ Demande d'Antoni : la barre d'Android traversait les filtres. Variante C1 : peti
 ### Site : police du titre en Courier Prime — 24/12/2026
 
 Choix d'Antoni (variante C). Fichier latin gras (19 348 octets) et licence copiés du paquet npm @fontsource/courier-prime dans `docs/polices/`, mis en cache hors ligne. Contrôle vu échouer puis passer.
+
+### Site : animation de l'en-tête réparée — 24/12/2026
+
+Signalé par Antoni. Depuis les chevrons, les filtres sautaient de 12 px de côté au retour de l'en-tête et les chevrons disparaissaient d'un coup. Contrôle vu échouer puis passer.
