@@ -188,6 +188,14 @@
 <dialog id="photo" aria-label="Photo du colis">
   <div class="tete"><span></span><button type="button" class="bouton rond croix" data-fermer data-icone="close" aria-label="Fermer"></button></div>
   <img id="photo-grande" class="grande-photo" alt="">
+  <button type="button" class="bouton" id="photo-cadrer" hidden>Cadrer</button>
+</dialog>
+
+<dialog id="cadrer" class="feuille" aria-labelledby="cadrer-titre">
+  <div class="tete"><h2 id="cadrer-titre">Cadrer la photo</h2><button type="button" class="bouton rond croix" data-fermer data-icone="close" aria-label="Fermer"></button></div>
+  <div id="cadre-zone"><img id="cadre-image" alt="" draggable="false"><button type="button" id="cadre-carre" aria-label="Partie visible : glisser, ou utiliser les flèches"></button></div>
+  <p class="sous">Glisse le carré sur la partie à garder.</p>
+  <div class="barre fin"><button type="button" class="bouton" data-fermer>Annuler</button><button type="button" class="bouton principal" id="cadrer-valider">Valider</button></div>
 </dialog>
 
 <dialog id="fiche" class="feuille" aria-labelledby="fiche-titre">
@@ -213,9 +221,11 @@
     <div data-volet="note" role="tabpanel" aria-label="Note">
     <label>Note<textarea name="note" rows="2" maxlength="500"></textarea></label>
     <input type="hidden" name="photo">
+    <input type="hidden" name="cadrage">
     <div class="photo-champ">
       <img id="apercu" alt="Photo de l'article" hidden>
       <button type="button" class="bouton" id="choisir-photo" data-icone="photo_camera">Ajouter une photo</button>
+      <button type="button" class="bouton" id="cadrer-photo" hidden>Cadrer</button>
       <button type="button" class="bouton" id="retirer-photo" hidden>Retirer la photo</button>
       <input type="file" id="fichier-photo" accept="image/*" hidden>
     </div>

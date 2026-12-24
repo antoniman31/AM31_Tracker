@@ -149,6 +149,7 @@
       var img = el('img');
       img.src = c.photo;
       img.alt = '';
+      img.style.objectPosition = position(c.cadrage);
       t.append(img);
     } else t.append(icone(ICONE_CATEGORIE[c.categorie]));
     var reste = Colis.rebours(c, Date.now());
@@ -169,6 +170,7 @@
   function montrerGrandePhoto(c) {
     $('#photo-grande').src = c.photo;
     $('#photo-grande').alt = 'Photo de ' + c.nom;
+    enPhoto = c;
     $('#photo').showModal();
   }
 
@@ -905,12 +907,14 @@
   }
 
   var form = $('#formulaire');
-  var CHAMPS = ['nom', 'numero', 'transporteur', 'prevue', 'statut', 'categorie', 'commande', 'retrait', 'note', 'photo', 'lien'];
+  var CHAMPS = ['nom', 'numero', 'transporteur', 'prevue', 'statut', 'categorie', 'commande', 'retrait', 'note', 'photo', 'cadrage', 'lien'];
 
   function montrerPhoto() {
     var p = form.elements.photo.value;
     $('#apercu').hidden = !p;
     if (p) $('#apercu').src = p; else $('#apercu').removeAttribute('src');
+    $('#apercu').style.objectPosition = position(form.elements.cadrage.value);
+    if (!p) $('#cadrer-photo').hidden = true;
     $('#retirer-photo').hidden = !p;
   }
 
@@ -923,6 +927,7 @@
     form.reset();
     // reset() ne vide pas un champ caché.
     form.elements.photo.value = '';
+    form.elements.cadrage.value = '';
     dire('#erreur-fiche', '');
     $('#fiche-titre').textContent = c ? 'Modifier le colis' : 'Ajouter un colis';
     var valeurs = c || propose || {};
@@ -983,13 +988,83 @@
     return toile.toDataURL('image/jpeg', 0.8);
   }
   $('#choisir-photo').addEventListener('click', function () { $('#fichier-photo').click(); });
-  $('#retirer-photo').addEventListener('click', function () { form.elements.photo.value = ''; montrerPhoto(); });
+  $('#retirer-photo').addEventListener('click', function () { form.elements.photo.value = ''; form.elements.cadrage.value = ''; montrerPhoto(); });
   $('#fichier-photo').addEventListener('change', function () {
     var f = this.files[0];
     this.value = '';
     if (!f) return;
-    reduirePhoto(f).then(function (p) { form.elements.photo.value = p; montrerPhoto(); })
+    reduirePhoto(f).then(function (p) {
+      form.elements.photo.value = p;
+      form.elements.cadrage.value = '';
+      montrerPhoto();
+      // Une photo qui n'est pas carrée perd une partie dans la vignette : on demande laquelle garder.
+      var image = new Image();
+      image.onload = function () { if (rognee(image)) cadrerFiche(); };
+      image.src = p;
+    })
       .catch(function () { dire('#erreur-fiche', 'Image illisible : choisis une photo JPEG ou PNG.', true); });
+  });
+
+  // --- Cadrage : quelle partie de la photo montre la vignette carrée. La photo, elle, reste entière. ---
+  function position(cadrage) { return (cadrage || '50,50').split(',').join('% ') + '%'; }
+  function rognee(image) { return Math.abs(image.naturalWidth - image.naturalHeight) > 2; }
+
+  var cadre = { x: 50, y: 50 }, enPhoto = null;
+  function cadrer(photo, cadrage, fin) {
+    var p = (cadrage || '50,50').split(',');
+    cadre = { x: Number(p[0]), y: Number(p[1]), fin: fin };
+    $('#cadrer').showModal();
+    $('#cadre-image').src = photo;
+  }
+  function cadrerFiche() {
+    cadrer(form.elements.photo.value, form.elements.cadrage.value, function (v) { form.elements.cadrage.value = v; montrerPhoto(); });
+  }
+  function placer() {
+    var image = $('#cadre-image'), zone = $('#cadre-zone'), carre = $('#cadre-carre');
+    var echelle = Math.min(zone.parentElement.clientWidth * 0.9 / image.naturalWidth, innerHeight * 0.5 / image.naturalHeight);
+    var l = image.naturalWidth * echelle, h = image.naturalHeight * echelle, cote = Math.min(l, h);
+    image.style.width = zone.style.width = l + 'px';
+    image.style.height = h + 'px';
+    carre.style.width = carre.style.height = cote + 'px';
+    carre.style.left = (l - cote) * cadre.x / 100 + 'px';
+    carre.style.top = (h - cote) * cadre.y / 100 + 'px';
+  }
+  // Le carré ne bouge que dans le sens où la photo dépasse.
+  function deplacer(x, y) {
+    var image = $('#cadre-image'), borne = function (v) { return Math.round(Math.min(100, Math.max(0, v))); };
+    if (image.naturalWidth > image.naturalHeight) cadre.x = borne(x);
+    else cadre.y = borne(y);
+    placer();
+  }
+  $('#cadre-image').addEventListener('load', placer);
+  var prise = null;
+  $('#cadre-zone').addEventListener('pointerdown', function (e) {
+    var c = $('#cadre-carre').getBoundingClientRect(), dedans = e.clientX >= c.left && e.clientX <= c.right && e.clientY >= c.top && e.clientY <= c.bottom;
+    prise = dedans ? { x: e.clientX - c.left, y: e.clientY - c.top } : { x: c.width / 2, y: c.height / 2 };
+    this.setPointerCapture(e.pointerId);
+    glisser(e);
+  });
+  function glisser(e) {
+    if (!prise) return;
+    var z = $('#cadre-zone').getBoundingClientRect(), c = $('#cadre-carre').getBoundingClientRect();
+    deplacer((e.clientX - z.left - prise.x) / (z.width - c.width || 1) * 100, (e.clientY - z.top - prise.y) / (z.height - c.height || 1) * 100);
+  }
+  $('#cadre-zone').addEventListener('pointermove', glisser);
+  ['pointerup', 'pointercancel'].forEach(function (t) { $('#cadre-zone').addEventListener(t, function () { prise = null; }); });
+  $('#cadre-carre').addEventListener('keydown', function (e) {
+    var pas = { ArrowUp: -5, ArrowLeft: -5, ArrowDown: 5, ArrowRight: 5, Home: -100, End: 100 }[e.key];
+    if (!pas) return;
+    e.preventDefault();
+    deplacer(cadre.x + pas, cadre.y + pas);
+  });
+  $('#cadrer-valider').addEventListener('click', function () { fermer('#cadrer'); cadre.fin(cadre.x + ',' + cadre.y); });
+  $('#cadrer-photo').addEventListener('click', cadrerFiche);
+  $('#apercu').addEventListener('load', function () { $('#cadrer-photo').hidden = !rognee(this); });
+  $('#photo-grande').addEventListener('load', function () { $('#photo-cadrer').hidden = !rognee(this); });
+  $('#photo-cadrer').addEventListener('click', function () {
+    var c = enPhoto;
+    fermer('#photo');
+    cadrer(c.photo, c.cadrage, function (v) { changer(c, { cadrage: v }); });
   });
 
   function depuisTexte(texte, nom) {

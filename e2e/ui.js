@@ -436,6 +436,55 @@ async function fleches(navigateur, url) {
   await contexte.close();
 }
 
+// Une jaquette en hauteur débordait de sa case et cachait la date ; on choisit maintenant la partie visible.
+async function cadrage(navigateur, url) {
+  const contexte = await navigateur.newContext({ viewport: { width: 360, height: 780 }, serviceWorkers: 'block', hasTouch: true });
+  const page = await contexte.newPage();
+  await page.goto(url);
+  const jaquette = await page.evaluate(() => { const c = document.createElement('canvas'); c.width = 200; c.height = 300; const x = c.getContext('2d'); x.fillStyle = 'red'; x.fillRect(0, 0, 200, 150); x.fillStyle = 'blue'; x.fillRect(0, 150, 200, 150); return c.toDataURL().split(',')[1]; });
+  await page.click('#ajouter'); await page.click('#manuel');
+  await page.fill('#formulaire [name=nom]', 'Jeu');
+  await onglet(page, 'note');
+  await page.setInputFiles('#fichier-photo', { name: 'jaquette.png', mimeType: 'image/png', buffer: Buffer.from(jaquette, 'base64') });
+  // Photo qui n'est pas carrée : l'écran de cadrage s'ouvre de lui-même.
+  await page.locator('#cadrer[open]').waitFor();
+  // La fiche monte du bas : mesurer une fois arrivée.
+  await page.waitForFunction(() => Math.abs(document.querySelector('#cadrer').getBoundingClientRect().bottom - innerHeight) < 1);
+  const carre = page.locator('#cadre-carre');
+  const boite = async (sel) => page.locator(sel).boundingBox();
+  const [image, depart] = [await boite('#cadre-image'), await carre.boundingBox()];
+  assert.ok(Math.abs(depart.width - depart.height) < 1 && Math.abs(depart.width - image.width) < 1, 'carré aussi large que la photo');
+  assert.ok(Math.abs(depart.y - image.y - (image.height - depart.height) / 2) < 2, 'centré au départ');
+  // Glisser vers le haut, bien au-delà du bord : le carré s'arrête en haut.
+  await page.mouse.move(depart.x + depart.width / 2, depart.y + depart.height / 2);
+  await page.mouse.down(); await page.mouse.move(depart.x + depart.width / 2, image.y - 200, { steps: 8 }); await page.mouse.up();
+  assert.ok(Math.abs((await carre.boundingBox()).y - image.y) < 2, 'arrêté au bord haut');
+  await carre.press('ArrowDown');
+  assert.ok((await carre.boundingBox()).y > image.y + 2, 'les flèches du clavier déplacent aussi le carré');
+  await carre.press('ArrowUp');
+  await controler(page, 'cadrage');
+  await page.click('#cadrer-valider');
+  assert.strictEqual(await page.locator('#cadrer[open]').count(), 0);
+  assert.strictEqual(await page.locator('#apercu').evaluate((i) => i.style.objectPosition), '50% 0%');
+  await page.click('#formulaire [type=submit]');
+  for (const nom of ['grandes', 'petites', 'liste', 'grille']) {
+    if (nom !== 'grandes') await page.click('#affichage');
+    const v = await page.locator('.carte .tuile').evaluate((t) => { const i = t.querySelector('img'); return { case: [t.clientWidth, t.clientHeight], photo: [i.getBoundingClientRect().width, i.getBoundingClientRect().height].map(Math.round), place: i.style.objectPosition }; });
+    assert.deepStrictEqual(v.photo, v.case, `${nom} : la photo déborde de sa case`);
+    assert.strictEqual(v.place, '50% 0%', nom);
+  }
+  // Depuis la photo agrandie : recadrer une photo déjà enregistrée.
+  await page.click('.carte button.tuile');
+  await page.click('#photo-cadrer');
+  await page.locator('#cadrer[open]').waitFor();
+  await page.locator('#cadre-carre').press('End');
+  await page.click('#cadrer-valider');
+  await page.reload();
+  await page.locator('.carte .tuile img').waitFor();
+  assert.strictEqual(await page.locator('.carte .tuile img').evaluate((i) => i.style.objectPosition), '50% 100%');
+  await contexte.close();
+}
+
 async function parcours(navigateur, url, theme) {
   const contexte = await navigateur.newContext({ viewport: { width: 390, height: 844 }, colorScheme: theme });
   const page = await contexte.newPage();
@@ -1227,6 +1276,7 @@ async function fiches(navigateur, url) {
   try {
     await suiviDansLaFiche(navigateur, url);
     await plusieursColis(navigateur, url);
+    await cadrage(navigateur, url);
     await fleches(navigateur, url);
     await etapesCochables(navigateur, url);
     for (const theme of ['light', 'dark']) await parcours(navigateur, url, theme);

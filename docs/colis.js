@@ -73,6 +73,9 @@
       // Seule une image réduite par l'appli elle-même est acceptée : jamais d'adresse distante venue d'un fichier importé.
       photo: /^data:image\/jpeg;base64,[A-Za-z0-9+\/=]{1,200000}$/.test(x.photo || '') ? x.photo : ''
     };
+    // Partie visible de la photo dans la vignette carrée, « x,y » en pourcentage ; au centre, rien à garder.
+    var cadrage = /^(\d{1,3}),(\d{1,3})$/.exec(x.cadrage || '');
+    if (c.photo && cadrage && Number(cadrage[1]) <= 100 && Number(cadrage[2]) <= 100 && x.cadrage !== '50,50') c.cadrage = x.cadrage;
     // Posé seulement quand il est vrai : les colis déjà enregistrés gardent leur forme.
     if (x.plusieurs === true || x.plusieurs === '1') c.plusieurs = true;
     // Lieu choisi à la main ; un statut de livraison ou de retrait le contredit et l'emporte.

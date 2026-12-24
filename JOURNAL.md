@@ -549,3 +549,7 @@ Confirmés : étapes cochables et retour, point relais et « Retiré », Mondial
 ### Suivi : suite des tests du S26 par Antoni — 24/12/2026
 
 Confirmés : les quatre affichages, gestes, ancien colis passé en relais, barre de sélection, liens « Suivre », photo, mail Amazon collé. Pas testé : rappel agenda.
+
+### Site : photos cadrées dans la vignette — 24/12/2026
+
+Capture d'Antoni : une jaquette en hauteur débordait de la vignette et cachait la date. La photo reste dans sa case ; un écran « Cadrer la photo » (variante A, glisser) s'ouvre à l'ajout d'une photo non carrée et depuis les boutons « Cadrer ». Seul le cadrage est enregistré. Contrôles vus échouer puis passer.
