@@ -162,7 +162,8 @@ video { display: block; width: 100%; max-height: 40vh; margin-bottom: var(--e2);
 .puces::-webkit-scrollbar, .onglets::-webkit-scrollbar { display: none; }
 /* Une rangée qui déborde : un chevron au bord, hors des boutons, du côté où il en reste (à la place de la barre de défilement). */
 .defile { display: flex; position: relative; min-width: 0; }
-.defile[hidden], .fleche[hidden] { display: none; }
+/* Rangée cachée : l'enveloppe suit dans le même calcul de style, sinon l'en-tête mesure des filtres encore cachés (hauteur 0). */
+.defile:has(> [hidden]:not(.fleche)), .fleche[hidden] { display: none; }
 .defile > :first-child { flex: 1; min-width: 0; }
 .defile.deborde { padding-inline: var(--e3); }
 .fleche { position: absolute; top: 0; bottom: 0; width: var(--e3); display: flex; align-items: center; justify-content: center; color: var(--encre); pointer-events: none; }

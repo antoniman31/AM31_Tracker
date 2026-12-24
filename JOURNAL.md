@@ -537,3 +537,7 @@ Choix d'Antoni (variante C). Fichier latin gras (19 348 octets) et licence copi�
 ### Site : animation de l'en-tête réparée — 24/12/2026
 
 Signalé par Antoni. Depuis les chevrons, les filtres sautaient de 12 px de côté au retour de l'en-tête et les chevrons disparaissaient d'un coup. Contrôle vu échouer puis passer.
+
+### Site : filtres qui disparaissaient d'un coup au défilement — 24/12/2026
+
+Vidéo d'Antoni. Depuis les chevrons, au chargement, l'en-tête mesurait les filtres encore cachés (hauteur 0). Contrôle avec rechargement de la page, vu échouer puis passer ; les précédents ne rechargeaient jamais.

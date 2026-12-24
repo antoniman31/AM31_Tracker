@@ -1233,20 +1233,19 @@
       return c;
     });
     function voir() {
-      boite.hidden = rang.hidden;
       // En-tête réduit : la rangée n'a plus de taille. Garder l'état évite un saut de côté à son retour.
-      if (!rang.hidden && !rang.clientWidth) return;
+      if (!rang.clientWidth) return;
       // Comparée à l'enveloppe, marges des chevrons comprises : sinon elles se déclencheraient elles-mêmes.
       boite.classList.toggle('deborde', rang.scrollWidth > boite.clientWidth + 1);
       cotes[0].hidden = rang.scrollLeft <= 1;
       cotes[1].hidden = rang.scrollLeft >= rang.scrollWidth - rang.clientWidth - 1;
     }
     rang.addEventListener('scroll', voir, { passive: true });
-    // Largeur (fiche ouverte, rotation), contenu (boutons recréés) et rangée masquée changent les chevrons.
+    // Largeur (fiche ouverte, rotation) et contenu (boutons recréés) changent les chevrons.
     var taille = new ResizeObserver(voir);
     var suivre = function () { Array.from(rang.children).forEach(function (x) { taille.observe(x); }); voir(); };
     taille.observe(rang);
-    new MutationObserver(suivre).observe(rang, { childList: true, attributes: true, attributeFilter: ['hidden'] });
+    new MutationObserver(suivre).observe(rang, { childList: true });
     suivre();
   }
   // Après la mise en carton : elle déplace les onglets.
