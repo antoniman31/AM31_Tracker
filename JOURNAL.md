@@ -467,3 +467,7 @@ Cadre isolé vers `extcall.17track.net`, affiché d'office (choix d'Antoni), san
 ### Site : bouton Amazon vers la commande elle-même — 24/12/2026
 
 Amazon refuse l'affichage dans un cadre : quand le numéro de commande est connu, « Ma commande » ouvre sa page. Contrôle vu échouer puis passer.
+
+### Site : bouton Amazon vers la page de suivi — 24/12/2026
+
+`progress-tracker/package?itemId=x&orderId=…` ouvre le suivi avec le seul numéro de commande (essayé par Antoni sur son S26). Remplace « Ma commande ». Contrôle vu échouer puis passer.
