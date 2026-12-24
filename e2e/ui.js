@@ -407,6 +407,8 @@ async function parcours(navigateur, url, theme) {
   assert.deepStrictEqual(await dessin('icone-512.png'), { points: [carton, carton, 'vide'], grand: true, sur: true });
   assert.deepStrictEqual(await dessin('icone-192.png'), { points: [carton, carton, 'vide'], grand: true, sur: true });
   assert.deepStrictEqual(await dessin('icone-maskable-512.png'), { points: [carton, carton, carton], grand: true, sur: true });
+  // Plus de pointillés sous l'en-tête.
+  assert.strictEqual(await page.locator('main').evaluate((m) => getComputedStyle(m).borderTopStyle), 'none');
 
   await page.click('#ajouter');
   await controler(page, `${theme}, ajout`);

@@ -517,3 +517,7 @@ Choix d'Antoni (carton seul, colis grand), après retrait de la languette des ca
 ### Suivi : README et reste à faire remis à jour — 24/12/2026
 
 Demande d'Antoni. Le README disait encore que rien n'avait tourné sur le S26 ; les sections du 24/12 du reste à faire sont regroupées sous « Site ». Essai « Suivre le colis » (commande en un colis) confirmé sur le S26, cadre 17TRACK vu.
+
+### Site : pointillés sous l'en-tête retirés — 24/12/2026
+
+Demande d'Antoni ; celui d'« À propos » reste (son choix). Contrôle vu échouer puis passer.

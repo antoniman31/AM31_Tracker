@@ -389,7 +389,7 @@ nav button { color: var(--encre); min-height: var(--d-56px); }
 #detail .onglets.pied { position: sticky; top: auto; bottom: 0; flex: none; }
 
 /* Le corps de la page est une étiquette posée sur un carton plus sombre ; les deux suivent le thème. */
-main { width: calc(100% - var(--e4)); margin: var(--e2) auto 0; padding-inline: var(--e2); min-height: calc(100vh - var(--d-8rem)); background: var(--label); border-top: 3px dashed var(--carton-vide); border-radius: var(--r-carton); }
+main { width: calc(100% - var(--e4)); margin: var(--e2) auto 0; padding-inline: var(--e2); min-height: calc(100vh - var(--d-8rem)); background: var(--label); border-radius: var(--r-carton); }
 #resume, main .vide, #outils label { color: var(--label-texte); }
 .coche.oui { background: var(--accent); border-color: var(--accent); color: var(--sur-accent); }
 
