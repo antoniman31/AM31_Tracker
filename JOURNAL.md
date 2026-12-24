@@ -495,3 +495,7 @@ Demande d'Antoni : on touche une étape, une feuille du bas demande où (à part
 ### Site : textes resserrés et précisés — 24/12/2026
 
 Relecture demandée par Antoni, tableau avant/après validé. En point relais, la modification et le glissement disent maintenant « retirer » (oubli de la PR 44). Les nouveaux libellés d'onglets des statistiques débordaient à 360 px : anciens gardés.
+
+### Étapes : « Point relais » précoché pour Mondial Relay — 24/12/2026
+
+Demande d'Antoni : toujours à retirer. Mondial Relay livre aussi à domicile (sources tierces), d'où précoché et modifiable (son choix). Contrôle vu échouer puis passer.

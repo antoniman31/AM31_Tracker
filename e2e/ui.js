@@ -344,6 +344,16 @@ async function etapesCochables(navigateur, url) {
   await page.fill('#etape input[type=date]', '2025-03-06');
   await page.click('#etape >> text=Valider');
   assert.match(await page.textContent('#detail .etapes'), /06 Mars/);
+  // Mondial Relay : « Point relais » est précoché, et reste modifiable. Les autres partent de « À domicile ».
+  await page.click('#detail [aria-label=Retour]');
+  await ajouter(page, { nom: 'Robe', transporteur: 'mondialrelay' });
+  await page.click('[aria-label="Ouvrir Robe"]');
+  await page.click('#detail .etape[data-niveau="3"]');
+  assert.strictEqual(await page.locator('#etape .lieux [aria-pressed=true]').textContent(), 'Point relais');
+  await page.click('#etape >> text=À domicile');
+  await page.click('#etape >> text=Aujourd’hui');
+  await page.click('#detail .etape[data-niveau="4"]');
+  assert.strictEqual(await page.locator('#etape .lieux [aria-pressed=true]').textContent(), 'À domicile', 'choix gardé');
   await contexte.close();
 }
 
