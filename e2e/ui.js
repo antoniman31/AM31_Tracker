@@ -127,7 +127,7 @@ async function controler(page, ou) {
     const lum = (c) => c.match(/[\d.]+/g).slice(0, 3).map((x) => x / 255).map((x) => (x <= 0.03928 ? x / 12.92 : ((x + 0.055) / 1.055) ** 2.4)).reduce((t, x, i) => t + x * [0.2126, 0.7152, 0.0722][i], 0);
     return [...document.querySelectorAll('button svg, a.bouton svg')].filter((i) => i.checkVisibility()).flatMap((i) => {
       let n = i; // certaines icônes portent leur propre fond
-      while (n && /, 0\)$/.test(getComputedStyle(n).backgroundColor)) n = n.parentElement;
+      while (n && /^rgba\(.*, 0\)$/.test(getComputedStyle(n).backgroundColor)) n = n.parentElement; // « rgb(148, 89, 0) » n’est pas transparent
       if (!n) return [];
       const [x, y] = [lum(getComputedStyle(i).fill), lum(getComputedStyle(n).backgroundColor)];
       const r = (Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05), b = i.closest('button, a');
@@ -298,6 +298,46 @@ async function plusieursColis(navigateur, url) {
   await choisir(page, '#formulaire [name=transporteur]', 'amazon');
   assert.ok(await page.getByLabel('Commande en plusieurs colis').isVisible());
   assert.ok((await page.locator('#formulaire .case').boundingBox()).height >= 48, 'zone tactile');
+  await contexte.close();
+}
+
+// Cocher une étape de la fiche : on la touche, puis « Aujourd’hui » dans la feuille qui sort.
+async function cocherEtape(page, niveau) {
+  await page.click(`#detail .etape[data-niveau="${niveau}"]`);
+  await page.click('#etape >> text=Aujourd’hui');
+}
+
+async function etapesCochables(navigateur, url) {
+  const contexte = await navigateur.newContext({ viewport: { width: 390, height: 844 } });
+  const page = await contexte.newPage();
+  await page.goto(url);
+  await ajouter(page, { nom: 'Jeu', transporteur: 'amazon' });
+  await page.click('[aria-label="Ouvrir Jeu"]');
+  assert.strictEqual(await page.locator('#detail-statut').count(), 0, 'plus de bouton Statut');
+  assert.strictEqual(await page.locator('#detail .actions >> text=Marquer livré').count(), 0, 'plus de Marquer livré');
+  assert.ok((await page.locator('#detail .etape').first().boundingBox()).height >= 48, 'étape : zone tactile');
+  await page.click('#detail .etape[data-niveau="3"]');
+  await page.click('#etape >> text=Point relais');
+  await controler(page, 'feuille d\'étape');
+  await page.click('#etape >> text=Hier');
+  await page.locator('#etape').waitFor({ state: 'hidden' });
+  assert.deepStrictEqual(await page.locator('#detail .etape strong').allTextContents(), ['Retiré', 'À retirer', 'Expédié', 'Commandé']);
+  await cocherEtape(page, 4);
+  assert.strictEqual(await page.locator('#detail .etapes li.fait').count(), 4);
+  assert.match(await page.locator('#detail .quand').textContent(), /^Retiré le /);
+  // Revenir en arrière depuis une étape déjà cochée.
+  await page.click('#detail .etape[data-niveau="2"]');
+  await page.click('#etape >> text=Revenir à cette étape');
+  assert.strictEqual(await page.locator('#detail .etapes li.fait').count(), 2);
+  // Une date choisie au calendrier ; une date à venir est refusée à l'écran.
+  await page.click('#detail .etape[data-niveau="4"]');
+  await page.click('#etape >> text=Choisir une date');
+  await page.fill('#etape input[type=date]', '2099-01-01');
+  await page.click('#etape >> text=Valider');
+  assert.match(await page.textContent('#etape [role=alert]'), /futur/);
+  await page.fill('#etape input[type=date]', '2025-03-06');
+  await page.click('#etape >> text=Valider');
+  assert.match(await page.textContent('#detail .etapes'), /06 Mars/);
   await contexte.close();
 }
 
@@ -604,7 +644,7 @@ async function parcours(navigateur, url, theme) {
 
   await page.locator('.ouvrir').first().click();
   await controler(page, `${theme}, détail`);
-  await choisir(page, '#detail-statut', 'expedie');
+  await cocherEtape(page, 2);
   assert.strictEqual(await page.locator('.etapes li.fait').count(), 2);
   for (const nom of ['infos']) {
     await page.click(`#onglet-${nom}`);
@@ -1060,7 +1100,7 @@ async function fiches(navigateur, url) {
   assert.deepStrictEqual(await page.locator('#panneau > *').evaluateAll((l) => [l.length > 1, l[l.length - 1].textContent]), [true, 'Ma note'], 'note en bas de Infos');
   // Nom court : pas de ligne vide avant le transporteur. Colis livré : la date passe à droite.
   await page.click('#onglet-suivi');
-  await choisir(page, '#detail-statut', 'livre');
+  await cocherEtape(page, 4);
   assert.deepStrictEqual(await page.locator('#detail .entete').evaluate((c) => {
     const r = (q) => c.querySelector(q).getBoundingClientRect();
     return [r('.etat').top - r('.titre').bottom < 8, c.getBoundingClientRect().right - r('.quand').right < 32, r('.quand').left - c.getBoundingClientRect().left > 100];
@@ -1075,6 +1115,7 @@ async function fiches(navigateur, url) {
   try {
     await suiviDansLaFiche(navigateur, url);
     await plusieursColis(navigateur, url);
+    await etapesCochables(navigateur, url);
     for (const theme of ['light', 'dark']) await parcours(navigateur, url, theme);
     await stockagePlein(navigateur, url);
     await accessibilite(navigateur, url);

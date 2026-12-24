@@ -80,3 +80,8 @@ Variante A de la maquette retenue, avec une miniature carrée de 64 px à gauche
 ## « Plusieurs colis » sur les cartes (24/12/2026)
 
 - Vérifier sur le S26 la mention et la pastille dans les quatre affichages.
+
+## Étapes cochables (24/12/2026)
+
+- Vérifier sur le S26 : cocher une étape, choisir une date au calendrier, point relais puis « Retiré », revenir à une étape.
+- « Suivre le colis » (commande en un colis) confirmé par Antoni sur le S26.

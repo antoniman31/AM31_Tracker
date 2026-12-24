@@ -131,12 +131,15 @@ dialog.plein { width: min(100%, var(--d-560px)); max-width: 100%; height: 100%; 
 .onglets { display: flex; position: sticky; top: 0; z-index: 1; background: var(--fond); }
 .onglets button { flex: 1; min-height: var(--cible); border: 0; background: none; color: var(--texte2); font-weight: 700; }
 .etapes { list-style: none; margin: 0; }
-.etapes li { display: flex; align-items: center; gap: var(--e3); padding: var(--e2) 0; color: var(--texte2); }
+.etapes li { color: var(--texte2); }
+/* Toute la ligne est le bouton : on coche l'étape en la touchant. */
+.etape { display: flex; align-items: center; gap: var(--e3); width: 100%; min-height: var(--cible); padding: var(--e1) 0; border: 0; border-radius: var(--rayon); background: none; color: inherit; text-align: left; }
+.etape strong { flex: 1; }
+.lieux { display: grid; grid-template-columns: 1fr 1fr; gap: var(--e2); }
 .etapes li.fait { color: var(--texte); }
-.etapes strong { flex: 1; }
 .etapes .sous { margin: 0; }
-.point { flex: none; width: var(--d-24px); height: var(--d-24px); border-radius: 50%; background: var(--piste); display: grid; place-items: center; }
-.fait .point { background: var(--c); color: var(--f); }
+.point { flex: none; width: var(--d-24px); height: var(--d-24px); border: 2px solid currentColor; border-radius: 50%; display: grid; place-items: center; }
+.fait .point { border-color: var(--c); background: var(--c); color: var(--f); }
 .point .icone { width: var(--d-1rem); height: var(--d-1rem); }
 .boutons .bouton { flex: 1 1 8rem; }
 .infos { margin: 0; }

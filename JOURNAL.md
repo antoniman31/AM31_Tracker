@@ -487,3 +487,7 @@ En toutes lettres en grandes cartes, pastille sur la vignette dans les trois aut
 ### Cartes : icône « pile » pour les commandes en plusieurs colis — 24/12/2026
 
 Material Symbols `stacks` (choix d'Antoni parmi six). Contrôle vu échouer puis passer.
+
+### Fiche : étapes cochables, point relais et « Retiré » — 24/12/2026
+
+Demande d'Antoni : on touche une étape, une feuille du bas demande où (à partir de la livraison) puis quand ; la date s'affiche à côté ; une étape cochée propose de changer la date ou de revenir. Les boutons « Statut » et « Marquer livré » de la fiche sont retirés. Le contrôle des icônes prenait « rgb(148, 89, 0) » pour du transparent : corrigé. Contrôles vus échouer puis passer.

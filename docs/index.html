@@ -124,6 +124,10 @@
   <button type="button" id="ouvrir-reglages" data-vue="reglages" data-icone="settings">Réglages</button>
 </nav>
 
+<dialog id="etape" class="feuille" aria-labelledby="etape-titre">
+  <div class="tete"><h2 id="etape-titre">Étape</h2><button type="button" class="bouton rond croix" data-fermer data-icone="close" aria-label="Fermer"></button></div>
+  <div id="etape-corps"></div>
+</dialog>
 <dialog id="ajout" class="feuille" aria-labelledby="ajout-titre">
   <div class="tete"><h2 id="ajout-titre">Ajouter un colis</h2><button type="button" class="bouton rond croix" data-fermer data-icone="close" aria-label="Fermer"></button></div>
   <label>Numéro, lien ou mail<textarea id="colle" rows="3"></textarea></label>

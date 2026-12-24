@@ -138,6 +138,49 @@
   }
 
   // Le passage à « livré » ; à défaut (archivé sans avoir été livré), la dernière modification.
+  // Passé par un point relais : la dernière étape de livraison connue est « à retirer ».
+  function relais(c) {
+    if (etapes(c.statut) < 3) return false;
+    if (c.statut === 'a_retirer') return true;
+    var e = (c.historique || []).filter(function (x) { return x.statut === 'en_livraison' || x.statut === 'a_retirer'; }).pop();
+    return !!e && e.statut === 'a_retirer';
+  }
+  function nomStatut(c) { return c.statut === 'livre' && relais(c) ? 'Retiré' : STATUTS[c.statut]; }
+
+  // Note sur l'étape 3 de l'historique où le colis est attendu : à la maison ou au relais.
+  function situer_(h, auRelais, le) {
+    var i = h.length - 1;
+    while (i >= 0 && ETAPES[h[i].statut] !== 3) i--;
+    if (i >= 0) h[i] = { statut: auRelais ? 'a_retirer' : 'en_livraison', le: h[i].le };
+    else if (auRelais) h.push({ statut: 'a_retirer', le: le });
+  }
+
+  // Coche une étape pas encore atteinte, au jour choisi.
+  function cocher(colis, niveau, jour, auRelais, maintenant) {
+    var h = historique_(colis.historique).filter(function (e) { return ETAPES[e.statut] < niveau; });
+    var le = surLeJour_(maintenant, jour, maintenant);
+    var statut = niveau === 3 ? (auRelais ? 'a_retirer' : 'en_livraison') : ['commande', 'expedie', null, 'livre'][niveau - 1];
+    if (niveau === 4) situer_(h, auRelais, le);
+    h.push({ statut: statut, le: le });
+    return Object.assign({}, colis, { statut: statut, historique: h.slice(-50), majLe: maintenant });
+  }
+
+  // Change la date (et le lieu) d'une étape déjà cochée.
+  function dater(colis, niveau, jour, auRelais, maintenant) {
+    var h = historique_(colis.historique), statut = colis.statut;
+    if (niveau >= 3) situer_(h, auRelais, surLeJour_(maintenant, jour, maintenant));
+    if (niveau >= 3 && ETAPES[statut] === 3) statut = auRelais ? 'a_retirer' : 'en_livraison';
+    return dateEtape(Object.assign({}, colis, { statut: statut, historique: h }), niveau, jour, maintenant);
+  }
+
+  // Revient à une étape : les suivantes sont effacées, sans ajouter de date.
+  function revenir(colis, niveau, maintenant) {
+    var h = historique_(colis.historique).filter(function (e) { return ETAPES[e.statut] <= niveau; });
+    var e = h.filter(function (x) { return ETAPES[x.statut] === niveau; }).pop();
+    if (!e) h.push(e = { statut: ['commande', 'expedie', 'en_livraison', 'livre'][niveau - 1], le: maintenant });
+    return Object.assign({}, colis, { statut: e.statut, historique: h, majLe: maintenant });
+  }
+
   function dateLivraison(c) {
     var e = c.historique.filter(function (x) { return x.statut === 'livre'; }).pop();
     return e ? e.le : c.majLe;
@@ -228,11 +271,11 @@
   function libelleLivraison(colis, maintenant) {
     var le = dateLivraison(colis);
     var memeAnnee = JOUR_PARIS.format(le).slice(0, 4) === JOUR_PARIS.format(maintenant).slice(0, 4);
-    return 'Livré le ' + majMois((memeAnnee ? LIVRAISON : LIVRAISON_AN).format(le));
+    return nomStatut(colis) + ' le ' + majMois((memeAnnee ? LIVRAISON : LIVRAISON_AN).format(le));
   }
 
   function quand(colis, maintenant) {
-    if (colis.statut === 'livre') return 'Livré';
+    if (colis.statut === 'livre') return nomStatut(colis);
     if (!colis.prevue) return 'Bientôt';
     var n = ecartJours_(colis.prevue, maintenant);
     if (n < 0) return 'En retard';
@@ -496,6 +539,7 @@
 
   var api = {
     STATUTS: STATUTS, CATEGORIES: CATEGORIES, TRANSPORTEURS: TRANSPORTEURS, creerColis: creerColis, modifierColis: modifierColis, archiver: archiver,
+    relais: relais, nomStatut: nomStatut, cocher: cocher, dater: dater, revenir: revenir,
     lienSuivi: lienSuivi, choisir: choisir, quand: quand, rebours: rebours, extraire: extraire, agenda: agenda, depuisMail: depuisMail, libelleLivraison: libelleLivraison, statistiques: statistiques, joursSansSauvegarde: joursSansSauvegarde, appliquerMail: appliquerMail, ecrire: ecrire, lire: lire, fusionner: fusionner, libellePrevue: libellePrevue,
     devinerTransporteur: devinerTransporteur, etapes: etapes, reglages: reglages, entretien: entretien, GROUPES: GROUPES, frequentes: frequentes, dateLivraison: dateLivraison, majMois: majMois, evolution: evolution, dateAjout: dateAjout, dateEtape: dateEtape, jourParis: function (le) { return JOUR_PARIS.format(le); }
   };
