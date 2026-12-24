@@ -436,6 +436,8 @@ async function parcours(navigateur, url, theme) {
   assert.deepStrictEqual(await dessin('icone-512.png'), { points: [carton, carton, 'vide'], grand: true, sur: true });
   assert.deepStrictEqual(await dessin('icone-192.png'), { points: [carton, carton, 'vide'], grand: true, sur: true });
   assert.deepStrictEqual(await dessin('icone-maskable-512.png'), { points: [carton, carton, carton], grand: true, sur: true });
+  // La police du titre est embarquée dans le site, pas empruntée au système.
+  assert.deepStrictEqual(await page.evaluate(async () => { await document.fonts.ready; return [getComputedStyle(document.querySelector('.etiquette-titre .nom')).fontFamily, [...document.fonts].filter((f) => f.status === 'loaded').map((f) => f.family.replace(/"/g, '') + ' ' + f.weight)]; }), ['"Courier Prime", monospace', ['Courier Prime 700']]);
   // Plus de pointillés sous l'en-tête.
   assert.strictEqual(await page.locator('main').evaluate((m) => getComputedStyle(m).borderTopStyle), 'none');
 
