@@ -493,6 +493,19 @@ async function cadrage(navigateur, url) {
   await page.reload();
   await page.locator('.carte .tuile img').waitFor();
   assert.strictEqual(await page.locator('.carte .tuile img').evaluate((i) => i.style.objectPosition), '50% 100%');
+  // La qualité est gardée : une affiche reste à sa taille, une très grande image descend à 1200 px sans être perdue.
+  for (const [l, h, attendu] of [[365, 547, [365, 547]], [2000, 2000, [1200, 1200]]]) {
+    const png = await page.evaluate(([l, h]) => { const c = document.createElement('canvas'); c.width = l; c.height = h; const x = c.getContext('2d'), d = x.createImageData(l, h); for (let i = 0, g = 7; i < d.data.length; i++) { g = (g * 48271) % 2147483647; d.data[i] = i % 4 === 3 ? 255 : g & 255; } x.putImageData(d, 0, 0); return c.toDataURL().split(',')[1]; }, [l, h]);
+    await page.click('#ajouter'); await page.click('#manuel');
+    await page.fill('#formulaire [name=nom]', `Affiche ${l}`);
+    await onglet(page, 'note');
+    await page.setInputFiles('#fichier-photo', { name: 'a.png', mimeType: 'image/png', buffer: Buffer.from(png, 'base64') });
+    if (l !== h) await page.click('#cadrer [data-fermer] >> text=Annuler'); else await page.locator('#apercu').waitFor();
+    await page.click('#formulaire [type=submit]');
+    const image = page.locator(`[aria-label^="Agrandir la photo de Affiche ${l}"] img`);
+    await image.waitFor();
+    assert.deepStrictEqual(await image.evaluate(async (i) => { await i.decode(); return [i.naturalWidth, i.naturalHeight]; }), attendu, `photo ${l} × ${h}`);
+  }
   await contexte.close();
 }
 

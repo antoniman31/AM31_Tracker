@@ -71,7 +71,7 @@
       retrait: dateValide_(texte_(x.retrait, 10)),
       lien: lienPerso_(x.lien),
       // Seule une image réduite par l'appli elle-même est acceptée : jamais d'adresse distante venue d'un fichier importé.
-      photo: /^data:image\/jpeg;base64,[A-Za-z0-9+\/=]{1,200000}$/.test(x.photo || '') ? x.photo : ''
+      photo: /^data:image\/jpeg;base64,[A-Za-z0-9+\/=]{1,4000000}$/.test(x.photo || '') ? x.photo : ''
     };
     // Partie visible de la photo dans la vignette carrée, « x,y » en pourcentage ; au centre, rien à garder.
     var cadrage = /^(\d{1,3}),(\d{1,3})$/.exec(x.cadrage || '');
