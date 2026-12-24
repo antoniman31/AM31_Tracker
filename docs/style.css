@@ -158,6 +158,21 @@ video { display: block; width: 100%; max-height: 40vh; margin-bottom: var(--e2);
 .barre { display: flex; flex-wrap: wrap; gap: var(--e2); margin-top: var(--e3); }
 .barre.fin { justify-content: flex-end; margin-top: var(--e5); }
 .puces { display: flex; gap: var(--e2); overflow-x: auto; padding: var(--e2) var(--d-2px); }
+.puces { scrollbar-width: none; }
+.puces::-webkit-scrollbar, .onglets::-webkit-scrollbar { display: none; }
+/* Une rangée qui déborde : un chevron au bord, hors des boutons, du côté où il en reste (à la place de la barre de défilement). */
+.defile { display: flex; position: relative; min-width: 0; }
+.defile[hidden], .fleche[hidden] { display: none; }
+.defile > :first-child { flex: 1; min-width: 0; }
+.defile.deborde { padding-inline: var(--e3); }
+.fleche { position: absolute; top: 0; bottom: 0; width: var(--e3); display: flex; align-items: center; justify-content: center; color: var(--encre); pointer-events: none; }
+.fleche.gauche { left: 0; }
+.fleche.droite { right: 0; }
+.fleche svg { flex: none; width: var(--e5); height: var(--e5); stroke: currentColor; stroke-width: 60; }
+.fleche.gauche svg { transform: rotate(90deg); }
+.fleche.droite svg { transform: rotate(-90deg); }
+/* Onglets en pied de fiche : l'enveloppe reprend leur place collée en bas. */
+.caisse .defile.pied { padding-bottom: 0; }
 .puces button { flex: none; padding: 0 var(--e4); border: 2px solid var(--bord); border-radius: var(--r-pilule); background: var(--surface); font-size: var(--t-petit); font-weight: 700; }
 .puces button[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: var(--sur-accent); }
 .resume { font-weight: 700; margin: 0 0 var(--e2); }
@@ -275,7 +290,7 @@ dialog.feuille { width: min(100%, var(--d-560px)); max-width: 100%; max-height: 
 
 /* Choix de catégorie et statistiques : hauteur fixe, les onglets restent sous le titre. */
 #categories .onglets button { flex: 1 0 auto; min-width: var(--cible); font-size: var(--t-tres-petit); padding: 0 var(--d-2px); white-space: nowrap; }
-#categories .onglets { overflow-x: auto; }
+#categories .onglets { overflow-x: auto; scrollbar-width: none; }
 
 /* Bouton qui remplace une liste déroulante. */
 .liste-choix { justify-content: space-between; gap: var(--e3); width: 100%; margin-top: var(--e1); padding: 0 var(--e3); font-size: var(--t-texte); text-align: left; }
@@ -315,9 +330,9 @@ dialog.feuille { width: min(100%, var(--d-560px)); max-width: 100%; max-height: 
 .caisse .ligne i { background: var(--r, var(--encre)); box-shadow: 0 0 0 1px var(--encre); }
 #categories { padding-inline: var(--e2); }
 #categories .caisse { padding-inline: var(--e1); }
-#stats .onglets { overflow-x: auto; }
+#stats .onglets { overflow-x: auto; scrollbar-width: none; }
 #stats .onglets button { flex: 1 0 auto; padding: 0 var(--e1); white-space: nowrap; font-size: var(--t-petit); }
-#formulaire .onglets { overflow-x: auto; }
+#formulaire .onglets { overflow-x: auto; scrollbar-width: none; }
 #formulaire .onglets button { flex: 1 0 auto; padding: 0 var(--e1); white-space: nowrap; font-size: var(--t-petit); }
 
 /* Toute la feuille est un carton : plus de cadre sombre, et sa hauteur suit son contenu. */
@@ -361,7 +376,10 @@ header.reduit :is(.barres, .puces) { display: none; }
 .etiquette-titre .colonne { display: grid; gap: var(--e1); }
 .etiquette-titre .nom { font-family: ui-monospace, monospace; line-height: 1; white-space: nowrap; }
 .etiquette-titre .barres { display: block; height: var(--e2); background: repeating-linear-gradient(90deg, var(--encre) 0 2px, transparent 2px 4px, var(--encre) 4px 5px, transparent 5px 7px, var(--encre) 7px 10px, transparent 10px 11px); }
-header .puces { flex-basis: 100%; min-width: 0; margin-top: var(--e2); padding-bottom: 0; }
+header .defile { flex-basis: 100%; }
+header .puces { margin-top: var(--e2); padding-bottom: 0; }
+header .fleche { top: var(--e4); }
+header:is(.partiel, .reduit) .fleche, header.reduit .defile { display: none; }
 nav { background: var(--carton); border-top: 0; box-shadow: inset 0 4px 0 var(--carton-vide); gap: var(--e2); padding: var(--e2) var(--e2) max(var(--e2), env(safe-area-inset-bottom)); }
 nav button { color: var(--encre); min-height: var(--d-56px); }
 
