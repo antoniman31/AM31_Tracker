@@ -529,3 +529,7 @@ Choix d'Antoni (40 px au lieu de 56, mesurés dans Chromium). Contrôle vu écho
 ### Site : barre de défilement masquée, chevron du côté caché — 24/12/2026
 
 Demande d'Antoni : la barre d'Android traversait les filtres. Variante C1 : petit chevron au bord, non cliquable (trop étroit pour 48 px), seulement du côté où il reste des boutons. Sur les filtres, les années et les onglets. Contrôle vu échouer puis passer.
+
+### Site : police du titre en Courier Prime — 24/12/2026
+
+Choix d'Antoni (variante C). Fichier latin gras (19 348 octets) et licence copiés du paquet npm @fontsource/courier-prime dans `docs/polices/`, mis en cache hors ligne. Contrôle vu échouer puis passer.

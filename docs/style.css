@@ -374,7 +374,9 @@ header.partiel .puces { height: calc(var(--h-puces) * (1 - var(--k))); padding-t
 header.reduit :is(.barres, .puces) { display: none; }
 .etiquette-titre > svg { width: var(--d-28px); height: var(--d-28px); flex: none; fill: currentColor; }
 .etiquette-titre .colonne { display: grid; gap: var(--e1); }
-.etiquette-titre .nom { font-family: ui-monospace, monospace; line-height: 1; white-space: nowrap; }
+/* Police du titre, copiée dans le site (licence dans polices/) : aucun serveur de polices. */
+@font-face { font-family: 'Courier Prime'; font-weight: 700; font-display: swap; src: url(polices/courier-prime-latin-700-normal.woff2) format('woff2'); }
+.etiquette-titre .nom { font-family: 'Courier Prime', monospace; font-weight: 700; line-height: 1; white-space: nowrap; }
 .etiquette-titre .barres { display: block; height: var(--e2); background: repeating-linear-gradient(90deg, var(--encre) 0 2px, transparent 2px 4px, var(--encre) 4px 5px, transparent 5px 7px, var(--encre) 7px 10px, transparent 10px 11px); }
 header .defile { flex-basis: 100%; }
 header .puces { margin-top: var(--e2); padding-bottom: 0; }
