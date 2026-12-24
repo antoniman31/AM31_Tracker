@@ -776,7 +776,10 @@ async function parcours(navigateur, url, theme) {
   await page.click('#ouvrir-reglages');
   await groupe(page, '#ouvrir-stats');
   await page.click('#ouvrir-stats');
-  console.log('dbg', JSON.stringify(await page.evaluate(() => { const h = document.querySelector('header'); return [scrollY, document.documentElement.scrollHeight, innerHeight, h.className, h.style.getPropertyValue('--k'), h.querySelector('.barres').getBoundingClientRect().height, [...document.querySelectorAll('.tuile-reglage')].map((t) => [t.textContent, Math.round(t.getBoundingClientRect().height)])]; })));
+  // Playwright fait défiler jusqu'au bouton : l'en-tête peut être pris à mi-repli (71 px sur 72 sur la CI),
+  // état normal où le code-barres est presque refermé. On contrôle depuis le haut de page.
+  await page.evaluate(() => scrollTo(0, 0));
+  await page.waitForFunction(() => !document.querySelector('header').matches('.partiel, .reduit'));
   await controler(page, `${theme}, statistiques`);
   await page.waitForFunction(() => Math.abs(document.querySelector('#stats').getBoundingClientRect().bottom - innerHeight) < 1);
   assert.match(await page.textContent('#stats-contenu'), /par mois avec colis/);
