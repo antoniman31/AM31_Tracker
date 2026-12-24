@@ -143,7 +143,7 @@
     return e ? e.le : c.majLe;
   }
 
-  function lienSuivi(colis) {
+  function lienSuivi(colis, maintenant) {
     var t = connu_(TRANSPORTEURS, colis.transporteur) ? TRANSPORTEURS[colis.transporteur] : null;
     if (!t) return null;
     if (!t.lien) return lienPerso_(colis.lien) || null;
@@ -152,7 +152,9 @@
     if (t.sansNumero) {
       if (!/^\d{3}-\d{7}-\d{7}$/.test(colis.commande || '')) return t.lien;
       // En plusieurs colis, la page de suivi échoue sans numéro d'expédition : on ouvre la commande.
-      return (colis.plusieurs ? 'https://www.amazon.fr/gp/your-account/order-details?orderID='
+      // Le suivi des vieilles commandes ne s'ouvre plus (constaté par Antoni au-delà d'environ 3 mois).
+      var ancien = colis.statut === 'livre' && (maintenant || Date.now()) - dateLivraison(colis) > 90 * 864e5;
+      return (colis.plusieurs || ancien ? 'https://www.amazon.fr/gp/your-account/order-details?orderID='
         : 'https://www.amazon.fr/progress-tracker/package?itemId=x&orderId=') + colis.commande;
     }
     return colis.numero ? t.lien + encodeURIComponent(colis.numero) : null;

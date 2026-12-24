@@ -188,3 +188,12 @@ test('Amazon en plusieurs colis : la commande au lieu du suivi, et le choix se g
   assert.ok(!d.plusieurs);
   assert.ok(C.lienSuivi(d).includes('progress-tracker'));
 });
+
+test('Amazon : livré depuis plus de 90 jours, la commande remplace le suivi', () => {
+  const jour = 864e5, T = Date.parse('2026-12-24T12:00:00Z');
+  const k = (statut, age) => ({ transporteur: 'amazon', commande: '123-1234567-1234567', statut, historique: [{ statut, le: T - age * jour }], majLe: T });
+  assert.ok(C.lienSuivi(k('livre', 89), T).includes('progress-tracker'));
+  assert.ok(C.lienSuivi(k('livre', 91), T).includes('order-details'));
+  // Une précommande en cours, même ancienne, garde le suivi.
+  assert.ok(C.lienSuivi(k('commande', 200), T).includes('progress-tracker'));
+});
