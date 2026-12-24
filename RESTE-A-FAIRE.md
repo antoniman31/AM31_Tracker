@@ -1,9 +1,9 @@
 # Reste à faire
 
 ## Site (mis à jour le 24/12/2026)
-- **Antoni**, avant tout : exporter les colis (Réglages › Sauvegarde › Exporter) ; ils ne sont que sur le téléphone.
-- **Antoni**, sur le S26, depuis les lots du 24/12 : cocher une étape avec une date, revenir en arrière, lieu demandé une seule fois ; colis Mondial Relay neuf, ancien colis livré passé en relais ; « plusieurs colis » (bouton « Détails », pastille des quatre affichages) ; colis Amazon livré depuis plus de 90 jours (la limite réelle d'Amazon n'est pas connue) ; barre de sélection et nouveaux textes ; nouvelle icône sur l'écran d'accueil.
-- **Antoni**, sur le S26, restés ouverts : les quatre affichages, en-tête qui rétrécit, mode avion après installation, gestes, « Partager vers AM31_Tracker », scan d'une vraie étiquette, export et import, liens « Suivre », rappel de retrait dans l'agenda, appui long sur l'icône, photo, coller depuis le presse-papiers.
+- **Antoni** : réexporter de temps en temps (Réglages › Sauvegarde) ; les colis ne sont que sur le téléphone.
+- **Antoni**, sur le S26 : ancien colis livré passé en relais ; barre de sélection et nouveaux textes.
+- **Antoni**, sur le S26, restés ouverts : les quatre affichages (noms longs, pastilles « J- », dates), gestes, scan d'une vraie étiquette, import d'une sauvegarde, liens « Suivre » des transporteurs, rappel de retrait dans l'agenda, appui long sur l'icône, photo, coller depuis le presse-papiers.
 - **Antoni**, sur le PC : rail de navigation à gauche, clic droit sur une carte.
 - **Antoni** : copier un vrai mail Amazon depuis Gmail et le coller dans le site ; dire ce qui est mal lu (une commande en plusieurs colis suit le mail le plus avancé).
 - Connu, non corrigé : en texte « Très grande », l'onglet « Catégories » des statistiques dépasse à 360 px ; « Mes commandes » coupé en « commande / s » à 360 px ; le test des zones sûres de la barre du bas est faible (il vise une règle CSS remplacée par une autre).
