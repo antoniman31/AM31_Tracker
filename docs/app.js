@@ -726,6 +726,8 @@
   function ouvrirEtape(c, n) {
     var d = $('#etape'), coche = n <= Colis.etapes(c.statut);
     var auRelais = Colis.lieuRelais(c);
+    // Le lieu se choisit une fois : la dernière étape ne le redemande pas (il se corrige à « En livraison »).
+    var dejaChoisi = !!c.lieu || c.historique.some(function (e) { return e.statut === 'en_livraison' || e.statut === 'a_retirer'; });
     var erreur = el('p', 'erreur');
     erreur.setAttribute('role', 'alert');
     function faire(transformer) {
@@ -740,7 +742,7 @@
     function dessiner() {
       $('#etape-titre').textContent = nomEtape(n, auRelais);
       var p = [];
-      if (n >= 3) {
+      if (n === 3 || (n === 4 && !dejaChoisi)) {
         var lieux = el('div', 'lieux');
         [[false, 'À domicile'], [true, 'Point relais']].forEach(function (l) {
           var b = bouton(l[1], l[0] === auRelais ? 'check' : '', l[0] === auRelais ? 'principal' : '', function () {
