@@ -493,6 +493,26 @@ async function cadrage(navigateur, url) {
   await page.reload();
   await page.locator('.carte .tuile img').waitFor();
   assert.strictEqual(await page.locator('.carte .tuile img').evaluate((i) => i.style.objectPosition), '50% 100%');
+  // La croix est posée dans le coin de la photo, et toucher à côté ferme aussi la photo, la fiche sur PC et « Vider ».
+  const ferme = (s) => page.waitForFunction((s) => !document.querySelector(s).open, s, { timeout: 2000 }).catch(() => assert.fail(`${s} : toucher dehors ne ferme pas`));
+  await page.click('.carte button.tuile');
+  const [croix, photo] = [await page.locator('#photo .croix').boundingBox(), await page.locator('#photo-grande').boundingBox()];
+  assert.ok(croix.y >= photo.y && croix.x >= photo.x && croix.x + croix.width <= photo.x + photo.width && croix.y - photo.y <= 16 && photo.x + photo.width - croix.x - croix.width <= 16, `croix hors du coin de la photo : ${JSON.stringify([croix, photo])}`);
+  await page.mouse.click(4, 4);
+  await ferme('#photo');
+  await page.setViewportSize({ width: 1280, height: 800 });
+  await page.click('.carte .ouvrir');
+  await page.mouse.click(4, 400);
+  await ferme('#detail');
+  await page.click('nav >> text=Réglages');
+  await groupe(page, '#vider');
+  await page.click('#vider');
+  await page.mouse.click(4, 4);
+  await ferme('#vidage');
+  assert.ok((await page.evaluate(() => Stockage.lire())).includes('"Jeu"'), 'toucher dehors a supprimé les colis');
+  await page.keyboard.press('Escape');
+  await page.click('nav >> text=En cours');
+  await page.setViewportSize({ width: 360, height: 780 });
   // La qualité est gardée : une affiche reste à sa taille, une très grande image descend à 1200 px sans être perdue.
   for (const [l, h, attendu] of [[365, 547, [365, 547]], [2000, 2000, [1200, 1200]]]) {
     const png = await page.evaluate(([l, h]) => { const c = document.createElement('canvas'); c.width = l; c.height = h; const x = c.getContext('2d'), d = x.createImageData(l, h); for (let i = 0, g = 7; i < d.data.length; i++) { g = (g * 48271) % 2147483647; d.data[i] = i % 4 === 3 ? 255 : g & 255; } x.putImageData(d, 0, 0); return c.toDataURL().split(',')[1]; }, [l, h]);

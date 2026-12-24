@@ -1340,7 +1340,7 @@
     return !modifie || confirm('Abandonner les changements ?');
   }
   function quitter(d) { if (abandonner(d)) d.close(); }
-  document.querySelectorAll('dialog.feuille').forEach(function (d) {
+  document.querySelectorAll('dialog').forEach(function (d) {
     // La marge intérieure de la feuille a aussi la feuille pour cible : seule la position tranche.
     var dehors = function (e) {
       var r = d.getBoundingClientRect();
