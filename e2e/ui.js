@@ -312,6 +312,9 @@ async function etapesCochables(navigateur, url) {
   const page = await contexte.newPage();
   await page.goto(url);
   await ajouter(page, { nom: 'Jeu', transporteur: 'amazon' });
+  // Sans les pointillés, la première carte suit l'en-tête de près (40 px mesurés, le nombre de colis compris).
+  const ecart = await page.evaluate(() => Math.round(document.querySelector('.carte').getBoundingClientRect().top - document.querySelector('header').getBoundingClientRect().bottom));
+  assert.ok(ecart <= 42, `espace sous l'en-tête : ${ecart} px`);
   await page.click('[aria-label="Ouvrir Jeu"]');
   assert.strictEqual(await page.locator('#detail-statut').count(), 0, 'plus de bouton Statut');
   assert.strictEqual(await page.locator('#detail .actions >> text=Marquer livré').count(), 0, 'plus de Marquer livré');
