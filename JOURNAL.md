@@ -557,3 +557,7 @@ Capture d'Antoni : une jaquette en hauteur débordait de la vignette et cachait 
 ### Site : catégorie visible sur les photos — 24/12/2026
 
 Choix d'Antoni : petit carré au coin bas droit de la vignette, et bouton « Catégorie » sur la photo agrandie. Contrôle vu échouer puis passer.
+
+### Site : photos en bonne qualité — 24/12/2026
+
+Signalé par Antoni : les affiches étaient réduites à 240 px. Limite portée à 1200 px, qualité 0,9 (son affiche de 365×547 : 13 Ko avant, 60 Ko à sa taille, mesuré). Les photos déjà ajoutées sont à remettre. Contrôle vu échouer puis passer.

@@ -981,15 +981,15 @@
     return c;
   }
 
-  // Réduite sur le téléphone : le stockage du navigateur est petit.
+  // Gardée à sa taille jusqu'à 1200 px : au-delà, chaque photo alourdirait toute la liste, réécrite à chaque changement.
   async function reduirePhoto(f) {
     var image = await createImageBitmap(f);
-    var echelle = Math.min(1, 240 / Math.max(image.width, image.height));
+    var echelle = Math.min(1, 1200 / Math.max(image.width, image.height));
     var toile = document.createElement('canvas');
     toile.width = Math.max(1, Math.round(image.width * echelle));
     toile.height = Math.max(1, Math.round(image.height * echelle));
     toile.getContext('2d').drawImage(image, 0, 0, toile.width, toile.height);
-    return toile.toDataURL('image/jpeg', 0.8);
+    return toile.toDataURL('image/jpeg', 0.9);
   }
   $('#choisir-photo').addEventListener('click', function () { $('#fichier-photo').click(); });
   $('#retirer-photo').addEventListener('click', function () { form.elements.photo.value = ''; form.elements.cadrage.value = ''; montrerPhoto(); });
