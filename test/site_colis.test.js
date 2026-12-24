@@ -168,3 +168,11 @@ test('compte à rebours : jours avant la date prévue, en jours de Paris', () =>
   assert.strictEqual(r('2027-02-02', 'livre'), '');
   assert.strictEqual(r('2027-02-02', 'a_retirer'), '', 'en relais, la date prévue ne compte plus');
 });
+
+test('Amazon : le lien ouvre la commande quand son numéro est connu', () => {
+  const liste = C.lienSuivi({ transporteur: 'amazon' });
+  assert.strictEqual(C.lienSuivi({ transporteur: 'amazon', commande: '123-1234567-1234567' }),
+    'https://www.amazon.fr/gp/your-account/order-details?orderID=123-1234567-1234567');
+  // Un numéro saisi à la main et mal formé ne doit pas mener à une page d'erreur.
+  assert.strictEqual(C.lienSuivi({ transporteur: 'amazon', commande: 'abc&x=1' }), liste);
+});
