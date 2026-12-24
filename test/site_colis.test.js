@@ -197,3 +197,25 @@ test('Amazon : livré depuis plus de 90 jours, la commande remplace le suivi', (
   // Une précommande en cours, même ancienne, garde le suivi.
   assert.ok(C.lienSuivi(k('commande', 200), T).includes('progress-tracker'));
 });
+
+test('étapes cochées à la main : date choisie, point relais et « Retiré »', () => {
+  const T = Date.parse('2026-12-24T12:00:00Z'), jour = (c, s) => C.jourParis(c.historique.filter((e) => e.statut === s).pop().le);
+  let c = C.creerColis({ nom: 'Jeu', transporteur: 'amazon' }, Date.parse('2026-12-01T09:00:00Z'), 'a');
+  c = C.cocher(c, 2, '2026-12-22', false, T);
+  assert.deepStrictEqual([c.statut, jour(c, 'expedie')], ['expedie', '2026-12-22']);
+  c = C.cocher(c, 3, '2026-12-23', true, T);
+  assert.deepStrictEqual([c.statut, C.relais(c), C.nomStatut(c)], ['a_retirer', true, 'À retirer']);
+  c = C.cocher(c, 4, '2026-12-24', true, T);
+  assert.deepStrictEqual([c.statut, C.nomStatut(c), C.quand(c, T)], ['livre', 'Retiré', 'Retiré']);
+  assert.ok(C.libelleLivraison(c, T).startsWith('Retiré le '));
+  // « Marquer livré » (menu, glissement) d'un colis à retirer garde le relais.
+  const d = C.modifierColis(c, Object.assign({}, c, { statut: 'livre' }), T);
+  assert.strictEqual(C.nomStatut(d), 'Retiré');
+  // Revenir en arrière efface les étapes d'après, sans inventer de date.
+  const r = C.revenir(c, 2, T);
+  assert.deepStrictEqual([r.statut, jour(r, 'expedie'), r.historique.length, C.relais(r)], ['expedie', '2026-12-22', 2, false]);
+  // Changer « où » sur un colis retiré le remet en livraison à domicile.
+  const m = C.dater(c, 4, '2026-12-24', false, T);
+  assert.deepStrictEqual([C.relais(m), C.nomStatut(m)], [false, 'Livré']);
+  assert.throws(() => C.cocher(c, 4, '2026-12-25', false, T), /futur/);
+});

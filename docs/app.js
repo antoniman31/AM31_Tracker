@@ -268,7 +268,7 @@
     var niveau = Colis.etapes(c.statut);
     var r = el('span', 'route');
     r.setAttribute('aria-hidden', 'true');
-    ['Cmdé', 'Expédié', c.statut === 'a_retirer' ? 'Retrait' : 'Livraison', 'Livré'].forEach(function (nom, i) {
+    ['Cmdé', 'Expédié', c.statut === 'a_retirer' || (c.statut === 'livre' && Colis.relais(c)) ? 'Retrait' : 'Livraison', Colis.relais(c) ? 'Retiré' : 'Livré'].forEach(function (nom, i) {
       var pas = el('span', (i < niveau ? 'fait' : '') + (i + 1 === niveau ? ' ici' : ''));
       pas.append(el('i'), el('span', '', nom));
       r.append(pas);
@@ -545,7 +545,7 @@
     var corps = el('span', 'corps');
     var etat = el('span', 'etat', Colis.TRANSPORTEURS[c.transporteur].nom);
     if (plusieursColis(c)) etat.append(el('span', 'multi', ' · Plusieurs colis'));
-    etat.append(el('span', 'statut', ', ' + Colis.STATUTS[c.statut].toLowerCase()));
+    etat.append(el('span', 'statut', ', ' + Colis.nomStatut(c).toLowerCase()));
     // En liste, la carte est trop basse pour la pastille sur l'icône : elle passe au bout de la ligne du nom.
     var ligne = el('span', 'ligne-nom');
     ligne.append(el('span', 'titre', c.nom));
@@ -694,22 +694,79 @@
 
   var ONGLETS = { suivi: 'Suivi', infos: 'Infos' };
   var ETAPES_NOMS = ['Commandé', 'Expédié', 'En livraison', 'Livré'];
+  function nomEtape(n, auRelais) {
+    return auRelais && n === 3 ? 'À retirer' : auRelais && n === 4 ? 'Retiré' : ETAPES_NOMS[n - 1];
+  }
 
   // Les quatre étapes, la plus avancée en haut ; la date est celle du dernier passage à ce niveau.
   function etapes(c) {
-    var niveau = Colis.etapes(c.statut);
+    var niveau = Colis.etapes(c.statut), auRelais = Colis.relais(c);
     var liste_ = el('ol', 'etapes bloc');
     for (var n = 4; n >= 1; n--) {
       var passage = c.historique.filter(function (e) { return Colis.etapes(e.statut) === n; }).pop();
       var li = el('li', n <= niveau ? 'fait' : '');
       var point = el('span', 'point');
       if (n <= niveau) point.append(icone('check'));
-      var nom = n === 3 && c.statut === 'a_retirer' ? 'À retirer' : ETAPES_NOMS[n - 1];
-      li.append(point, el('strong', '', nom), el('span', 'sous', passage && n <= niveau ? Colis.majMois(HEURE.format(passage.le)) : ''));
+      var quand = n > niveau ? 'Toucher pour cocher' : passage ? Colis.majMois(HEURE.format(passage.le)) : '';
+      var b = bouton('', '', '', ouvrirEtape.bind(null, c, n));
+      b.className = 'etape';
+      b.dataset.niveau = n;
+      b.append(point, el('strong', '', nomEtape(n, auRelais)), el('span', 'sous', quand));
+      li.append(b);
       if (n === niveau) li.setAttribute('aria-current', 'step');
       liste_.append(li);
     }
     return liste_;
+  }
+
+  // Feuille du bas d'une étape : où (à partir de la livraison), puis quand.
+  function ouvrirEtape(c, n) {
+    var d = $('#etape'), coche = n <= Colis.etapes(c.statut);
+    var auRelais = Colis.relais(c) || c.historique.some(function (e) { return e.statut === 'a_retirer'; });
+    var erreur = el('p', 'erreur');
+    erreur.setAttribute('role', 'alert');
+    function faire(transformer) {
+      var apres;
+      try { apres = transformer(Date.now()); } catch (e) { erreur.textContent = e.message; return; }
+      d.close();
+      appliquer([c], function () { return apres; }, 'mis à jour');
+    }
+    function le(jour) {
+      faire(function (t) { return (coche ? Colis.dater : Colis.cocher)(c, n, jour, auRelais, t); });
+    }
+    function dessiner() {
+      $('#etape-titre').textContent = nomEtape(n, auRelais);
+      var p = [];
+      if (n >= 3) {
+        var lieux = el('div', 'lieux');
+        [[false, 'À domicile'], [true, 'Point relais']].forEach(function (l) {
+          var b = bouton(l[1], l[0] === auRelais ? 'check' : '', l[0] === auRelais ? 'principal' : '', function () { auRelais = l[0]; dessiner(); });
+          b.setAttribute('aria-pressed', String(l[0] === auRelais));
+          lieux.append(b);
+        });
+        p.push(el('p', 'sous', 'Où ?'), lieux);
+      }
+      var choix = el('div', 'choix');
+      var aujourdhui = Colis.jourParis(Date.now());
+      var hier = new Date(Date.parse(aujourdhui) - 864e5).toISOString().slice(0, 10);
+      var champ = el('input');
+      champ.type = 'date';
+      champ.max = aujourdhui;
+      champ.setAttribute('aria-label', 'Date de l’étape');
+      var autre = el('div', 'choix');
+      autre.hidden = true;
+      autre.append(champ, bouton('Valider', '', 'principal', function () { le(champ.value); }));
+      choix.append(bouton('Aujourd’hui', '', '', function () { le(aujourdhui); }),
+        bouton('Hier', '', '', function () { le(hier); }),
+        bouton('Choisir une date', 'event', '', function () { autre.hidden = false; champ.focus(); }), autre);
+      if (coche && n < Colis.etapes(c.statut)) {
+        choix.append(bouton('Revenir à cette étape', '', '', function () { faire(function (t) { return Colis.revenir(c, n, t); }); }));
+      }
+      p.push(el('p', 'sous', coche ? 'Changer la date' : 'Quand ?'), choix, erreur);
+      $('#etape-corps').replaceChildren.apply($('#etape-corps'), p);
+    }
+    dessiner();
+    d.showModal();
   }
 
   // Action de la fiche : une icône dans un rond, le libellé dessous.
@@ -737,19 +794,6 @@
   function panneauSuivi(c) {
     var p = [etapes(c)];
     if (c.numero && c.transporteur !== 'amazon') p.unshift(cadreSuivi(c));
-    var lab = el('label');
-    var s = el('select');
-    s.id = 'detail-statut';
-    options(s, Colis.STATUTS, function (v) { return v; });
-    s.value = c.statut;
-    s.addEventListener('change', function () { changer(c, { statut: s.value }); });
-    lab.append(el('span', '', 'Statut'), s);
-    habiller(s);
-    // Le titre de la feuille de choix est lu : l'action porte déjà son libellé.
-    lab.firstElementChild.remove();
-    // Le choix du statut prend la forme des autres actions ; il garde sa feuille de choix.
-    var statut = rond(s.nextElementSibling, 'local_shipping', 'Statut');
-    statut.classList.add('liste-choix');
     var barre = el('div', 'bloc actions');
     var suivi = Colis.lienSuivi(c);
     if (suivi) {
@@ -758,8 +802,7 @@
       a.classList.add('principal');
       barre.append(a);
     }
-    if (c.statut !== 'livre') barre.append(rond(bouton('', '', '', function () { appliquer([c], livrer, 'marqué livré'); }), 'check', 'Marquer livré'));
-    barre.append(rond(bouton('', '', '', function () { partager(c); }), 'share', 'Partager'), lab);
+    barre.append(rond(bouton('', '', '', function () { partager(c); }), 'share', 'Partager'));
     p.push(barre);
     return p;
   }
@@ -948,7 +991,7 @@
     // En cas d'échec, enregistrer() remplace ce message par l'erreur et retire le colis.
     enregistrer(ancien ? liste.map(function (x) { return x.id === c.id ? c : x; }) : liste.concat(c));
     if (!pret) return;
-    dire('#message', (ancien ? 'Mis à jour : ' : 'Ajouté : ') + c.nom + ', ' + Colis.STATUTS[c.statut].toLowerCase() + '.');
+    dire('#message', (ancien ? 'Mis à jour : ' : 'Ajouté : ') + c.nom + ', ' + Colis.nomStatut(c).toLowerCase() + '.');
     ouvrirDetail(c.id);
   }
 
