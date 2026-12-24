@@ -483,3 +483,7 @@ Sur le S26, le suivi ne s'ouvre plus pour les commandes d'avant septembre. Un co
 ### Site : « plusieurs colis » visible sur les cartes — 24/12/2026
 
 En toutes lettres en grandes cartes, pastille sur la vignette dans les trois autres vues (choix d'Antoni). Contrôle vu échouer puis passer.
+
+### Cartes : icône « pile » pour les commandes en plusieurs colis — 24/12/2026
+
+Material Symbols `stacks` (choix d'Antoni parmi six). Contrôle vu échouer puis passer.

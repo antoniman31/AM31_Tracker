@@ -156,7 +156,7 @@
     if (plusieursColis(c)) {
       var badge = el('span', 'badge-multi');
       badge.setAttribute('aria-hidden', 'true');
-      badge.append(icone('content_copy'));
+      badge.append(icone('stacks'));
       t.append(badge);
     }
     if (inerte) return t;
