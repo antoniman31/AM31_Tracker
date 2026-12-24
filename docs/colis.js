@@ -339,7 +339,7 @@
     var articles = r.articles || [];
     var tentative = r.statut === 'tentative_echouee';
     return {
-      nom: articles.length ? articles[0] + (articles.length > 1 ? ' et ' + (articles.length - 1) + ' autre(s)' : '') : 'Commande Amazon',
+      nom: articles.length ? articles[0] + (articles.length > 1 ? ' et ' + (articles.length - 1) + (articles.length > 2 ? ' autres' : ' autre') : '') : 'Commande Amazon',
       transporteur: 'amazon', commande: r.numeroCommande,
       statut: tentative ? 'en_livraison' : connu_(STATUTS, r.statut) ? r.statut : '',
       prevue: r.livraisonPrevue || '',
