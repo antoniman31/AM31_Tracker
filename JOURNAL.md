@@ -508,3 +508,8 @@ Signalé par Antoni sur Mondial Relay : « Point relais » sans date n'enregistr
 ### Étapes : le lieu n'est demandé qu'une fois — 24/12/2026
 
 Demande d'Antoni : la feuille « Livré » / « Retiré » ne redemande pas « Où ? » quand le lieu est déjà choisi. Contrôle vu échouer puis passer. Ajouté aussi le cas d'un colis déjà livré passé en point relais (il passait déjà).
+
+
+### Site : icône de l'appli sans ruban, grand colis — 24/12/2026
+
+Choix d'Antoni (carton seul, colis grand), après retrait de la languette des cartes. Contrôle des pixels vu échouer puis passer.
