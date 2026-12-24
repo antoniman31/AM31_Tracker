@@ -148,7 +148,10 @@ dialog.plein { width: min(100%, var(--d-560px)); max-width: 100%; height: 100%; 
 .infos dt { color: var(--texte2); font-size: var(--t-petit); }
 .infos dd { margin: 0; font-weight: 700; text-align: right; }
 .note { white-space: pre-wrap; margin: 0; }
-.grande-photo { display: block; max-width: 100%; margin: var(--e3) auto 0; border-radius: var(--rayon); }
+/* La croix est posée sur la photo : l'enveloppe suit la largeur de l'image, la hauteur est bornée pour que la croix reste à l'écran. */
+.cadre-photo { position: relative; width: fit-content; min-width: calc(var(--d-48px) + 2 * var(--e2)); max-width: 100%; margin: 0 auto; }
+.cadre-photo .croix { position: absolute; top: var(--e2); right: var(--e2); }
+.grande-photo { display: block; max-width: 100%; max-height: 70vh; margin: 0 auto; border-radius: var(--rayon); }
 .choix { display: grid; gap: var(--e2); margin-top: var(--e3); }
 .choix .bouton { justify-content: flex-start; }
 .photo-champ { display: flex; flex-wrap: wrap; align-items: center; gap: var(--e2); margin-top: var(--e3); }

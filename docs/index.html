@@ -186,8 +186,10 @@
 </dialog>
 
 <dialog id="photo" aria-label="Photo du colis">
-  <div class="tete"><span></span><button type="button" class="bouton rond croix" data-fermer data-icone="close" aria-label="Fermer"></button></div>
-  <img id="photo-grande" class="grande-photo" alt="">
+  <div class="cadre-photo">
+    <button type="button" class="bouton rond croix" data-fermer data-icone="close" aria-label="Fermer"></button>
+    <img id="photo-grande" class="grande-photo" alt="">
+  </div>
   <div class="barre" id="photo-actions">
     <button type="button" class="bouton" id="photo-categorie">Catégorie</button>
     <button type="button" class="bouton" id="photo-cadrer" hidden>Cadrer</button>

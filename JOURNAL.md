@@ -561,3 +561,7 @@ Choix d'Antoni : petit carré au coin bas droit de la vignette, et bouton « Cat
 ### Site : photos en bonne qualité — 24/12/2026
 
 Signalé par Antoni : les affiches étaient réduites à 240 px. Limite portée à 1200 px, qualité 0,9 (son affiche de 365×547 : 13 Ko avant, 60 Ko à sa taille, mesuré). Les photos déjà ajoutées sont à remettre. Contrôle vu échouer puis passer.
+
+### Site : toucher dehors ferme toutes les fenêtres, croix sur la photo — 24/12/2026
+
+Demande d'Antoni. La photo, la fiche (sur PC) et « Vider » se ferment comme les feuilles ; la croix de la photo est dans son coin. Contrôle vu échouer puis passer.
