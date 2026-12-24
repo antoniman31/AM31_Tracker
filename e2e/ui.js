@@ -776,6 +776,7 @@ async function parcours(navigateur, url, theme) {
   await page.click('#ouvrir-reglages');
   await groupe(page, '#ouvrir-stats');
   await page.click('#ouvrir-stats');
+  console.log('dbg', JSON.stringify(await page.evaluate(() => { const h = document.querySelector('header'); return [scrollY, document.documentElement.scrollHeight, innerHeight, h.className, h.style.getPropertyValue('--k'), h.querySelector('.barres').getBoundingClientRect().height, [...document.querySelectorAll('.tuile-reglage')].map((t) => [t.textContent, Math.round(t.getBoundingClientRect().height)])]; })));
   await controler(page, `${theme}, statistiques`);
   await page.waitForFunction(() => Math.abs(document.querySelector('#stats').getBoundingClientRect().bottom - innerHeight) < 1);
   assert.match(await page.textContent('#stats-contenu'), /par mois avec colis/);
