@@ -744,7 +744,7 @@
     var barre = el('div', 'bloc actions');
     var suivi = Colis.lienSuivi(c);
     if (suivi) {
-      var texte = c.transporteur === 'amazon' ? (suivi.indexOf('orderId=') > 0 ? 'Suivre le colis' : 'Mes commandes') : 'Suivre';
+      var texte = c.transporteur === 'amazon' ? (suivi.indexOf('orderId=') > 0 ? 'Suivre le colis' : suivi.indexOf('orderID=') > 0 ? 'Détails' : 'Mes commandes') : 'Suivre';
       var a = rond(lien(texte, 'open_in_new', suivi), 'open_in_new', texte);
       a.classList.add('principal');
       barre.append(a);
@@ -803,7 +803,7 @@
     fiche.dataset.t = c.transporteur;
     var dedans = el('div', 'dedans'), haut = el('span', 'haut'), corps = el('span', 'corps');
     // Ni statut ni barre à segments ici : le suivi, juste en dessous, les montre déjà.
-    corps.append(el('span', 'titre', c.nom), el('span', 'etat', Colis.TRANSPORTEURS[c.transporteur].nom));
+    corps.append(el('span', 'titre', c.nom), el('span', 'etat', Colis.TRANSPORTEURS[c.transporteur].nom + (c.plusieurs && c.transporteur === 'amazon' ? ' · Plusieurs colis' : '')));
     haut.append(tuile(c), corps);
     dedans.append(haut, ligneDate(c));
     var b = badgeRetrait(c);
@@ -851,6 +851,8 @@
     $('#retirer-photo').hidden = !p;
   }
 
+  function montrerPlusieurs() { $('#case-plusieurs').hidden = form.elements.transporteur.value !== 'amazon'; }
+
   var depart = '';
   function empreinte() { return JSON.stringify(Array.from(new FormData(form))); }
   function ouvrirFiche(c, propose) {
@@ -868,6 +870,8 @@
     // Un transporteur déjà connu ne doit pas être remplacé par une supposition.
     transporteurChoisi = !!valeurs.transporteur && valeurs.transporteur !== 'autre';
     montrerPhoto();
+    form.elements.plusieurs.checked = !!valeurs.plusieurs;
+    montrerPlusieurs();
     remplirDates(c);
     montrerVolet('colis');
     etiqueterTout();
@@ -1079,9 +1083,10 @@
   function proposerTransporteur() {
     if (!transporteurChoisi) form.elements.transporteur.value = Colis.devinerTransporteur(form.elements.numero.value) || regles.transporteur || 'autre';
     etiqueter(form.elements.transporteur);
+    montrerPlusieurs();
   }
   form.elements.numero.addEventListener('input', proposerTransporteur);
-  form.elements.transporteur.addEventListener('change', function () { transporteurChoisi = true; });
+  form.elements.transporteur.addEventListener('change', function () { transporteurChoisi = true; montrerPlusieurs(); });
 
   function arreterScan() {
     if (flux) flux.getTracks().forEach(function (t) { t.stop(); });

@@ -471,3 +471,7 @@ Amazon refuse l'affichage dans un cadre : quand le numéro de commande est connu
 ### Site : bouton Amazon vers la page de suivi — 24/12/2026
 
 `progress-tracker/package?itemId=x&orderId=…` ouvre le suivi avec le seul numéro de commande (essayé par Antoni sur son S26). Remplace « Ma commande ». Contrôle vu échouer puis passer.
+
+### Site : case « Commande en plusieurs colis » — 24/12/2026
+
+Sur son S26, le suivi direct échoue pour une commande en plusieurs colis. Case à cocher (Amazon) : le bouton « Détails » ouvre alors la commande, et la fiche le signale. Contrôles vus échouer puis passer.

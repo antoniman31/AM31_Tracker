@@ -463,3 +463,8 @@ nav { padding: var(--e2) max(var(--e2), env(safe-area-inset-right)) max(var(--e2
 
 /* À propos : la date sous le numéro de version, sinon « (heure de Paris) » était coupé au hasard. */
 #version { white-space: pre-line; }
+
+/* Case à cocher : tout le libellé est la zone tactile. */
+.case { display: flex; align-items: center; gap: var(--e3); min-height: var(--cible); }
+.case[hidden] { display: none; }
+.case input { width: 1.5em; height: 1.5em; min-height: 0; flex: none; margin: 0; accent-color: var(--accent); }
