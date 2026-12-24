@@ -1234,6 +1234,8 @@
     });
     function voir() {
       boite.hidden = rang.hidden;
+      // En-tête réduit : la rangée n'a plus de taille. Garder l'état évite un saut de côté à son retour.
+      if (!rang.hidden && !rang.clientWidth) return;
       // Comparée à l'enveloppe, marges des chevrons comprises : sinon elles se déclencheraient elles-mêmes.
       boite.classList.toggle('deborde', rang.scrollWidth > boite.clientWidth + 1);
       cotes[0].hidden = rang.scrollLeft <= 1;

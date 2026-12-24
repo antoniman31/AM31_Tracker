@@ -381,7 +381,10 @@ header.reduit :is(.barres, .puces) { display: none; }
 header .defile { flex-basis: 100%; }
 header .puces { margin-top: var(--e2); padding-bottom: 0; }
 header .fleche { top: var(--e4); }
-header:is(.partiel, .reduit) .fleche, header.reduit .defile { display: none; }
+/* Pendant le rétrécissement, les chevrons s'estompent au même rythme que les filtres. */
+header.partiel .defile { overflow: hidden; }
+header.partiel .fleche { top: calc(var(--e4) * (1 - var(--k))); opacity: calc(1 - var(--k)); }
+header.reduit .defile { display: none; }
 nav { background: var(--carton); border-top: 0; box-shadow: inset 0 4px 0 var(--carton-vide); gap: var(--e2); padding: var(--e2) var(--e2) max(var(--e2), env(safe-area-inset-bottom)); }
 nav button { color: var(--encre); min-height: var(--d-56px); }
 

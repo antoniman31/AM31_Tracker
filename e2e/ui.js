@@ -405,6 +405,21 @@ async function fleches(navigateur, url) {
   // Le chevron ne recouvre aucun bouton.
   const [c, r] = [await droite.boundingBox(), await rang.boundingBox()];
   assert.ok(c.x >= r.x + r.width - 1, `chevron sur la rangée : ${c.x} < ${r.x + r.width}`);
+  // En-tête qui rétrécit : le chevron s'estompe avec les boutons, et au retour rien ne saute de côté.
+  const anim = await page.evaluate(async () => {
+    const image = () => new Promise(requestAnimationFrame), x = () => Math.round(document.querySelector('header .puces button').getBoundingClientRect().left);
+    document.body.style.minHeight = '3000px';
+    const depart = x();
+    scrollTo(0, 400); for (let i = 0; i < 5; i++) await image();
+    scrollTo(0, 20); await image();
+    const places = [];
+    for (let i = 0; i < 5; i++) { places.push(x()); await image(); }
+    const etat = { partiel: document.querySelector('header').classList.contains('partiel'), chevron: document.querySelector('header .fleche.droite').checkVisibility() };
+    scrollTo(0, 0); await image(); document.body.style.minHeight = '';
+    return { depart, places, etat };
+  });
+  assert.deepStrictEqual(anim.places, Array(5).fill(anim.depart), 'les filtres sautent de côté');
+  assert.deepStrictEqual(anim.etat, { partiel: true, chevron: true }, 'chevron disparu pendant l\'animation');
   await contexte.close();
 }
 
