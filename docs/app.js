@@ -70,7 +70,7 @@
       illisible = false;
     } catch (e) {
       illisible = true;
-      dire('#message', 'Colis illisibles ou stockage bloqué, rien ne sera écrasé : exporte, puis importe une sauvegarde dans Réglages.', true);
+      dire('#message', 'Colis illisibles, rien n\'est écrasé : dans Réglages, exporte puis importe une sauvegarde.', true);
     }
     pret = true;
   }
@@ -295,8 +295,9 @@
       if (choix === 'archiver') return { texte: c.archive ? 'Désarchiver' : 'Archiver', icone: c.archive ? 'unarchive' : 'archive',
         faire: function () { appliquer([c], function (x) { return Colis.archiver(x, !c.archive, Date.now()); }, c.archive ? 'désarchivé' : 'archivé'); } };
       if (choix === 'supprimer') return { texte: 'Supprimer', icone: 'delete', faire: function () { appliquer([c], null, 'supprimé'); } };
-      if (choix === 'livrer') return c.statut === 'livre' ? { texte: 'Déjà livré', icone: 'check' }
-        : { texte: 'Marquer livré', icone: 'check', faire: function () { appliquer([c], livrer, 'marqué livré'); } };
+      var fait = Colis.relais(c) ? 'retiré' : 'livré';
+      if (choix === 'livrer') return c.statut === 'livre' ? { texte: 'Déjà ' + fait, icone: 'check' }
+        : { texte: 'Marquer ' + fait, icone: 'check', faire: function () { appliquer([c], livrer, 'marqué ' + fait); } };
       return null;
     }
     // L'action du geste en cours, écrite derrière la carte avant qu'on lâche.
@@ -461,7 +462,7 @@
     groupes.append(el('strong', '', 'Par grand groupe'));
     r.groupes.forEach(function (g) { groupes.append(barreRang(g.nom, g.n, r.groupes[0].n, r.total)); });
     var tops = el('div', 'bloc');
-    tops.append(el('strong', '', 'N° 1 de chaque année'));
+    tops.append(el('strong', '', 'Catégorie n° 1 par année'));
     r.topAnnee.forEach(function (t) {
       var ligne = el('div', 'palmares');
       ligne.append(el('strong', '', t.annee), el('span', '', Colis.CATEGORIES[t.cle]), el('strong', '', String(t.n)));
@@ -494,7 +495,7 @@
       var chiffres = el('div', 'chiffres');
       chiffres.append(chiffre(r.total, statsAnnee ? 'colis en ' + statsAnnee : 'colis depuis ' + r.annees[r.annees.length - 1]),
         chiffre(r.enCours, 'en cours'),
-        chiffre(r.moyenne.toFixed(1).replace('.', ','), 'par mois actif'),
+        chiffre(r.moyenne.toFixed(1).replace('.', ','), 'par mois avec colis'),
         chiffre(r.record.n, 'record : ' + NOMS_MOIS[+r.record.mois.slice(5) - 1] + ' ' + r.record.mois.slice(0, 4)),
         statsAnnee ? chiffre(r.courante.precedente, 'en ' + (statsAnnee - 1)) : chiffre(r.meilleure.n, 'meilleure année : ' + r.meilleure.annee));
       if (!statsAnnee) chiffres.append(chiffre(r.courante.n, 'en ' + r.courante.annee + ' (' + r.courante.precedente + ' en ' + (r.courante.annee - 1) + ')'));
@@ -601,8 +602,8 @@
       ? visibles.length + ' colis' : '';
     var jours = Colis.joursSansSauvegarde(liste, dernierExport(), Date.now(), regles.rappel);
     $('#sauvegarde').hidden = !jours || vue === 'reglages';
-    $('#sauvegarde-texte').textContent = 'Sauvegarde : ' + jours + ' jours';
-    if (selection) $('#selection-texte').textContent = selection.size + ' sélectionné(s)';
+    $('#sauvegarde-texte').textContent = 'Pas exporté depuis ' + jours + ' jours';
+    if (selection) $('#selection-texte').textContent = selection.size + (selection.size > 1 ? ' sélectionnés' : ' sélectionné');
     if (!visibles.length && !illisible) {
       zone.append(el('p', 'vide', filtres.recherche || filtres.categorie ? 'Aucun colis ne correspond.'
         : vue === 'livres' ? 'Aucun colis livré ou archivé.' : 'Aucun colis.'));
@@ -707,11 +708,13 @@
       var li = el('li', n <= niveau ? 'fait' : '');
       var point = el('span', 'point');
       if (n <= niveau) point.append(icone('check'));
-      var quand = n > niveau ? 'Toucher pour cocher' : passage ? Colis.majMois(HEURE.format(passage.le)) : '';
+      var quand = n <= niveau && passage ? Colis.majMois(HEURE.format(passage.le)) : '';
+      // Le rond vide suffit à l'œil ; un lecteur d'écran a besoin du mot.
+      var aCocher = n > niveau ? el('span', 'lecteur-seul', ', à cocher') : '';
       var b = bouton('', '', '', ouvrirEtape.bind(null, c, n));
       b.className = 'etape';
       b.dataset.niveau = n;
-      b.append(point, el('strong', '', nomEtape(n, auRelais)), el('span', 'sous', quand));
+      b.append(point, el('strong', '', nomEtape(n, auRelais)), el('span', 'sous', quand), aCocher);
       li.append(b);
       if (n === niveau) li.setAttribute('aria-current', 'step');
       liste_.append(li);
@@ -787,7 +790,7 @@
     f.setAttribute('sandbox', 'allow-scripts allow-same-origin allow-popups allow-popups-to-escape-sandbox');
     f.referrerPolicy = 'origin';
     f.src = 'https://extcall.17track.net/fr/track?apitype=1&uheight=560&fc=0&nums=' + encodeURIComponent(c.numero);
-    bloc.append(el('p', 'sous', 'Suivi par 17TRACK (connexion nécessaire)'), f);
+    bloc.append(el('p', 'sous', 'Suivi 17TRACK'), f);
     return bloc;
   }
 
@@ -822,7 +825,7 @@
     ligne('Transporteur', Colis.TRANSPORTEURS[c.transporteur].nom);
     ligne('Catégorie', Colis.CATEGORIES[c.categorie]);
     ligne('Livraison prévue', jour(c.prevue));
-    ligne('Retrait avant le', jour(c.retrait));
+    ligne('À retirer avant le', jour(c.retrait));
     p.push(bloc);
     // La note et la photo suivent les numéros : un onglet à part pour elles seules était souvent vide.
     if (c.note) p.push(el('p', 'bloc note', c.note));
@@ -933,6 +936,12 @@
 
   // Les dates ne concernent qu'un colis existant : à l'ajout, l'onglet est masqué.
   function remplirDates(c) {
+    // En point relais, on « retire » : les libellés suivent, à l'ouverture de la fiche.
+    var auRelais = !!c && Colis.relais(c);
+    [['date_3', auRelais ? 'À retirer le' : 'En livraison le'], ['date_4', auRelais ? 'Retiré le' : 'Livré le']].forEach(function (l) {
+      form.elements[l[0]].parentElement.firstChild.textContent = l[1];
+    });
+    form.elements.statut.querySelector('option[value=livre]').textContent = auRelais ? 'Retiré' : 'Livré';
     $('#fiche [data-onglet=dates]').hidden = !c;
     if (!c) return;
     var valeurs = [['date_ajout', Colis.jourParis(c.creeLe)]];
@@ -949,7 +958,7 @@
     if (change('date_ajout')) c = Colis.dateAjout(c, change('date_ajout'), maintenant);
     for (var n = 1; n <= 4; n++) {
       if (!change('date_' + n)) continue;
-      if (n > Colis.etapes(c.statut)) throw new Error('Cette étape n\'est pas encore atteinte : change d\'abord le statut.');
+      if (n > Colis.etapes(c.statut)) throw new Error('Cette étape n\'est pas encore atteinte : change le statut dans l\'onglet Livraison.');
       c = Colis.dateEtape(c, n, change('date_' + n), maintenant);
     }
     return c;
@@ -1047,7 +1056,7 @@
   function entretenir() {
     var fait = pret && !illisible && Colis.entretien(liste, regles, Date.now(), dernierExport());
     if (!fait) return;
-    var rappel = fait.attente ? 'Exporte tes colis pour que les vieilles archives puissent être effacées.' : '';
+    var rappel = fait.attente ? 'Exporte pour pouvoir effacer les vieilles archives.' : '';
     if (!fait.archives && !fait.effaces) return dire('#message', rappel);
     enregistrer(fait.liste).then(function (ok) {
       if (ok) dire('#message', rappel || [fait.archives ? fait.archives + ' colis livrés archivés' : '', fait.effaces ? fait.effaces + ' archives effacées' : ''].filter(Boolean).join(', ') + '.');
@@ -1065,7 +1074,7 @@
       suite[cle] = typeof regles[cle] === 'number' ? Number(champ.value) : champ.value;
       // L'effacement est définitif : on annonce le nombre avant.
       var perte = cle === 'effacerApres' && Colis.entretien(liste, Object.assign({}, suite, { archiverApres: 0 }), Date.now(), dernierExport());
-      if (perte && !confirm(perte.effaces + perte.attente + ' colis archivés seront effacés définitivement, après un export pour ceux qui n\'y sont pas encore. Continuer ?')) { champ.value = String(regles[cle]); etiqueter(champ); return; }
+      if (perte && !confirm(perte.effaces + perte.attente + ' colis archivés seront effacés définitivement (les non exportés, après ton prochain export). Continuer ?')) { champ.value = String(regles[cle]); etiqueter(champ); return; }
       regles = suite;
       try { localStorage.setItem(CLE_REGLAGES, JSON.stringify(regles)); }
       catch (e) { dire('#message-reglages', 'Réglage non mémorisé : autorise le stockage pour ce site.', true); }

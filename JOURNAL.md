@@ -491,3 +491,7 @@ Material Symbols `stacks` (choix d'Antoni parmi six). Contrôle vu échouer puis
 ### Fiche : étapes cochables, point relais et « Retiré » — 24/12/2026
 
 Demande d'Antoni : on touche une étape, une feuille du bas demande où (à partir de la livraison) puis quand ; la date s'affiche à côté ; une étape cochée propose de changer la date ou de revenir. Les boutons « Statut » et « Marquer livré » de la fiche sont retirés. Le contrôle des icônes prenait « rgb(148, 89, 0) » pour du transparent : corrigé. Contrôles vus échouer puis passer.
+
+### Site : textes resserrés et précisés — 24/12/2026
+
+Relecture demandée par Antoni, tableau avant/après validé. En point relais, la modification et le glissement disent maintenant « retirer » (oubli de la PR 44). Les nouveaux libellés d'onglets des statistiques débordaient à 360 px : anciens gardés.

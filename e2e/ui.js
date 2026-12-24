@@ -325,6 +325,12 @@ async function etapesCochables(navigateur, url) {
   await cocherEtape(page, 4);
   assert.strictEqual(await page.locator('#detail .etapes li.fait').count(), 4);
   assert.match(await page.locator('#detail .quand').textContent(), /^Retiré le /);
+  // En point relais, la modification et le geste disent aussi « retirer ».
+  await page.click('#detail [aria-label=Actions]');
+  await page.click('#menu-actions >> text=Modifier');
+  assert.deepStrictEqual(await page.locator('#fiche [data-volet=dates] label').allTextContents(), ['Date d\'ajout', 'Commandé le', 'Expédié le', 'À retirer le', 'Retiré le']);
+  assert.strictEqual(await page.locator('#formulaire [name=statut] option[value=livre]').textContent(), 'Retiré');
+  await page.click('#fiche [data-fermer] >> nth=0');
   // Revenir en arrière depuis une étape déjà cochée.
   await page.click('#detail .etape[data-niveau="2"]');
   await page.click('#etape >> text=Revenir à cette étape');
@@ -772,7 +778,7 @@ async function parcours(navigateur, url, theme) {
   await page.click('#ouvrir-stats');
   await controler(page, `${theme}, statistiques`);
   await page.waitForFunction(() => Math.abs(document.querySelector('#stats').getBoundingClientRect().bottom - innerHeight) < 1);
-  assert.match(await page.textContent('#stats-contenu'), /par mois actif/);
+  assert.match(await page.textContent('#stats-contenu'), /par mois avec colis/);
   for (const nom of ['Temps', 'Transport']) {
     await page.click(`#stats-onglets >> text=${nom}`);
     await controler(page, `${theme}, statistiques ${nom}`);
@@ -872,9 +878,9 @@ async function parcours(navigateur, url, theme) {
   // Sept tuiles en carton, sans ruban ; chacune ouvre sa fiche par le bas et dit la valeur en cours.
   await page.reload();
   await page.click('#ouvrir-reglages');
-  assert.deepStrictEqual(await page.locator('#reglages .tuile-reglage b').allTextContents(), ['Apparence', 'Liste', 'Gestes', 'Nouveaux colis', 'Automatisme', 'Sauvegarde', 'À propos']);
+  assert.deepStrictEqual(await page.locator('#reglages .tuile-reglage b').allTextContents(), ['Apparence', 'Liste', 'Gestes', 'Nouveaux colis', 'Archivage', 'Sauvegarde', 'À propos']);
   assert.deepStrictEqual(await page.locator('.tuile-reglage').first().evaluate((e) => [getComputedStyle(e).backgroundColor, getComputedStyle(e, '::before').content, e.querySelector('small').textContent]), [CARTON[theme], 'none', 'Système · Normale']);
-  for (const nom of ['Apparence', 'Liste', 'Gestes', 'Nouveaux colis', 'Automatisme', 'Sauvegarde', 'À propos']) {
+  for (const nom of ['Apparence', 'Liste', 'Gestes', 'Nouveaux colis', 'Archivage', 'Sauvegarde', 'À propos']) {
     await page.click(`.tuile-reglage >> text=${nom}`);
     assert.deepStrictEqual(await groupesOuverts(page), [nom]);
     await controler(page, `${theme}, réglages ${nom}`);
@@ -1039,7 +1045,7 @@ async function accessibilite(navigateur, url) {
   }
   assert.strictEqual(await page.evaluate(() => getComputedStyle(document.querySelector('header')).position), 'static', 'en-tête non accroché au zoom fort');
   assert.strictEqual(await page.locator('#liste .etat').first().evaluate((e) => e.scrollWidth <= e.clientWidth + 1 && getComputedStyle(e).whiteSpace), 'normal', 'transporteur et statut entiers');
-  await page.evaluate(() => { document.querySelector('#sauvegarde').hidden = false; document.querySelector('#sauvegarde-texte').textContent = 'Sauvegarde : 30 jours'; });
+  await page.evaluate(() => { document.querySelector('#sauvegarde').hidden = false; document.querySelector('#sauvegarde-texte').textContent = 'Pas exporté depuis 30 jours'; });
   assert.ok(await page.locator('#sauvegarder').evaluate((b) => b.scrollWidth <= b.clientWidth + 1 && b.getBoundingClientRect().right <= b.parentElement.getBoundingClientRect().right), '« Exporter » tient dans le bandeau');
   await contexte.close();
 }
