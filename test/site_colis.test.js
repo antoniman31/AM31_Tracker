@@ -240,3 +240,13 @@ test('lieu de livraison : Mondial Relay en relais dès le départ, choix gardé 
   const m = neuf('mondialrelay');
   assert.strictEqual(C.nomStatut(C.modifierColis(m, Object.assign({}, m, { statut: 'livre' }), T)), 'Retiré');
 });
+
+test('cadrage de la photo : gardé avec une photo, refusé s\'il est mal formé', () => {
+  const photo = 'data:image/jpeg;base64,AAAA', faire = (x) => C.creerColis(Object.assign({ nom: 'Jeu' }, x), 1, 'a').cadrage;
+  assert.strictEqual(faire({ photo, cadrage: '50,20' }), '50,20');
+  assert.strictEqual(faire({ photo, cadrage: '0,100' }), '0,100');
+  for (const cadrage of ['50,50', '101,0', '-1,0', '10', 'left top', '1,2;color:red', undefined]) assert.strictEqual(faire({ photo, cadrage }), undefined, String(cadrage));
+  assert.strictEqual(faire({ cadrage: '50,20' }), undefined, 'sans photo');
+  const c = C.creerColis({ nom: 'Jeu', photo, cadrage: '50,20' }, 1, 'a');
+  assert.strictEqual(C.modifierColis(c, Object.assign({}, c, { categorie: 'sport' }), 2).cadrage, '50,20');
+});
