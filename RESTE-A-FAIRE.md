@@ -67,3 +67,7 @@ Variante A de la maquette retenue, avec une miniature carrée de 64 px à gauche
 
 - Vérifier sur le S26 que le cadre s'affiche avec un vrai numéro. S'il reste vide ou bloqué, retirer le cadre et sa dérogation.
 - Gratuité du cadre non annoncée par 17TRACK.
+
+## Bouton « Ma commande » (24/12/2026)
+
+- Vérifier sur le S26 qu'il ouvre la bonne commande (navigateur ou appli Amazon).

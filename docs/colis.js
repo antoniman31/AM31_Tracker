@@ -144,7 +144,11 @@
     var t = connu_(TRANSPORTEURS, colis.transporteur) ? TRANSPORTEURS[colis.transporteur] : null;
     if (!t) return null;
     if (!t.lien) return lienPerso_(colis.lien) || null;
-    if (t.sansNumero) return t.lien;
+    // Amazon refuse l'affichage dans un cadre : au mieux, on ouvre la page de la commande.
+    if (t.sansNumero) {
+      return /^\d{3}-\d{7}-\d{7}$/.test(colis.commande || '')
+        ? 'https://www.amazon.fr/gp/your-account/order-details?orderID=' + colis.commande : t.lien;
+    }
     return colis.numero ? t.lien + encodeURIComponent(colis.numero) : null;
   }
 

@@ -463,3 +463,7 @@ Cartes (livrés compris), en-tête, barre du bas, fiches et feuilles ; le mode c
 ### Site : essai du suivi 17TRACK dans la fiche — 24/12/2026
 
 Cadre isolé vers `extcall.17track.net`, affiché d'office (choix d'Antoni), sans script tiers. Contrôle navigateur vu échouer puis passer, avec un faux cadre. Le vrai cadre, chargé depuis le conteneur, reçoit un contrôle anti-robot (403) : affichage réel non vérifié.
+
+### Site : bouton Amazon vers la commande elle-même — 24/12/2026
+
+Amazon refuse l'affichage dans un cadre : quand le numéro de commande est connu, « Ma commande » ouvre sa page. Contrôle vu échouer puis passer.
