@@ -459,3 +459,7 @@ Cartes (livrés compris), en-tête, barre du bas, fiches et feuilles ; le mode c
 ### Site : À propos, la date à la ligne sous la version — 23/12/2026
 
 ### Suivi : reste à faire mis à jour après les retouches du soir — 23/12/2026
+
+### Site : essai du suivi 17TRACK dans la fiche — 24/12/2026
+
+Cadre isolé vers `extcall.17track.net`, affiché d'office (choix d'Antoni), sans script tiers. Contrôle navigateur vu échouer puis passer, avec un faux cadre. Le vrai cadre, chargé depuis le conteneur, reçoit un contrôle anti-robot (403) : affichage réel non vérifié.

@@ -62,3 +62,8 @@ Regroupement par relais, bouton partager, suivi des retours et remboursements Am
 ## Photo de l'article sur la carte (décidé le 19/12/2026, lot 6)
 
 Variante A de la maquette retenue, avec une miniature carrée de 64 px à gauche (première photo de la commande, « +N » s'il y a plusieurs articles). **Tranché le 19/12/2026** : image chargée directement depuis le serveur d'origine, par dérogation datée écrite dans `CLAUDE.md` (ce dépôt seulement, bloc commun inchangé, toute image de contenu affiché). Non vérifié : que le HTML des mails contienne l'URL de l'image (`getPlainBody()` ne donne que `[image: …]`) et que ces liens ne expirent pas. La maquette n'utilise que des vignettes factices, sans requête.
+
+## Suivi 17TRACK dans la fiche (essai du 24/12/2026)
+
+- Vérifier sur le S26 que le cadre s'affiche avec un vrai numéro. S'il reste vide ou bloqué, retirer le cadre et sa dérogation.
+- Gratuité du cadre non annoncée par 17TRACK.
