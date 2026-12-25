@@ -602,7 +602,13 @@
     var grille = el('div', 'grille');
     montrerAffichage();
     grille.dataset.affichage = affichages[ongletVue()];
-    visibles.forEach(function (c) { grille.append(carte(c)); });
+    // Intertitres seulement quand l'ordre suit l'arrivée : triés par nom ou transporteur, les groupes se mélangeraient.
+    var groupes = vue === 'encours' && filtres.tri === 'date' ? visibles.map(function (c) { return Colis.groupeArrivee(c, Date.now()); }) : [];
+    if (groupes.every(function (g) { return g === 'Sans date'; })) groupes = [];
+    visibles.forEach(function (c, i) {
+      if (groupes[i] && groupes[i] !== groupes[i - 1]) grille.append(el('h2', 'intertitre', groupes[i]));
+      grille.append(carte(c));
+    });
     zone.replaceChildren(grille);
     $('#resume').textContent = visibles.length
       ? visibles.length + ' colis' : '';

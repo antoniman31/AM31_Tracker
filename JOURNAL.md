@@ -577,3 +577,7 @@ Demande d'Antoni : texte de retour dès qu'on remonte. Écran étroit seulement.
 ### Site : « Ajouter » synchronisé avec l'en-tête — 25/12/2026
 
 Signalé par Antoni : les deux animations ne l'étaient pas. Le bouton suit la progression de l'en-tête, au rythme du doigt ; son texte revient tout en haut, et non plus dès qu'on remonte. Contrôle vu échouer puis passer.
+
+### Site : intertitres par arrivée dans « En cours » — 25/12/2026
+
+Choix d'Antoni sur image. « Cette semaine » couvre les six prochains jours. Affichés seulement avec le tri par date. Contrôles vus échouer puis passer.

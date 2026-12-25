@@ -250,3 +250,11 @@ test('cadrage de la photo : gardé avec une photo, refusé s\'il est mal formé'
   const c = C.creerColis({ nom: 'Jeu', photo, cadrage: '50,20' }, 1, 'a');
   assert.strictEqual(C.modifierColis(c, Object.assign({}, c, { categorie: 'sport' }), 2).cadrage, '50,20');
 });
+
+test('intertitres de « En cours » : rangés par arrivée, en jours de Paris', () => {
+  const soir = Date.parse('2026-12-22T23:30:00Z'); // déjà le 23 à Paris
+  const g = (prevue, statut) => C.groupeArrivee({ prevue, statut: statut || 'expedie' }, soir);
+  assert.deepStrictEqual(['2026-12-22', '2026-12-23', '2026-12-24', '2026-12-29', '2026-12-30', ''].map((d) => g(d)),
+    ['En retard', 'Aujourd’hui', 'Cette semaine', 'Cette semaine', 'Plus tard', 'Sans date']);
+  assert.strictEqual(g('2027-01-30', 'a_retirer'), 'À retirer');
+});

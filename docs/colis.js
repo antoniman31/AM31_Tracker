@@ -311,6 +311,14 @@
     return majMois(t.charAt(0).toUpperCase() + t.slice(1));
   }
 
+  // Intertitre de « En cours » : mêmes jours de Paris et même ordre que le tri par date.
+  function groupeArrivee(colis, maintenant) {
+    if (colis.statut === 'a_retirer') return 'À retirer';
+    if (!colis.prevue) return 'Sans date';
+    var n = ecartJours_(colis.prevue, maintenant);
+    return n < 0 ? 'En retard' : n === 0 ? 'Aujourd’hui' : n < 7 ? 'Cette semaine' : 'Plus tard';
+  }
+
   // « J-41 », « J-0 » le jour même, « J+3 » en retard. Rien sans date, ni une fois livré ou en relais.
   function rebours(colis, maintenant) {
     if (!colis.prevue || colis.statut === 'livre' || colis.statut === 'a_retirer') return '';
@@ -565,7 +573,7 @@
   var api = {
     STATUTS: STATUTS, CATEGORIES: CATEGORIES, TRANSPORTEURS: TRANSPORTEURS, creerColis: creerColis, modifierColis: modifierColis, archiver: archiver,
     relais: relais, lieuRelais: lieuRelais, situer: situer, nomStatut: nomStatut, cocher: cocher, dater: dater, revenir: revenir,
-    lienSuivi: lienSuivi, choisir: choisir, quand: quand, rebours: rebours, extraire: extraire, agenda: agenda, depuisMail: depuisMail, libelleLivraison: libelleLivraison, statistiques: statistiques, joursSansSauvegarde: joursSansSauvegarde, appliquerMail: appliquerMail, ecrire: ecrire, lire: lire, fusionner: fusionner, libellePrevue: libellePrevue,
+    lienSuivi: lienSuivi, choisir: choisir, quand: quand, rebours: rebours, groupeArrivee: groupeArrivee, extraire: extraire, agenda: agenda, depuisMail: depuisMail, libelleLivraison: libelleLivraison, statistiques: statistiques, joursSansSauvegarde: joursSansSauvegarde, appliquerMail: appliquerMail, ecrire: ecrire, lire: lire, fusionner: fusionner, libellePrevue: libellePrevue,
     devinerTransporteur: devinerTransporteur, etapes: etapes, reglages: reglages, entretien: entretien, GROUPES: GROUPES, frequentes: frequentes, dateLivraison: dateLivraison, majMois: majMois, evolution: evolution, dateAjout: dateAjout, dateEtape: dateEtape, jourParis: function (le) { return JOUR_PARIS.format(le); }
   };
   if (typeof module !== 'undefined') module.exports = api; else racine.Colis = api;
