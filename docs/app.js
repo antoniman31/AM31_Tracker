@@ -1215,7 +1215,7 @@
   }
   // La barre d'état du téléphone prend le carton du thème affiché, choisi dans l'appli ou par le système.
   function teinterBarre() {
-    $('meta[name=theme-color]').content = getComputedStyle(document.documentElement).getPropertyValue('--carton').trim();
+    $('meta[name=theme-color]').content = getComputedStyle(document.documentElement).getPropertyValue('--barre').trim();
   }
   matchMedia('(prefers-color-scheme: dark)').addEventListener('change', teinterBarre);
 
