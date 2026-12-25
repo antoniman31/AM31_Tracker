@@ -593,3 +593,7 @@ Choix d'Antoni, à partir de 960 px de large. Cliquer une autre carte change de 
 ### Site : carton au marron d'Amazon — 25/12/2026
 
 Choix d'Antoni sur image : icône et carton du thème clair passent de #c29a66 / #b98d58 à #edba81, relevé sur sa capture. Le thème sombre ne change pas. Contrôle vu échouer puis passer.
+
+### Site : barre de notification à la teinte du carton à grain — 25/12/2026
+
+Signalé par Antoni : la barre, en aplat, jurait avec l'en-tête à grain. Elle prend la teinte moyenne mesurée du rendu (#d9a96f en clair, #6a4922 en sombre), et le grain reste. Contrôle vu échouer puis passer.

@@ -565,6 +565,19 @@ async function iconeCarton(navigateur, url) {
   await page.context().close();
 }
 
+// La barre de notification est un aplat : sa couleur doit être la teinte moyenne du carton à grain juste en dessous.
+async function barre(navigateur, url) {
+  for (const colorScheme of ['light', 'dark']) {
+    const page = await (await navigateur.newContext({ viewport: { width: 390, height: 700 }, serviceWorkers: 'block', colorScheme })).newPage();
+    await page.goto(url);
+    await page.locator('#liste .vide').waitFor();
+    const image = (await page.screenshot({ clip: { x: 0, y: 0, width: 390, height: 6 } })).toString('base64');
+    const v = await page.evaluate(async (s) => { const i = new Image(); i.src = 'data:image/png;base64,' + s; await i.decode(); const c = document.createElement('canvas'); c.width = i.width; c.height = i.height; const x = c.getContext('2d'); x.drawImage(i, 0, 0); const d = x.getImageData(0, 0, i.width, i.height).data, t = [0, 0, 0]; for (let k = 0; k < d.length; k += 4) for (let j = 0; j < 3; j++) t[j] += d[k + j]; const barre = document.querySelector('meta[name=theme-color]').content; return { dessous: t.map((n) => Math.round(n / (d.length / 4))), barre: [1, 3, 5].map((n) => parseInt(barre.slice(n, n + 2), 16)) }; }, image);
+    for (let j = 0; j < 3; j++) assert.ok(Math.abs(v.barre[j] - v.dessous[j]) <= 4, `${colorScheme} : barre ${v.barre}, en-tête ${v.dessous}`);
+    await page.context().close();
+  }
+}
+
 async function cadrage(navigateur, url) {
   const contexte = await navigateur.newContext({ viewport: { width: 360, height: 780 }, serviceWorkers: 'block', hasTouch: true });
   const page = await contexte.newPage();
@@ -753,7 +766,7 @@ async function parcours(navigateur, url, theme) {
   const fonds = await page.evaluate(() => ['header', 'nav'].map((s) => getComputedStyle(document.querySelector(s)).backgroundColor));
   assert.deepStrictEqual(fonds, [CARTON[theme], CARTON[theme]], 'en-tête et barre en carton');
   // La barre d'état du téléphone suit le même carton.
-  assert.strictEqual(await page.getAttribute('meta[name=theme-color]', 'content'), theme === 'dark' ? '#6e4c2b' : '#edba81');
+  assert.strictEqual(await page.getAttribute('meta[name=theme-color]', 'content'), theme === 'dark' ? '#6a4922' : '#d9a96f');
   assert.strictEqual(await page.locator('header #puces button').count() > 1, true, 'filtres dans l\'en-tête');
   // La fiche d'un colis : en-tête comme la liste, la carte avec son ruban, onglets comme la barre du bas.
   await page.locator('.ouvrir').first().click();
@@ -1467,6 +1480,7 @@ async function fiches(navigateur, url) {
     await listeVide(navigateur, url);
     await panneau(navigateur, url);
     await iconeCarton(navigateur, url);
+    await barre(navigateur, url);
     await repli(navigateur, url);
     await intertitres(navigateur, url);
     await fleches(navigateur, url);
