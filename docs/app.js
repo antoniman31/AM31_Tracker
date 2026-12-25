@@ -1514,6 +1514,19 @@
     if (partage.has('ajouter')) {
       history.replaceState(null, '', location.pathname);
       $('#ajout').showModal();
+    } else if (partage.has('coller')) {
+      history.replaceState(null, '', location.pathname);
+      $('#colle').value = '';
+      $('#ajout').showModal();
+      // La lecture sans toucher peut être refusée ou attendre une autorisation : la consigne est déjà à l'écran.
+      dire('#erreur-ajout', 'Touche « Coller » pour reprendre le texte copié.');
+      if (navigator.clipboard && navigator.clipboard.readText) {
+        navigator.clipboard.readText().then(function (t) {
+          if (!t || $('#colle').value) return;
+          $('#colle').value = t;
+          dire('#erreur-ajout', '');
+        }, function () {});
+      }
     } else if (recu || partage.get('titre')) {
       history.replaceState(null, '', location.pathname);
       depuisTexte(recu, partage.get('titre'));
