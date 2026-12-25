@@ -565,3 +565,7 @@ Signalé par Antoni : les affiches étaient réduites à 240 px. Limite portée 
 ### Site : toucher dehors ferme toutes les fenêtres, croix sur la photo — 24/12/2026
 
 Demande d'Antoni. La photo, la fiche (sur PC) et « Vider » se ferment comme les feuilles ; la croix de la photo est dans son coin. Contrôle vu échouer puis passer.
+
+### Site : raccourci « Coller un mail » — 24/12/2026
+
+Choix d'Antoni parmi quatre : une seule place restait (Chrome Android en montre trois, dont les réglages du site). Si la lecture du presse-papiers est refusée, l'appli dit de toucher « Coller ». Contrôle vu échouer puis passer.

@@ -1035,6 +1035,21 @@ async function parcours(navigateur, url, theme) {
   assert.strictEqual(await page.locator('#ajout[open]').count(), 1);
   await page.click('#ajout [data-fermer]');
 
+  // Raccourci « Coller un mail » : le texte copié arrive dans le champ ; si le navigateur refuse, on dit quoi toucher.
+  assert.ok((await page.evaluate(async () => (await (await fetch('manifest.webmanifest')).json()).shortcuts.map((s) => s.url))).includes('./?coller=1'), 'raccourci absent du manifeste');
+  await page.context().grantPermissions(['clipboard-read', 'clipboard-write']);
+  await page.evaluate(() => navigator.clipboard.writeText('6A12345678901'));
+  await page.goto(`${url}?coller=1`);
+  await page.waitForFunction(() => document.querySelector('#ajout').open && document.querySelector('#colle').value === '6A12345678901', null, { timeout: 3000 }).catch(() => assert.fail('?coller=1 ne remplit pas le champ'));
+  assert.strictEqual(await page.evaluate(() => location.search), '');
+  assert.strictEqual(await page.isVisible('#erreur-ajout'), false);
+  const refus = await page.context().newPage();
+  await refus.addInitScript(() => { navigator.clipboard.readText = () => Promise.reject(new Error('refus')); });
+  await refus.goto(`${url}?coller=1`);
+  assert.match(await refus.locator('#erreur-ajout').textContent(), /Coller/);
+  await refus.close();
+  await page.goto(url);
+
   // Mail Amazon collé : enregistré sans formulaire, puis mis à jour sans doublon.
   const mail = (n) => fs.readFileSync(path.join(__dirname, '..', 'test', 'fixtures', 'amazon', 'reel', `${n}.txt`), 'utf8')
     .split('\n').filter((l) => !/^(De|Objet|Jour \(Paris\))\s*:/.test(l)).join('\n');

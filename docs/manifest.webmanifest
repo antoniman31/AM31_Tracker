@@ -6,7 +6,7 @@
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
-  "shortcuts": [{ "name": "Ajouter un colis", "short_name": "Ajouter", "url": "./?ajouter=1", "icons": [{ "src": "icone-192.png", "sizes": "192x192" }] }],
+  "shortcuts": [{ "name": "Ajouter un colis", "short_name": "Ajouter", "url": "./?ajouter=1", "icons": [{ "src": "icone-192.png", "sizes": "192x192" }] }, { "name": "Coller un mail", "short_name": "Coller", "url": "./?coller=1", "icons": [{ "src": "icone-192.png", "sizes": "192x192" }] }],
   "share_target": { "action": "./", "method": "GET", "params": { "title": "titre", "text": "texte", "url": "lien" } },
   "background_color": "#c29a66",
   "theme_color": "#c29a66",
