@@ -77,7 +77,8 @@ const croixAbsente = (page) => page.evaluate(() => [...document.querySelectorAll
 
 // Aucun texte collé au bord d'un bouton qui a un fond ou un contour : au moins 6 px de chaque côté.
 // .rebours est exclu : la pastille chevauche exprès le bas de l'icône, un autre contrôle vérifie qu'elle reste entière et ne couvre aucun texte.
-const textesColles = (page) => page.evaluate(() => Array.from(document.querySelectorAll('button, a.bouton, summary, .retrait')).flatMap((b) => {
+// « Ajouter » s'anime en se repliant ou en changeant de largeur : on mesure l'état posé, pas une image du mouvement.
+const textesColles = (page) => page.evaluate(async () => { await new Promise((fin) => requestAnimationFrame(() => requestAnimationFrame(fin))); await Promise.all(document.querySelector('#ajouter').getAnimations({ subtree: true }).map((a) => a.finished.catch(() => {}))); return Array.from(document.querySelectorAll('button, a.bouton, summary, .retrait')).flatMap((b) => {
   const r = b.getBoundingClientRect(), s = getComputedStyle(b);
   if (!r.width || !b.checkVisibility() || (parseFloat(s.borderLeftWidth) === 0 && s.backgroundColor === 'rgba(0, 0, 0, 0)')) return [];
   const marche = document.createTreeWalker(b, NodeFilter.SHOW_TEXT), trop = [];
@@ -89,7 +90,7 @@ const textesColles = (page) => page.evaluate(() => Array.from(document.querySele
     for (const t of plage.getClientRects()) if (t.left - r.left < 6 || r.right - t.right < 6) trop.push(n.textContent.trim().slice(0, 30));
   }
   return trop;
-}));
+}); });
 
 async function controler(page, ou) {
   // En-tête : l'étiquette « AM31_Tracker » sur les trois onglets, entière, nom sur une ligne, code-barres compris.
