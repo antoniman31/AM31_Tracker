@@ -190,6 +190,7 @@ video { display: block; width: 100%; max-height: 40vh; margin-bottom: var(--e2);
 .glisse { touch-action: pan-y; }
 @media (prefers-reduced-motion: no-preference) { .glisse { transition: transform .15s; } .glisse.suit { transition: none; } }
 .grille { position: relative; }
+.intertitre { grid-column: 1 / -1; margin: var(--e1) var(--e1) 0; font-size: var(--t-texte); }
 .fond-glisse { position: absolute; display: flex; align-items: center; padding: 0 var(--e3); border-radius: var(--r-carte); background: var(--accent); color: var(--sur-accent); font-size: var(--t-petit); font-weight: 700; }
 .fond-glisse.gauche { justify-content: flex-end; }
 .fond-glisse span { display: flex; flex-direction: column; align-items: center; gap: var(--e1); max-width: var(--d-6rem); text-align: center; }
@@ -423,7 +424,7 @@ nav button { color: var(--encre); min-height: var(--d-56px); }
 
 /* Le corps de la page est une étiquette posée sur un carton plus sombre ; les deux suivent le thème. */
 main { width: calc(100% - var(--e4)); margin: 0 auto; padding-block-start: var(--e2); padding-inline: var(--e2); min-height: calc(100vh - var(--d-8rem)); background: var(--label); border-radius: var(--r-carton); }
-#resume, main .vide, #outils label { color: var(--label-texte); }
+#resume, main .vide, main .intertitre, #outils label { color: var(--label-texte); }
 .coche.oui { background: var(--accent); border-color: var(--accent); color: var(--sur-accent); }
 
 /* Logo sur une étiquette à talon qui suit le thème ; il prend la couleur du carton (dérogation dans CLAUDE.md). */

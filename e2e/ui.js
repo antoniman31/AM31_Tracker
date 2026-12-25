@@ -485,6 +485,26 @@ async function repli(navigateur, url) {
   await contexte.close();
 }
 
+// « En cours » trié par date : un intertitre par groupe d'arrivée, sur toute la largeur, dans les quatre affichages.
+async function intertitres(navigateur, url) {
+  const contexte = await navigateur.newContext({ viewport: { width: 360, height: 780 }, serviceWorkers: 'block' });
+  const page = await contexte.newPage();
+  await page.goto(url);
+  await page.click('#ajouter'); await page.click('#manuel'); await page.fill('#formulaire [name=nom]', 'Seul'); await page.click('#formulaire [type=submit]');
+  await page.waitForFunction(async () => (await Stockage.lire() || '').includes('Seul'));
+  assert.strictEqual(await page.locator('.intertitre').count(), 0, 'un seul groupe « Sans date » n\'apprend rien');
+  await page.evaluate(async () => { const t = JSON.parse(await Stockage.lire()), l = Array.isArray(t) ? t : t.colis, m = l[0], jour = (n) => new Date(Date.now() + n * 864e5).toISOString().slice(0, 10); for (const [i, n] of [[1, 0], [2, 3], [3, 40]]) l.push({ ...m, id: 'd' + i, nom: 'Colis ' + i, prevue: jour(n) }); await Stockage.ecrire(JSON.stringify(t)); });
+  await page.reload();
+  await page.locator('.carte').nth(3).waitFor();
+  for (let i = 0; i < 4; i++) {
+    assert.deepStrictEqual(await page.locator('#liste .intertitre').allTextContents(), ['Aujourd’hui', 'Cette semaine', 'Plus tard', 'Sans date']);
+    const [titre, grille] = [await page.locator('.intertitre').first().boundingBox(), await page.locator('#liste .grille').boundingBox()];
+    assert.ok(titre.width > grille.width - 12, `intertitre pas sur toute la largeur : ${titre.width} / ${grille.width}`);
+    await page.click('#affichage');
+  }
+  await contexte.close();
+}
+
 async function cadrage(navigateur, url) {
   const contexte = await navigateur.newContext({ viewport: { width: 360, height: 780 }, serviceWorkers: 'block', hasTouch: true });
   const page = await contexte.newPage();
@@ -1385,6 +1405,7 @@ async function fiches(navigateur, url) {
     await plusieursColis(navigateur, url);
     await cadrage(navigateur, url);
     await repli(navigateur, url);
+    await intertitres(navigateur, url);
     await fleches(navigateur, url);
     await etapesCochables(navigateur, url);
     for (const theme of ['light', 'dark']) await parcours(navigateur, url, theme);
