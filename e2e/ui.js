@@ -77,18 +77,20 @@ const croixAbsente = (page) => page.evaluate(() => [...document.querySelectorAll
 
 // Aucun texte collé au bord d'un bouton qui a un fond ou un contour : au moins 6 px de chaque côté.
 // .rebours est exclu : la pastille chevauche exprès le bas de l'icône, un autre contrôle vérifie qu'elle reste entière et ne couvre aucun texte.
-const textesColles = (page) => page.evaluate(() => Array.from(document.querySelectorAll('button, a.bouton, summary, .retrait')).flatMap((b) => {
+// « Ajouter » s'anime en se repliant ou en changeant de largeur : on mesure l'état posé, pas une image du mouvement.
+const textesColles = (page) => page.evaluate(async () => { await new Promise((fin) => requestAnimationFrame(() => requestAnimationFrame(fin))); await Promise.all(document.querySelector('#ajouter').getAnimations({ subtree: true }).map((a) => a.finished.catch(() => {}))); return Array.from(document.querySelectorAll('button, a.bouton, summary, .retrait')).flatMap((b) => {
   const r = b.getBoundingClientRect(), s = getComputedStyle(b);
   if (!r.width || !b.checkVisibility() || (parseFloat(s.borderLeftWidth) === 0 && s.backgroundColor === 'rgba(0, 0, 0, 0)')) return [];
   const marche = document.createTreeWalker(b, NodeFilter.SHOW_TEXT), trop = [];
   for (let n = marche.nextNode(); n; n = marche.nextNode()) {
-    if (!n.textContent.trim() || n.parentElement.closest('.statut, .rebours, [hidden]')) continue;
+    // Un texte en visibility: hidden (le libellé replié d'« Ajouter ») n'est pas à l'écran : il ne peut pas coller à un bord.
+    if (!n.textContent.trim() || n.parentElement.closest('.statut, .rebours, [hidden]') || getComputedStyle(n.parentElement).visibility === 'hidden') continue;
     const plage = document.createRange();
     plage.selectNodeContents(n);
     for (const t of plage.getClientRects()) if (t.left - r.left < 6 || r.right - t.right < 6) trop.push(n.textContent.trim().slice(0, 30));
   }
   return trop;
-}));
+}); });
 
 async function controler(page, ou) {
   // En-tête : l'étiquette « AM31_Tracker » sur les trois onglets, entière, nom sur une ligne, code-barres compris.
@@ -437,6 +439,42 @@ async function fleches(navigateur, url) {
 }
 
 // Une jaquette en hauteur débordait de sa case et cachait la date ; on choisit maintenant la partie visible.
+// En descendant, « Ajouter » se replie en « + » rond ; il reprend son texte en remontant. Le rail du grand écran ne change pas.
+async function repli(navigateur, url) {
+  const contexte = await navigateur.newContext({ viewport: { width: 360, height: 600 }, serviceWorkers: 'block' });
+  const page = await contexte.newPage();
+  await page.goto(url);
+  await page.click('#ajouter'); await page.click('#manuel'); await page.fill('#formulaire [name=nom]', 'Colis'); await page.click('#formulaire [type=submit]');
+  await page.waitForFunction(async () => (await Stockage.lire() || '').includes('Colis'));
+  await page.evaluate(async () => { const t = JSON.parse(await Stockage.lire()), l = Array.isArray(t) ? t : t.colis; for (let i = 0; i < 12; i++) l.push({ ...l[0], id: 'copie' + i, nom: 'Colis ' + i }); await Stockage.ecrire(JSON.stringify(t)); });
+  await page.reload();
+  await page.locator('.carte').nth(12).waitFor();
+  const bouton = page.locator('#ajouter');
+  const entier = (await bouton.boundingBox()).width;
+  const attendre = async (replie, quand) => {
+    await page.waitForFunction(([replie, entier]) => { const r = document.querySelector('#ajouter').getBoundingClientRect(); return replie ? Math.abs(r.width - r.height) < 1 && r.height >= 48 : Math.abs(r.width - entier) < 1; }, [replie, entier], { timeout: 3000 })
+      .catch(async () => assert.fail(`${quand} : ${JSON.stringify(await bouton.boundingBox())}`));
+  };
+  await page.mouse.move(180, 300);
+  await page.mouse.wheel(0, 500);
+  await attendre(true, 'en descendant');
+  assert.strictEqual(await page.getByRole('button', { name: 'Ajouter', exact: true }).count(), 1, 'le « + » seul a perdu son nom');
+  await page.mouse.wheel(0, -100);
+  await attendre(false, 'en remontant');
+  await page.mouse.wheel(0, 300);
+  await attendre(true, 'en redescendant');
+  await page.mouse.wheel(0, -5000);
+  await attendre(false, 'en haut');
+  await page.setViewportSize({ width: 900, height: 500 });
+  const rail = await bouton.boundingBox();
+  await page.mouse.wheel(0, 500);
+  await page.waitForFunction(() => scrollY > 100);
+  await page.waitForTimeout(300);
+  assert.deepStrictEqual(await bouton.boundingBox(), rail, 'le bouton du rail a changé');
+  assert.strictEqual(await page.locator('#ajouter .texte').isVisible(), true);
+  await contexte.close();
+}
+
 async function cadrage(navigateur, url) {
   const contexte = await navigateur.newContext({ viewport: { width: 360, height: 780 }, serviceWorkers: 'block', hasTouch: true });
   const page = await contexte.newPage();
@@ -1336,6 +1374,7 @@ async function fiches(navigateur, url) {
     await suiviDansLaFiche(navigateur, url);
     await plusieursColis(navigateur, url);
     await cadrage(navigateur, url);
+    await repli(navigateur, url);
     await fleches(navigateur, url);
     await etapesCochables(navigateur, url);
     for (const theme of ['light', 'dark']) await parcours(navigateur, url, theme);
