@@ -696,8 +696,22 @@
     idDetail = id;
     onglet = 'suivi';
     dessinerDetail();
-    $('#detail').showModal();
+    // Grand écran : la fiche se range à droite et la liste reste utilisable.
+    if (!$('#detail').open) $('#detail')[large.matches ? 'show' : 'showModal']();
   }
+  var large = matchMedia('(min-width: 60em)');
+  // Passer d'une forme à l'autre demande de rouvrir : on ferme.
+  large.addEventListener('change', function () { if ($('#detail').open) fermer('#detail'); });
+  // En panneau, ni Échap ni « toucher dehors » ne sont fournis par le navigateur. Une carte ou une fenêtre ne comptent pas comme « à côté ».
+  function enPanneau() { return $('#detail').open && !$('#detail').matches(':modal'); }
+  document.addEventListener('click', function (e) {
+    if (!e.isTrusted || !enPanneau()) return;
+    var dedans = e.composedPath().some(function (n) { return n.nodeName === 'DIALOG' || (n.classList && n.classList.contains('carte')); });
+    if (!dedans) fermer('#detail');
+  }, true);
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape' && enPanneau() && !document.querySelector('dialog:modal')) fermer('#detail');
+  });
 
   function copiable(titre, valeur) {
     var d = el('div', 'copie bloc');
