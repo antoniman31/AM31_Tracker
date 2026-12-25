@@ -585,6 +585,9 @@
 
   function afficher() {
     var zone = $('#liste');
+    // « Ajouter » a pu être placé au milieu de la liste vide : le sortir avant de la redessiner.
+    var ajouter = $('#ajouter');
+    if (zone.contains(ajouter)) $('nav').before(ajouter);
     var enReglages = vue === 'reglages';
     $('#titre-vue').textContent = enReglages ? 'Réglages' : vue === 'livres' ? 'Livrés' : 'En cours';
     $('#reglages').hidden = !enReglages;
@@ -616,7 +619,11 @@
     $('#sauvegarde').hidden = !jours || vue === 'reglages';
     $('#sauvegarde-texte').textContent = 'Pas exporté depuis ' + jours + ' jours';
     if (selection) $('#selection-texte').textContent = selection.size + (selection.size > 1 ? ' sélectionnés' : ' sélectionné');
-    if (!visibles.length && !illisible) {
+    if (!visibles.length && !illisible && vue === 'encours' && !selection && !filtres.recherche && !filtres.categorie && !filtres.transporteur) {
+      var accueil = el('div', 'vide-accueil');
+      accueil.append(icone('package_2'), el('p', 'vide', 'Aucun colis'), ajouter);
+      zone.append(accueil);
+    } else if (!visibles.length && !illisible) {
       zone.append(el('p', 'vide', filtres.recherche || filtres.categorie ? 'Aucun colis ne correspond.'
         : vue === 'livres' ? 'Aucun colis livré ou archivé.' : 'Aucun colis.'));
     }
