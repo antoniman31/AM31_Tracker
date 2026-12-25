@@ -505,6 +505,28 @@ async function intertitres(navigateur, url) {
   await contexte.close();
 }
 
+// « En cours » vide : un dessin, deux mots et « Ajouter » au milieu ; le bouton reprend sa place dès qu'un colis existe.
+async function listeVide(navigateur, url) {
+  const contexte = await navigateur.newContext({ viewport: { width: 360, height: 740 }, serviceWorkers: 'block' });
+  const page = await contexte.newPage();
+  await page.goto(url);
+  const centre = async () => { const r = await page.locator('#ajouter').boundingBox(); return Math.abs(r.x + r.width / 2 - 180) < 4 && r.y < 500; };
+  assert.strictEqual(await page.locator('#liste .vide-accueil svg').count() > 0, true, 'pas de dessin');
+  assert.strictEqual(await page.locator('#liste .vide-accueil .vide').textContent(), 'Aucun colis');
+  assert.ok(await centre(), `bouton pas au milieu : ${JSON.stringify(await page.locator('#ajouter').boundingBox())}`);
+  await page.click('nav >> text=Réglages');
+  assert.strictEqual(await page.locator('#ajouter').isVisible(), false);
+  await page.click('nav >> text=Livrés');
+  assert.strictEqual(await page.locator('.vide-accueil').count(), 0, '« Livrés » vide garde sa phrase');
+  assert.strictEqual(await centre(), false);
+  await page.click('nav >> text=En cours');
+  await page.click('#ajouter'); await page.click('#manuel'); await page.fill('#formulaire [name=nom]', 'Seul'); await page.click('#formulaire [type=submit]');
+  await page.locator('.carte').waitFor();
+  assert.strictEqual(await page.locator('.vide-accueil').count(), 0);
+  assert.strictEqual(await centre(), false, 'le bouton n\'est pas revenu en bas à droite');
+  await contexte.close();
+}
+
 async function cadrage(navigateur, url) {
   const contexte = await navigateur.newContext({ viewport: { width: 360, height: 780 }, serviceWorkers: 'block', hasTouch: true });
   const page = await contexte.newPage();
@@ -1404,6 +1426,7 @@ async function fiches(navigateur, url) {
     await suiviDansLaFiche(navigateur, url);
     await plusieursColis(navigateur, url);
     await cadrage(navigateur, url);
+    await listeVide(navigateur, url);
     await repli(navigateur, url);
     await intertitres(navigateur, url);
     await fleches(navigateur, url);

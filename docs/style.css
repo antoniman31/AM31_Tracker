@@ -19,7 +19,7 @@
   /* Tailles du texte, arrondis, puis dimensions (nommées par leur valeur). */
   --t-mini: 0.6875rem; --t-tres-petit: 0.75rem; --t-texte: 1rem; --t-moyen: 1.125rem; --t-grand: 1.25rem; --t-tres-grand: 1.5rem; --t-titre: 1.875rem; --t-enorme: 2rem; --t-date: 2.25rem;
   --r-trait: 3px; --r-barre: 4px; --r-carton: 6px; --r-coche: 8px; --r-vignette: 14px; --r-tuile: 16px; --r-tuile-grande: 20px; --r-carte: 22px; --r-entete: 24px; --r-pilule: 99px;
-  --d-2px: 2px; --d-3px: 3px; --d-6px: 6px; --d-8px: 8px; --d-10px: 10px; --d-12px: 12px; --d-14px: 14px; --d-17px: 17px; --d-22px: 22px; --d-24px: 24px; --d-28px: 28px; --d-30px: 30px; --d-34px: 34px; --d-44px: 44px; --d-48px: 48px; --d-56px: 56px; --d-60px: 60px; --d-68px: 68px; --d-76px: 76px; --d-84px: 84px; --d-106px: 106px; --d-124px: 124px; --d-148px: 148px; --d-480px: 480px; --d-560px: 560px; --d-900px: 900px; --d-1rem: 1rem; --d-1-5rem: 1.5rem; --d-6rem: 6rem; --d-8rem: 8rem; --d-11rem: 11rem;
+  --d-2px: 2px; --d-120px: 120px; --d-3px: 3px; --d-6px: 6px; --d-8px: 8px; --d-10px: 10px; --d-12px: 12px; --d-14px: 14px; --d-17px: 17px; --d-22px: 22px; --d-24px: 24px; --d-28px: 28px; --d-30px: 30px; --d-34px: 34px; --d-44px: 44px; --d-48px: 48px; --d-56px: 56px; --d-60px: 60px; --d-68px: 68px; --d-76px: 76px; --d-84px: 84px; --d-106px: 106px; --d-124px: 124px; --d-148px: 148px; --d-480px: 480px; --d-560px: 560px; --d-900px: 900px; --d-1rem: 1rem; --d-1-5rem: 1.5rem; --d-6rem: 6rem; --d-8rem: 8rem; --d-11rem: 11rem;
   /* Colis livré : carton gris. */
   --livre-vide: #6f6d69; --livre-etiquette: #e8e6e2; --livre-etiquette-sombre: #d6d3ce;
   color-scheme: light;
@@ -190,6 +190,11 @@ video { display: block; width: 100%; max-height: 40vh; margin-bottom: var(--e2);
 .glisse { touch-action: pan-y; }
 @media (prefers-reduced-motion: no-preference) { .glisse { transition: transform .15s; } .glisse.suit { transition: none; } }
 .grille { position: relative; }
+.vide-accueil { display: grid; justify-items: center; gap: var(--e3); padding-top: var(--e5); color: var(--label-texte); }
+.vide-accueil > svg { width: var(--d-120px); height: var(--d-120px); opacity: 0.55; margin-top: var(--e5); }
+.vide-accueil .vide { margin: 0; font-size: var(--t-moyen); font-weight: 700; }
+/* Le même bouton que celui du coin, posé sous le texte ; sur grand écran il reste dans le rail. */
+@media (width < 37.5em) { .vide-accueil #ajouter.flottant { position: static; box-shadow: none; } }
 .intertitre { grid-column: 1 / -1; margin: var(--e1) var(--e1) 0; font-size: var(--t-texte); }
 .fond-glisse { position: absolute; display: flex; align-items: center; padding: 0 var(--e3); border-radius: var(--r-carte); background: var(--accent); color: var(--sur-accent); font-size: var(--t-petit); font-weight: 700; }
 .fond-glisse.gauche { justify-content: flex-end; }

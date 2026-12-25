@@ -581,3 +581,7 @@ Signalé par Antoni : les deux animations ne l'étaient pas. Le bouton suit la p
 ### Site : intertitres par arrivée dans « En cours » — 25/12/2026
 
 Choix d'Antoni sur image. « Cette semaine » couvre les six prochains jours. Affichés seulement avec le tri par date. Contrôles vus échouer puis passer.
+
+### Site : liste vide avec dessin — 25/12/2026
+
+Choix d'Antoni, sans phrase d'explication à sa demande : dessin, « Aucun colis », bouton « Ajouter » au milieu. Contrôle vu échouer puis passer.
