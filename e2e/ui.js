@@ -26,7 +26,7 @@ const servir = () => new Promise((ok) => {
 // Contraste de chaque texte visible avec le premier fond opaque derrière lui.
 // Brun cuir et crème le jour ; kraft clair et papier kraft la nuit.
 const CHOIX = { light: 'rgb(90, 58, 24)', dark: 'rgb(220, 180, 119)' }, PAPIER = { light: 'rgb(241, 223, 185)', dark: 'rgb(227, 201, 155)' };
-const CARTON = { light: 'rgb(194, 154, 102)', dark: 'rgb(110, 76, 43)' }, LIVRE = { light: 'rgb(184, 182, 178)', dark: 'rgb(81, 76, 69)' };
+const CARTON = { light: 'rgb(237, 186, 129)', dark: 'rgb(110, 76, 43)' }, LIVRE = { light: 'rgb(184, 182, 178)', dark: 'rgb(81, 76, 69)' };
 const cartonDe = async (page) => CARTON[await page.evaluate(() => { const t = document.documentElement.dataset.theme; return t ? (t === 'sombre' ? 'dark' : 'light') : (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'); })];
 const textesPeuLisibles = (page) => page.evaluate(() => {
   const rvb = (c) => c.match(/[\d.]+/g).map(Number);
@@ -555,6 +555,16 @@ async function panneau(navigateur, url) {
   await contexte.close();
 }
 
+// Le fond de l'icône installée est le même carton que l'appli (le marron de l'icône Amazon, choix d'Antoni).
+async function iconeCarton(navigateur, url) {
+  const page = await (await navigateur.newContext({ serviceWorkers: 'block' })).newPage();
+  await page.goto(url);
+  for (const f of ['icone-192.png', 'icone-512.png', 'icone-maskable-512.png']) {
+    assert.strictEqual(await page.evaluate(async (f) => { const i = new Image(); i.src = f; await i.decode(); const c = document.createElement('canvas'); c.width = i.width; c.height = i.height; const x = c.getContext('2d'); x.drawImage(i, 0, 0); return [...x.getImageData(Math.round(i.width * 0.08), i.height / 2, 1, 1).data].join(); }, f), '237,186,129,255', f);
+  }
+  await page.context().close();
+}
+
 async function cadrage(navigateur, url) {
   const contexte = await navigateur.newContext({ viewport: { width: 360, height: 780 }, serviceWorkers: 'block', hasTouch: true });
   const page = await contexte.newPage();
@@ -671,7 +681,7 @@ async function parcours(navigateur, url, theme) {
     }
     return { points: [point(256, 30), point(256, 62), point(2, 2)], grand: dr - g > 300, sur: loin <= 204.8 };
   }, f);
-  const carton = '185,141,88';
+  const carton = '237,186,129';
   assert.deepStrictEqual(await dessin('icone-512.png'), { points: [carton, carton, 'vide'], grand: true, sur: true });
   assert.deepStrictEqual(await dessin('icone-192.png'), { points: [carton, carton, 'vide'], grand: true, sur: true });
   assert.deepStrictEqual(await dessin('icone-maskable-512.png'), { points: [carton, carton, carton], grand: true, sur: true });
@@ -743,7 +753,7 @@ async function parcours(navigateur, url, theme) {
   const fonds = await page.evaluate(() => ['header', 'nav'].map((s) => getComputedStyle(document.querySelector(s)).backgroundColor));
   assert.deepStrictEqual(fonds, [CARTON[theme], CARTON[theme]], 'en-tête et barre en carton');
   // La barre d'état du téléphone suit le même carton.
-  assert.strictEqual(await page.getAttribute('meta[name=theme-color]', 'content'), theme === 'dark' ? '#6e4c2b' : '#c29a66');
+  assert.strictEqual(await page.getAttribute('meta[name=theme-color]', 'content'), theme === 'dark' ? '#6e4c2b' : '#edba81');
   assert.strictEqual(await page.locator('header #puces button').count() > 1, true, 'filtres dans l\'en-tête');
   // La fiche d'un colis : en-tête comme la liste, la carte avec son ruban, onglets comme la barre du bas.
   await page.locator('.ouvrir').first().click();
@@ -1265,7 +1275,7 @@ async function parcours(navigateur, url, theme) {
   assert.deepStrictEqual(await page.evaluate(() => [getComputedStyle(document.querySelector('#logo')).backgroundColor, getComputedStyle(document.querySelector('#rg-apropos .apropos')).backgroundColor, getComputedStyle(document.querySelector('#rg-apropos .apropos p')).borderTopStyle]),
     ['rgba(0, 0, 0, 0)', theme === 'dark' ? 'rgb(26, 18, 10)' : 'rgb(233, 216, 184)', 'dashed']);
   // Logo à la couleur du carton du thème (dérogation datée dans CLAUDE.md).
-  assert.strictEqual(await page.evaluate(() => getComputedStyle(document.querySelector('#logo')).getPropertyValue('--accent').trim()), theme === 'dark' ? '#6e4c2b' : '#c29a66');
+  assert.strictEqual(await page.evaluate(() => getComputedStyle(document.querySelector('#logo')).getPropertyValue('--accent').trim()), theme === 'dark' ? '#6e4c2b' : '#edba81');
   await controler(page, `${theme}, étiquette du logo`);
   await page.dblclick('#logo');
   assert.strictEqual(await page.getAttribute('#logo', 'data-couleur'), 'origine');
@@ -1456,6 +1466,7 @@ async function fiches(navigateur, url) {
     await cadrage(navigateur, url);
     await listeVide(navigateur, url);
     await panneau(navigateur, url);
+    await iconeCarton(navigateur, url);
     await repli(navigateur, url);
     await intertitres(navigateur, url);
     await fleches(navigateur, url);

@@ -589,3 +589,7 @@ Choix d'Antoni, sans phrase d'explication à sa demande : dessin, « Aucun colis
 ### Site : fiche à côté de la liste sur grand écran — 25/12/2026
 
 Choix d'Antoni, à partir de 960 px de large. Cliquer une autre carte change de fiche ; Échap ou un clic à côté la ferme, comme les autres fenêtres. Contrôle vu échouer puis passer.
+
+### Site : carton au marron d'Amazon — 25/12/2026
+
+Choix d'Antoni sur image : icône et carton du thème clair passent de #c29a66 / #b98d58 à #edba81, relevé sur sa capture. Le thème sombre ne change pas. Contrôle vu échouer puis passer.
