@@ -573,3 +573,7 @@ Choix d'Antoni parmi quatre : une seule place restait (Chrome Android en montre 
 ### Site : « Ajouter » se replie en « + » au défilement — 25/12/2026
 
 Demande d'Antoni : texte de retour dès qu'on remonte. Écran étroit seulement. Contrôle vu échouer puis passer.
+
+### Site : « Ajouter » synchronisé avec l'en-tête — 25/12/2026
+
+Signalé par Antoni : les deux animations ne l'étaient pas. Le bouton suit la progression de l'en-tête, au rythme du doigt ; son texte revient tout en haut, et non plus dès qu'on remonte. Contrôle vu échouer puis passer.

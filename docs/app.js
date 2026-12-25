@@ -1207,31 +1207,32 @@
     e.style.setProperty('--h-puces', (puces ? puces.offsetHeight : 0) + 'px');
     var plein = e.offsetHeight;
     regler(e, 1);
-    tailles = { plein: plein, course: Math.max(1, plein - e.offsetHeight) };
+    // Sans filtres l'en-tête ne perd que quelques pixels : étalé sur 64 px au moins, sinon lui et « Ajouter » claquent d'un coup.
+    tailles = { plein: plein, course: Math.max(64, plein - e.offsetHeight) };
+  }
+  // « Ajouter » avance du même pas que l'en-tête. La largeur de son texte est mesurée : sans elle il ne rétrécirait pas dès le début.
+  function replier(k) {
+    var b = $('#ajouter');
+    b.style.setProperty('--l-texte', b.querySelector('.texte').scrollWidth + 'px');
+    b.style.setProperty('--k', k);
+    b.classList.toggle('replie', k === 1);
   }
   function ajusterEntete() {
     var e = document.querySelector('header');
     // Très zoomé, la feuille de style le décroche : il défile avec la page, en entier.
-    if (getComputedStyle(e).position !== 'sticky') { regler(e, 0); e.style.marginBottom = ''; tailles = null; return; }
+    if (getComputedStyle(e).position !== 'sticky') { regler(e, 0); replier(0); e.style.marginBottom = ''; tailles = null; return; }
     if (!tailles) mesurer(e);
     var k = Math.min(1, Math.max(0, scrollY / tailles.course));
     // Animations réduites : une bascule nette, sans étape intermédiaire.
     if (matchMedia('(prefers-reduced-motion: reduce)').matches) k = k < 1 ? 0 : 1;
     regler(e, k);
+    replier(k);
     // La marge du contenu fusionne avec celle-ci (marges qui se chevauchent) : il faut l'ajouter.
     var perdu = tailles.plein - e.offsetHeight;
     e.style.marginBottom = perdu ? (perdu + parseFloat(getComputedStyle(document.querySelector('main')).marginTop)) + 'px' : '';
   }
   function remesurer() { tailles = null; ajusterEntete(); }
   addEventListener('scroll', ajusterEntete, { passive: true });
-  // « Ajouter » se replie en descendant et revient en remontant. Sous 8 px on ne bascule pas : le doigt tremble.
-  var repere = 0;
-  addEventListener('scroll', function () {
-    var y = Math.max(0, scrollY);
-    if (y > 8 && Math.abs(y - repere) < 8) return;
-    $('#ajouter').classList.toggle('replie', y > 8 && y > repere);
-    repere = y;
-  }, { passive: true });
   addEventListener('resize', remesurer);
   // Filtres redessinés, onglet ou taille du texte changés : les hauteurs sont à reprendre.
   var suivi = new MutationObserver(remesurer);

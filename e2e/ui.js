@@ -77,7 +77,7 @@ const croixAbsente = (page) => page.evaluate(() => [...document.querySelectorAll
 
 // Aucun texte collé au bord d'un bouton qui a un fond ou un contour : au moins 6 px de chaque côté.
 // .rebours est exclu : la pastille chevauche exprès le bas de l'icône, un autre contrôle vérifie qu'elle reste entière et ne couvre aucun texte.
-// « Ajouter » s'anime en se repliant ou en changeant de largeur : on mesure l'état posé, pas une image du mouvement.
+// « Ajouter » change de forme au défilement et avec la largeur : on laisse deux images au navigateur pour poser l'état.
 const textesColles = (page) => page.evaluate(async () => { await new Promise((fin) => requestAnimationFrame(() => requestAnimationFrame(fin))); await Promise.all(document.querySelector('#ajouter').getAnimations({ subtree: true }).map((a) => a.finished.catch(() => {}))); return Array.from(document.querySelectorAll('button, a.bouton, summary, .retrait')).flatMap((b) => {
   const r = b.getBoundingClientRect(), s = getComputedStyle(b);
   if (!r.width || !b.checkVisibility() || (parseFloat(s.borderLeftWidth) === 0 && s.backgroundColor === 'rgba(0, 0, 0, 0)')) return [];
@@ -439,7 +439,7 @@ async function fleches(navigateur, url) {
 }
 
 // Une jaquette en hauteur débordait de sa case et cachait la date ; on choisit maintenant la partie visible.
-// En descendant, « Ajouter » se replie en « + » rond ; il reprend son texte en remontant. Le rail du grand écran ne change pas.
+// « Ajouter » se replie en « + » rond au même rythme que l'en-tête, et reprend son texte avec lui. Le rail du grand écran ne change pas.
 async function repli(navigateur, url) {
   const contexte = await navigateur.newContext({ viewport: { width: 360, height: 600 }, serviceWorkers: 'block' });
   const page = await contexte.newPage();
@@ -459,10 +459,20 @@ async function repli(navigateur, url) {
   await page.mouse.wheel(0, 500);
   await attendre(true, 'en descendant');
   assert.strictEqual(await page.getByRole('button', { name: 'Ajouter', exact: true }).count(), 1, 'le « + » seul a perdu son nom');
+  // Comme l'en-tête : remonter un peu ne suffit pas, et à mi-course les deux en sont au même point.
   await page.mouse.wheel(0, -100);
-  await attendre(false, 'en remontant');
-  await page.mouse.wheel(0, 300);
-  await attendre(true, 'en redescendant');
+  await page.waitForTimeout(300);
+  await attendre(true, 'remonté sans atteindre le haut');
+  const texte = await page.locator('#ajouter .texte').evaluate((t) => t.scrollWidth);
+  // Sans filtres, l'en-tête ne perd que quelques pixels : la course est quand même d'au moins 64 px.
+  for (const y of [16, 32, 48]) {
+    await page.evaluate((y) => scrollTo(0, y), y);
+    await page.waitForFunction((y) => scrollY === y, y);
+    await page.waitForTimeout(100);
+    const v = await page.evaluate(() => ({ k: Number(document.querySelector('header').style.getPropertyValue('--k')), l: document.querySelector('#ajouter .texte').getBoundingClientRect().width }));
+    assert.ok(v.k > 0 && v.k < 1, `à ${y} px l'en-tête n'est pas à mi-course : ${v.k}`);
+    assert.ok(Math.abs(v.l - texte * (1 - v.k)) < 1.5, `à ${y} px le bouton ne suit pas l'en-tête : ${JSON.stringify(v)}, texte ${texte}`);
+  }
   await page.mouse.wheel(0, -5000);
   await attendre(false, 'en haut');
   await page.setViewportSize({ width: 900, height: 500 });
