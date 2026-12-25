@@ -1224,6 +1224,14 @@
   }
   function remesurer() { tailles = null; ajusterEntete(); }
   addEventListener('scroll', ajusterEntete, { passive: true });
+  // « Ajouter » se replie en descendant et revient en remontant. Sous 8 px on ne bascule pas : le doigt tremble.
+  var repere = 0;
+  addEventListener('scroll', function () {
+    var y = Math.max(0, scrollY);
+    if (y > 8 && Math.abs(y - repere) < 8) return;
+    $('#ajouter').classList.toggle('replie', y > 8 && y > repere);
+    repere = y;
+  }, { passive: true });
   addEventListener('resize', remesurer);
   // Filtres redessinés, onglet ou taille du texte changés : les hauteurs sont à reprendre.
   var suivi = new MutationObserver(remesurer);

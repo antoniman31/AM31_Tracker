@@ -569,3 +569,7 @@ Demande d'Antoni. La photo, la fiche (sur PC) et « Vider » se ferment comme le
 ### Site : raccourci « Coller un mail » — 24/12/2026
 
 Choix d'Antoni parmi quatre : une seule place restait (Chrome Android en montre trois, dont les réglages du site). Si la lecture du presse-papiers est refusée, l'appli dit de toucher « Coller ». Contrôle vu échouer puis passer.
+
+### Site : « Ajouter » se replie en « + » au défilement — 25/12/2026
+
+Demande d'Antoni : texte de retour dès qu'on remonte. Écran étroit seulement. Contrôle vu échouer puis passer.

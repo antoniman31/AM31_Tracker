@@ -462,6 +462,18 @@ nav { padding: var(--e2) max(var(--e2), env(safe-area-inset-right)) max(var(--e2
 
 /* Écran large (PC, tablette, téléphone en paysage) : la navigation devient un rail à gauche, les intercalaires partent du bord.
    37.5em = 600 px, le seuil Material ; un jeton ne peut pas servir dans une condition @media. */
+/* « Ajouter » : en descendant dans la liste il ne reste que le « + », rond. Le rail du grand écran n'est pas concerné. */
+#ajouter .texte { overflow: hidden; white-space: nowrap; }
+@media (width < 37.5em) {
+  #ajouter.flottant { min-height: var(--d-56px); gap: 0; }
+  #ajouter .texte { max-width: 8em; margin-left: var(--e2); }
+  #ajouter.replie { padding: 0; min-width: var(--d-56px); border-radius: 50%; }
+  #ajouter.replie .texte { max-width: 0; margin-left: 0; opacity: 0; visibility: hidden; }
+}
+@media (width < 37.5em) and (prefers-reduced-motion: no-preference) {
+  #ajouter.flottant { transition: padding .2s ease, min-width .2s ease, border-radius .2s ease, background-color .15s; }
+  #ajouter .texte { transition: max-width .2s ease, margin .2s ease, opacity .2s ease, visibility .2s; }
+}
 @media (min-width: 37.5em) {
   body { padding-left: calc(var(--d-84px) + env(safe-area-inset-left)); }
   header, main { padding-left: var(--e4); }
