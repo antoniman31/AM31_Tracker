@@ -585,3 +585,7 @@ Choix d'Antoni sur image. « Cette semaine » couvre les six prochains jours. Af
 ### Site : liste vide avec dessin — 25/12/2026
 
 Choix d'Antoni, sans phrase d'explication à sa demande : dessin, « Aucun colis », bouton « Ajouter » au milieu. Contrôle vu échouer puis passer.
+
+### Site : fiche à côté de la liste sur grand écran — 25/12/2026
+
+Choix d'Antoni, à partir de 960 px de large. Cliquer une autre carte change de fiche ; Échap ou un clic à côté la ferme, comme les autres fenêtres. Contrôle vu échouer puis passer.

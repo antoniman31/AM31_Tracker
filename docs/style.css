@@ -195,6 +195,10 @@ video { display: block; width: 100%; max-height: 40vh; margin-bottom: var(--e2);
 .vide-accueil .vide { margin: 0; font-size: var(--t-moyen); font-weight: 700; }
 /* Le même bouton que celui du coin, posé sous le texte ; sur grand écran il reste dans le rail. */
 @media (width < 37.5em) { .vide-accueil #ajouter.flottant { position: static; box-shadow: none; } }
+@media (min-width: 60em) {
+  #detail[open]:not(:modal) { position: fixed; inset: 0 0 0 auto; z-index: 5; margin: 0; width: var(--d-480px); border-left: var(--d-3px) solid var(--carton-vide); }
+  body:has(#detail[open]:not(:modal)) { padding-right: var(--d-480px); }
+}
 .intertitre { grid-column: 1 / -1; margin: var(--e1) var(--e1) 0; font-size: var(--t-texte); }
 .fond-glisse { position: absolute; display: flex; align-items: center; padding: 0 var(--e3); border-radius: var(--r-carte); background: var(--accent); color: var(--sur-accent); font-size: var(--t-petit); font-weight: 700; }
 .fond-glisse.gauche { justify-content: flex-end; }

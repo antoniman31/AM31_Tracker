@@ -527,6 +527,34 @@ async function listeVide(navigateur, url) {
   await contexte.close();
 }
 
+// Grand écran : la fiche s'ouvre à droite et la liste reste utilisable ; sur téléphone elle couvre tout, comme avant.
+async function panneau(navigateur, url) {
+  const contexte = await navigateur.newContext({ viewport: { width: 1280, height: 720 }, serviceWorkers: 'block' });
+  const page = await contexte.newPage();
+  await page.goto(url);
+  for (const nom of ['Premier', 'Second']) { await page.click('#ajouter'); await page.click('#manuel'); await page.fill('#formulaire [name=nom]', nom); await page.click('#formulaire [type=submit]'); await page.locator('.carte', { hasText: nom }).waitFor(); }
+  const etat = () => page.evaluate(() => { const d = document.querySelector('#detail'); return { ouverte: d.open, modale: d.matches(':modal'), nom: d.open ? d.querySelector('.titre').textContent : '' }; });
+  await page.locator('.carte', { hasText: 'Premier' }).locator('.ouvrir').click({ timeout: 3000 });
+  assert.deepStrictEqual(await etat(), { ouverte: true, modale: false, nom: 'Premier' });
+  const bord = (await page.locator('#detail').boundingBox()).x;
+  for (const r of await page.locator('#liste .carte').evaluateAll((l) => l.map((c) => c.getBoundingClientRect().right))) assert.ok(r <= bord, `carte sous la fiche : ${r} > ${bord}`);
+  await page.locator('#liste .carte', { hasText: 'Second' }).locator('.ouvrir').click({ timeout: 3000 });
+  assert.strictEqual((await etat()).nom, 'Second');
+  await page.locator('#detail .contenu').click({ position: { x: 5, y: 5 } });
+  assert.strictEqual((await etat()).ouverte, true, 'cliquer dans la fiche la ferme');
+  await page.keyboard.press('Escape');
+  assert.strictEqual((await etat()).ouverte, false, 'Échap ne ferme pas la fiche');
+  await page.locator('#liste .carte', { hasText: 'Second' }).locator('.ouvrir').click();
+  await page.mouse.click(600, 650);
+  assert.strictEqual((await etat()).ouverte, false, 'cliquer à côté ne ferme pas la fiche');
+  await page.locator('#liste .carte', { hasText: 'Second' }).locator('.ouvrir').click();
+  await page.setViewportSize({ width: 360, height: 740 });
+  await page.waitForFunction(() => !document.querySelector('#detail').open, null, { timeout: 2000 });
+  await page.locator('#liste .carte', { hasText: 'Second' }).locator('.ouvrir').click();
+  assert.strictEqual((await etat()).modale, true);
+  await contexte.close();
+}
+
 async function cadrage(navigateur, url) {
   const contexte = await navigateur.newContext({ viewport: { width: 360, height: 780 }, serviceWorkers: 'block', hasTouch: true });
   const page = await contexte.newPage();
@@ -1427,6 +1455,7 @@ async function fiches(navigateur, url) {
     await plusieursColis(navigateur, url);
     await cadrage(navigateur, url);
     await listeVide(navigateur, url);
+    await panneau(navigateur, url);
     await repli(navigateur, url);
     await intertitres(navigateur, url);
     await fleches(navigateur, url);
