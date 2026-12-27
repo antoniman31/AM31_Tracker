@@ -597,3 +597,7 @@ Choix d'Antoni sur image : icône et carton du thème clair passent de #c29a66 /
 ### Site : barre de notification à la teinte du carton à grain — 25/12/2026
 
 Signalé par Antoni : la barre, en aplat, jurait avec l'en-tête à grain. Elle prend la teinte moyenne mesurée du rendu (#d9a96f en clair, #6a4922 en sombre), et le grain reste. Contrôle vu échouer puis passer.
+
+### Règles communes mises à jour — 27/12/2026
+
+Bloc commun de `CLAUDE.md` aligné sur `regles-communes` (BLOC.md, commit ee8accc), par la propagation automatique.
